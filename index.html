@@ -449,6 +449,14 @@
     .fc-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.15); padding-top: 1rem; }
     .fc-msg { font-size: .9rem; color: rgba(255,255,255,.85); max-width: 60ch; }
     .fitcheck .btn-primary { flex: none; }
+    .fc-pro { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: .9rem 1rem; margin: 0 0 1rem; }
+    .fc-pro-t { font-size: .9rem; color: rgba(255,255,255,.88); margin: 0 0 .6rem; }
+    .fc-amp { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .35rem .9rem; font-size: .8rem; color: rgba(255,255,255,.8); }
+    .fc-amp i { display: inline-block; width: .62rem; height: .62rem; border-radius: 50%; margin-right: .4rem; vertical-align: .02em; }
+    .fc-amp i.g { background: #3fb565 } .fc-amp i.y { background: #e6a817 } .fc-amp i.r { background: #e04848 }
+    .fc-url { display: flex; flex-direction: column; gap: .3rem; font-size: .78rem; color: rgba(255,255,255,.7); }
+    .fc-url input { font: inherit; font-size: 1rem; padding: .65rem .8rem; border-radius: 9px; border: 1px solid rgba(255,255,255,.25); background: #fff; color: #1b2f5e; max-width: 26rem; }
+    @media (max-width: 640px) { .fc-amp { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 1000px) { .nz-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 640px) { #nutzen { padding: 44px 1.2rem 48px; } .nz-hint { display: none; } .nz-row { gap: .5rem; } .nz-item { padding: .6rem .65rem; gap: .55rem; } .nz-ico { width: 38px; height: 38px; } .nz-ico svg { width: 27px; height: 27px; } .nz-txt b { font-size: .84rem; } .nz-txt small { font-size: .7rem; } .fc-list { grid-template-columns: 1fr; } .fitcheck summary { padding: .8rem 1rem; } .fc-body { padding: 0 1rem 1rem; } }
     /* Hero-Laufband */
@@ -595,7 +603,7 @@
     <details class="fitcheck" id="fitcheck">
       <summary>
         <span class="fc-sum"><span class="fc-badge">Selbst-Check · 1 Minute</span><b>Ist Ihre Webseite noch fit?</b></span>
-        <span class="fc-score" aria-live="polite"><b data-fc-n>0</b>/5</span><span class="fc-chev" aria-hidden="true"></span>
+        <span class="fc-score" aria-live="polite"><b data-fc-n>0</b>/6</span><span class="fc-chev" aria-hidden="true"></span>
       </summary>
       <div class="fc-body">
         <p class="fc-intro">Haken Sie an, was auf Ihre heutige Seite zutrifft.</p>
@@ -605,10 +613,15 @@
         <label><input type="checkbox" data-fc> Die Adresse beginnt mit https:// (Schloss im Browser).</label>
         <label><input type="checkbox" data-fc> Über die Seite kommen regelmäßig Anfragen oder Bestellungen.</label>
         <label><input type="checkbox" data-fc> Ich kann Texte und Bilder selbst ändern.</label>
+        <label><input type="checkbox" data-fc> Am Handy ruft man mich mit einem Fingertipp an.</label>
       </div>
+        <div class="fc-pro">
+          <p class="fc-pro-t"><b>Lieber prüfen lassen?</b> Ich schaue mir Ihre Seite persönlich an und schicke Ihnen in 2 Werktagen Ihre <b>Webseiten-Ampel als PDF</b> – Handy, Sicherheit, Kontakt, Google-Eintrag und Technik. Kostenlos und unverbindlich – auf Wunsch besprechen wir das Ergebnis kurz am Telefon.</p>
+          <label class="fc-url"><span>Ihre Webseite</span><input type="url" inputmode="url" placeholder="www.ihr-betrieb.de" data-fc-url autocomplete="url"></label>
+        </div>
         <div class="fc-foot">
         <p class="fc-msg" data-fc-msg>Jeder fehlende Haken kostet Sie Kunden – meist, ohne dass Sie es merken.</p>
-        <a class="btn btn-primary" href="#kontakt" data-ask="Webseiten-Check" data-betreff="Website">Kostenlosen Check anfordern</a>
+        <a class="btn btn-primary" href="#kontakt" data-ask="Webseiten-Check" data-betreff="Website">Kostenlose Ampel anfordern</a>
       </div>
       </div>
     </details>
@@ -776,6 +789,7 @@
       <ul>
         <li><b>Händler-Erweiterung (B2B)</b><span class="ms-price">ab 790 €</span><span>Für Hersteller und Großhandel: Händler-Login mit eigenen Preisen, Staffelpreise &amp; Kauf auf Rechnung.</span></li>
         <li><b>Verkauf in die Schweiz</b><span class="ms-price">nach Aufwand</span><span>Preise in Euro und Franken, passende Versandregeln, klare Hinweise zu Zoll und Mehrwertsteuer.</span></li>
+        <li><b>Technik-Paket: Hosting &amp; Domain</b><span class="ms-price">15 € / Monat</span><span>Ich kümmere mich um Hosting, Domain, SSL-Zertifikat, Backups und technische Updates – Ihre Seite läuft einfach. Die Domain bleibt auf Ihren Namen, monatlich kündbar.</span></li>
         <li><b>Betreuung &amp; Pflege</b><span class="ms-price">ab 50 € / Monat</span><span>Produkte &amp; Inhalte pflegen, Aktionen, Updates, kleine Anpassungen – im Monatspaket oder nach Bedarf, monatlich kündbar.</span></li>
         <li><b>App oder Widget (Android)</b><span class="ms-price">65 € / Stunde</span><span>Tagesangebot, Kennzahlen oder Terminstatus direkt auf dem Startbildschirm – vorab verbindliche Aufwandsschätzung. <a href="/widgets/">Beispiele ansehen →</a></span></li>
       </ul>
@@ -1148,7 +1162,8 @@
     const b = a.dataset.ask;
     if (t && !t.value && b === 'Webseiten-Check') {
       const ok = [...document.querySelectorAll('[data-fc]')].map((c, i) => (c.checked ? '✓ ' : '✗ ') + c.parentElement.textContent.trim());
-      t.value = 'Hallo Herr Blischke,\n\nbitte schauen Sie sich meine Webseite kostenlos an: \n\nMein Selbst-Check:\n' + ok.join('\n') + '\n\n';
+      const u = (document.querySelector('[data-fc-url]') || {}).value || '';
+      t.value = 'Hallo Herr Blischke,\n\nbitte schicken Sie mir die kostenlose Webseiten-Ampel für: ' + u.trim() + '\n\nMein Selbst-Check:\n' + ok.join('\n') + '\n\n';
       return;
     }
     if (t && !t.value) t.value = b === 'Online-Shop'
@@ -1236,6 +1251,7 @@
       'Hier ist viel Luft nach oben – eine neue Seite bringt Ihnen spürbar mehr Anfragen.',
       'Hier ist viel Luft nach oben – eine neue Seite bringt Ihnen spürbar mehr Anfragen.',
       'Ein solides Fundament – mit gezielten Verbesserungen holen Sie mehr heraus.',
+      'Fast perfekt – ein kurzer Blick von außen findet oft noch den letzten Hebel.',
       'Fast perfekt – ein kurzer Blick von außen findet oft noch den letzten Hebel.',
       'Sehr gut aufgestellt! Wenn Sie wachsen möchten, sprechen wir gern über den nächsten Schritt.'];
     const upd = () => { const k = box.querySelectorAll('[data-fc]:checked').length; n.textContent = k; msg.textContent = texts[k]; };
