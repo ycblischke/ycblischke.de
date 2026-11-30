@@ -449,6 +449,8 @@
     .fc-foot { display: flex; align-items: center; justify-content: space-between; gap: .8rem 1.5rem; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.15); padding-top: 1rem; }
     .fc-msg { font-size: .9rem; color: rgba(255,255,255,.85); max-width: 60ch; }
     .fitcheck .btn-primary { flex: none; }
+    @keyframes msgflash { 0%,100% { box-shadow: 0 0 0 0 rgba(200,150,60,0) } 30% { box-shadow: 0 0 0 4px rgba(200,150,60,.55) } }
+    textarea.msg-flash { animation: msgflash 1.8s ease; }
     .fc-pro { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 12px; padding: .9rem 1rem; margin: 0 0 1rem; }
     .fc-pro-t { font-size: .9rem; color: rgba(255,255,255,.88); margin: 0 0 .6rem; }
     .fc-amp { list-style: none; margin: 0 0 .8rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .35rem .9rem; font-size: .8rem; color: rgba(255,255,255,.8); }
@@ -1155,8 +1157,10 @@
 
 <script>
   // Demo-Karten: „So eine Seite für meinen Betrieb“ füllt das Kontaktformular vor
-  document.querySelectorAll('[data-ask]').forEach(a => a.addEventListener('click', () => {
+  const zeigeNachricht = t => { if (!t) return; setTimeout(() => { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.classList.add('msg-flash'); setTimeout(() => t.classList.remove('msg-flash'), 1800); }, 30); };
+  document.querySelectorAll('[data-ask]').forEach(a => a.addEventListener('click', e => {
     const f = document.getElementById('contactForm'); if (!f) return;
+    e.preventDefault(); history.replaceState(null, '', '#kontakt');
     const sel = f.querySelector('[name=betreff]'); if (sel) sel.value = a.dataset.betreff || 'Website';
     const t = f.querySelector('[name=nachricht]');
     const b = a.dataset.ask;
@@ -1164,13 +1168,14 @@
       const ok = [...document.querySelectorAll('[data-fc]')].map((c, i) => (c.checked ? '✓ ' : '✗ ') + c.parentElement.textContent.trim());
       const u = (document.querySelector('[data-fc-url]') || {}).value || '';
       t.value = 'Hallo Herr Blischke,\n\nbitte schicken Sie mir die kostenlose Webseiten-Ampel für: ' + u.trim() + '\n\nMein Selbst-Check:\n' + ok.join('\n') + '\n\n';
-      return;
+      zeigeNachricht(t); return;
     }
     if (t && !t.value) t.value = b === 'Online-Shop'
       ? 'Hallo Herr Blischke,\n\nich habe Ihre Shop-Demo „Lichtfang“ gesehen und hätte gern einen ähnlichen Online-Shop für mein Geschäft.\n\n'
       : b === 'andere Branche'
       ? 'Hallo Herr Blischke,\n\nich habe einen Betrieb in folgender Branche: … und hätte gern eine Website wie Ihre Demos.\n\n'
       : `Hallo Herr Blischke,\n\nich habe Ihre Demo gesehen und hätte gern eine ähnliche Website für meinen Betrieb (${b}).\n\n`;
+    zeigeNachricht(t);
   }));
   // Projekt-Galerien: Pfeile, Punkte, Wischen
   document.querySelectorAll('.project-gallery').forEach(g => {
