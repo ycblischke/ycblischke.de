@@ -501,7 +501,13 @@
     .more-line span { flex: 1 1 320px; }
     .more-line a { color: var(--gold); font-weight: 700; font-size: .85rem; text-decoration: none; white-space: nowrap; }
     .more-services { margin-top: 2rem; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1.4rem 1.6rem; }
-    .more-services h3 { font-size: 1rem; color: var(--navy); margin-bottom: .6rem; }
+    .more-services summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; cursor: pointer; }
+    .more-services summary::-webkit-details-marker { display: none; }
+    .ms-sum { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .ms-open { font-size: .8rem; font-weight: 700; color: var(--gold-ink, #8f6620); white-space: nowrap; }
+    .ms-open::after { content: " ▾"; } .more-services[open] .ms-open::after { content: " ▴"; } .more-services[open] .ms-open { font-size: 0; } .more-services[open] .ms-open::after { font-size: .8rem; content: "Schließen ▴"; }
+    .more-services[open] summary { margin-bottom: .6rem; }
+    .ms-note { margin: .8rem 0 0; padding-top: .8rem; border-top: 1px solid var(--border); font-size: .84rem; color: var(--muted); }
     .more-services ul { list-style: none; margin: 0; padding: 0; }
     .more-services li { display: grid; grid-template-columns: 15rem 9rem 1fr; gap: .2rem 1rem; padding: .65rem 0; border-top: 1px solid var(--border); font-size: .88rem; color: var(--muted); }
     .more-services li:first-child { border-top: 0; }
@@ -786,8 +792,8 @@
       </div>
     </div>
 
-    <div class="more-services">
-      <h3>Weitere Leistungen</h3>
+    <details class="more-services">
+      <summary><span class="ms-sum">Weitere Leistungen &amp; Stundensätze</span><span class="ms-open">Anzeigen</span></summary>
       <ul>
         <li><b>Händler-Erweiterung (B2B)</b><span class="ms-price">ab 790 €</span><span>Für Hersteller und Großhandel: Händler-Login mit eigenen Preisen, Staffelpreise &amp; Kauf auf Rechnung.</span></li>
         <li><b>Verkauf in die Schweiz</b><span class="ms-price">nach Aufwand</span><span>Preise in Euro und Franken, passende Versandregeln, klare Hinweise zu Zoll und Mehrwertsteuer.</span></li>
@@ -795,7 +801,8 @@
         <li><b>Betreuung &amp; Pflege</b><span class="ms-price">ab 50 € / Monat</span><span>Produkte &amp; Inhalte pflegen, Aktionen, Updates, kleine Anpassungen – im Monatspaket oder nach Bedarf, monatlich kündbar.</span></li>
         <li><b>App oder Widget (Android)</b><span class="ms-price">65 € / Stunde</span><span>Tagesangebot, Kennzahlen oder Terminstatus direkt auf dem Startbildschirm – vorab verbindliche Aufwandsschätzung. <a href="/widgets/">Beispiele ansehen →</a></span></li>
       </ul>
-    </div>
+      <p class="ms-note"><b>Nach Aufwand:</b> 45 € / Stunde · Apps &amp; Widgets 65 € / Stunde · Shop-Umzüge 70 € / Stunde. Rechnung per E-Mail nach Leistung, zahlbar innerhalb von 14 Tagen; bei Projekten 50 % Anzahlung. Laufende Kosten (Hosting, Shopify-Tarif, Domain) zahlen Sie direkt an den Anbieter – oder über mein Technik-Paket.</p>
+    </details>
 
     <!-- Welcher Shop passt? -->
     <details class="shopwahl" id="shop-wahl">
@@ -828,8 +835,7 @@
     </div>
 
     <div class="hourly-note">
-      <strong>Nach Aufwand:</strong> 45 € / Stunde · Apps &amp; Widgets 65 € / Stunde · Shop-Umzüge 70 € / Stunde · Rechnung per E-Mail nach Leistung, zahlbar innerhalb von 14 Tagen · Bei Projekten 50 % Anzahlung · Laufende Kosten (z. B. Hosting, Shopify-Tarif, Domain, Umzugs-Werkzeuge) zahlen Sie direkt an den Anbieter.
-      <a href="#kontakt" class="btn btn-primary" style="margin-top:1.2rem;">Kostenloses Erstgespräch</a>
+      <a href="#kontakt" class="btn btn-primary">Kostenloses Erstgespräch</a>
     </div>
   </div>
 </section>
