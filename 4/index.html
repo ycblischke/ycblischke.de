@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>4 in einer Reihe – du bist dran</title>
-<meta name="description" content="Tippe auf eine Spalte und schick deinen Zug zurück.">
+<meta name="description" content="Vier in einer Reihe – live mit Freunden spielen.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b141a">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -65,6 +65,16 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
 .ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
 .hint{color:var(--mute);font-size:.78rem;text-align:center;margin-top:12px;line-height:1.4}
 .hint a{color:var(--mute)}
+.score{font-weight:700;font-size:.95rem;letter-spacing:1px;color:var(--txt);margin:0 4px}
+.on-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#55626b;margin-left:2px}
+.on-dot.live{background:#25d366;box-shadow:0 0 0 3px rgba(37,211,102,.2)}
+.emos{display:none;justify-content:center;gap:10px;margin-top:12px}
+.emos.show{display:flex}
+.emos button{background:rgba(255,255,255,.06);padding:8px 12px;font-size:1.3rem;line-height:1}
+.pop{position:absolute;left:50%;top:40%;font-size:4.5rem;transform:translate(-50%,-50%);pointer-events:none;animation:pop 1.8s ease-out forwards;z-index:5;text-shadow:0 4px 12px rgba(0,0,0,.5)}
+@keyframes pop{0%{transform:translate(-50%,-30%) scale(.3);opacity:0}20%{transform:translate(-50%,-50%) scale(1.15);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+.wrap{position:relative}
+.live-badge{display:inline-block;background:#25d366;color:#06251d;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -72,11 +82,12 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
   <div class="grab"></div>
   <div class="head">
     <div class="vs"><span class="p" id="pR"><span class="dot r"></span><span id="nR">Rot</span></span><span class="x">gegen</span><span class="p" id="pY"><span class="dot y"></span><span id="nY">Gelb</span></span></div>
-    <span class="ttl">4 in einer Reihe</span><button class="eye" id="eye" aria-label="Tipps ein/aus">👁</button>
+    <span class="ttl" id="ttl">4 in einer Reihe</span><button class="eye" id="eye" aria-label="Tipps ein/aus">👁</button>
   </div>
   <div class="status" id="status"></div>
   <div class="tips" id="tips"></div>
-  <div class="board" id="board"></div>
+  <div class="wrap" id="wrap"><div class="board" id="board"></div></div>
+  <div class="emos" id="emos"><button data-e="😜">😜</button><button data-e="👏">👏</button><button data-e="😱">😱</button><button data-e="❤️">❤️</button></div>
   <div class="name" id="meRow"><input id="me" maxlength="20" placeholder="Wie heißt du?" autocomplete="given-name"></div>
   <div class="name" id="opRow"><input id="op" maxlength="20" placeholder="Gegen wen spielst du? (optional)"></div>
   <div class="btns" id="btns"></div>
@@ -88,14 +99,18 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
   const $ = id => document.getElementById(id);
   const store = { get(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   const clean = s => (s || '').replace(/[\n\r#&]/g, ' ').trim().slice(0, 20);
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
   // ---- Spielstand aus dem Link lesen ----
   const q = new URLSearchParams(location.hash.slice(1));
+  const gid = (q.get('g') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
+  let mode = gid.length >= 10 ? 'live' : (location.hash ? 'link' : 'start');
   let names = ['', clean(q.get('r')), clean(q.get('y'))];
   let starter = q.get('s') === '2' ? 2 : 1;
   let moves = [];
-  let grid, win, sent = false, pending = null, fresh = !location.hash;
+  let grid, win, sent = false, pending = null, justMoved = false;
 
+  const colorAt = i => (i % 2 === 0 ? starter : 3 - starter);
   function rebuild(list) {
     grid = Array.from({ length: R }, () => Array(C).fill(0));
     win = null; const ok = [];
@@ -106,7 +121,6 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
     }
     return ok;
   }
-  const colorAt = i => (i % 2 === 0 ? starter : 3 - starter);
   function drop(c, col) { for (let r = R - 1; r >= 0; r--) if (!grid[r][c]) { grid[r][c] = col; return r; } return -1; }
   function check(r, c, col) {
     for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
@@ -116,23 +130,42 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
     }
     return null;
   }
-  moves = rebuild((q.get('m') || '').split('').filter(x => /[0-6]/.test(x)).map(Number));
+  const parseMoves = m => (m || '').split('').filter(x => /[0-6]/.test(x)).map(Number);
+  if (mode === 'link') moves = rebuild(parseMoves(q.get('m'))); else rebuild([]);
 
-  const turn = () => colorAt(moves.length + (pending !== null ? 1 : 0));
-  const toMove = () => colorAt(moves.length);           // wer am Gerät ist
+  const toMove = () => colorAt(moves.length);
   const full = () => moves.length >= R * C;
+  const over = () => !!win || full();
+
+  // ---- Live-Zustand ----
+  let live = null;            // Firestore-Dokument
+  let seat = 0;               // meine Farbe im Live-Spiel (0 = Zuschauer / noch nicht beigetreten)
+  let ref = null, busyMove = false, lastEmoT = 0, lastLen = -1;
+  if (mode === 'live') seat = Number(store.get('g4:' + gid)) || 0;
+
+  // Darf ich gerade einen Stein setzen?
+  function canPlay() {
+    if (over()) return false;
+    if (mode === 'live') return !!live && seat > 0 && toMove() === seat && !busyMove;
+    if (mode === 'start') return false;
+    return !sent;
+  }
+
+  // ---- Fehlerbehebung WhatsApp-Modus: selbst verschickte Stände merken ----
+  const stateKey = () => [moves.join(''), starter, names[1], names[2]].join('|');
+  function sentList() { try { return JSON.parse(store.get('w4sent') || '[]'); } catch (e) { return []; } }
+  function markSent() { const l = sentList().filter(k => k !== stateKey()); l.push(stateKey()); store.set('w4sent', JSON.stringify(l.slice(-40))); }
+  if (mode === 'link' && sentList().includes(stateKey())) sent = true;
 
   // ---- Darstellung ----
   function render(animLast) {
     const b = $('board'); b.innerHTML = '';
-    const lastIdx = moves.length - 1;
-    // Position des letzten Zuges merken
     let lastPos = null;
-    if (lastIdx >= 0) { const c = moves[lastIdx]; for (let r = 0; r < R; r++) if (grid[r][c]) { lastPos = [r, c]; break; } }
-    const over = !!win || full();
+    if (moves.length) { const c = moves[moves.length - 1]; for (let r = 0; r < R; r++) if (grid[r][c]) { lastPos = [r, c]; break; } }
+    const play = canPlay();
     for (let c = 0; c < C; c++) {
       const col = document.createElement('div');
-      col.className = 'col' + (!over && !sent && !grid[0][c] ? ' can' : '');
+      col.className = 'col' + (play && !grid[0][c] ? ' can' : '');
       col.onclick = () => tap(c);
       for (let r = 0; r < R; r++) {
         const cell = document.createElement('div'); cell.className = 'cell';
@@ -151,10 +184,14 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
       }
       b.appendChild(col);
     }
-    $('nR').textContent = names[1] || 'Rot';
-    $('nY').textContent = names[2] || 'Gelb';
-    $('pR').classList.toggle('on', !over && toMove() === 1);
-    $('pY').classList.toggle('on', !over && toMove() === 2);
+    const dotHtml = s => mode === 'live' && live ? ' <span class="on-dot' + (online(s) ? ' live' : '') + '"></span>' : '';
+    $('nR').innerHTML = esc(names[1] || 'Rot') + dotHtml(1);
+    $('nY').innerHTML = esc(names[2] || (mode === 'live' ? 'wartet …' : 'Gelb')) + dotHtml(2);
+    $('pR').classList.toggle('on', mode !== 'start' && !over() && toMove() === 1);
+    $('pY').classList.toggle('on', mode !== 'start' && !over() && toMove() === 2);
+    $('ttl').innerHTML = mode === 'live' && live ? '<span class="score">' + (live.sc1 || 0) + ' : ' + (live.sc2 || 0) + '</span><span class="live-badge">LIVE</span>' : '4 in einer Reihe';
+    $('emos').classList.toggle('show', mode === 'live' && seat > 0 && !!live && live.j2);
+    if (mode === 'live') document.title = (play ? '🔴 Du bist dran – ' : '') + '4 in einer Reihe';
     controls();
     tips();
   }
@@ -169,8 +206,8 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
     $('eye').onclick = () => { tipsOn = !tipsOn; store.set('t4show', tipsOn ? '1' : '0'); tips(); };
   }
   function tips() {
-    const row = $('tips'), over = !!win || full();
-    const active = trainer && tipsOn && !over && !sent;
+    const row = $('tips');
+    const active = trainer && tipsOn && canPlay();
     $('eye').style.opacity = tipsOn ? '1' : '.5';
     row.classList.toggle('show', active);
     document.querySelectorAll('.col.best').forEach(el => el.classList.remove('best'));
@@ -196,7 +233,6 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
     const id = ++reqId, mv = moves.slice();
     bookReady.then(() => {
       if (id !== reqId) return;
-      // Läuft noch eine alte Rechnung? Dann Rechner neu starten statt warten.
       if (worker && busy) { worker.terminate(); worker = null; }
       if (!worker) {
         try { worker = new Worker('trainer.js'); } catch (e) { return; }
@@ -209,17 +245,34 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
   }
 
   function who(col, fallback) { return names[col] || fallback; }
+  function btn(label, cls, fn) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; $('btns').appendChild(b); return b; }
 
   function controls() {
-    const me = toMove(), other = 3 - me, st = $('status'), btns = $('btns'), hint = $('hint');
-    const over = !!win || full();
-    btns.innerHTML = ''; hint.textContent = '';
-    $('meRow').classList.toggle('show', !over && !sent && !names[me]);
-    $('opRow').classList.toggle('show', !over && !sent && moves.length === 0 && !names[other]);
-    if (!names[me]) $('me').value = store.get('name');
+    $('btns').innerHTML = ''; $('hint').textContent = '';
+    $('meRow').classList.remove('show'); $('opRow').classList.remove('show');
+    if (mode === 'start') return controlsStart();
+    if (mode === 'live') return controlsLive();
+    return controlsLink();
+  }
 
+  // ---- Startbildschirm ----
+  function controlsStart() {
+    $('status').innerHTML = 'Neues Spiel<small>Live spielen: beide sehen jeden Zug sofort. Du schickst nur einmal den Einladungslink.</small>';
+    $('meRow').classList.add('show'); if (!$('me').value) $('me').value = store.get('name');
+    $('opRow').classList.add('show');
+    btn('🟢 Live spielen', 'go', createLive);
+    btn('Per WhatsApp', 'ghost', () => { mode = 'link'; render(false); });
+    $('hint').textContent = 'Kein Konto, keine App nötig. Du spielst Rot und fängst an.';
+  }
+
+  // ---- WhatsApp-Modus (Zug für Zug per Nachricht) ----
+  function controlsLink() {
+    const me = toMove(), other = 3 - me, st = $('status'), hint = $('hint');
+    $('meRow').classList.toggle('show', !over() && !sent && !names[me]);
+    $('opRow').classList.toggle('show', !over() && !sent && moves.length === 0 && !names[other]);
+    if (!names[me] && !$('me').value) $('me').value = store.get('name');
     if (sent) {
-      st.innerHTML = 'Gesendet ✓<small>Jetzt ist ' + esc(who(me, 'dein Gegner')) + ' dran. Du kannst dieses Fenster schließen.</small>';
+      st.innerHTML = 'Gesendet ✓<small>Jetzt ist ' + esc(who(me, 'dein Gegner')) + ' dran. Warte auf die Antwort im Chat.</small>';
       btn('Nochmal schicken', 'ghost', share);
       return;
     }
@@ -242,16 +295,15 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
     }
     const b = btn(pending === null ? 'Zug schicken' : 'An ' + who(other, 'Gegner') + ' schicken ➜', 'go', send);
     b.disabled = pending === null;
-    if (moves.length === 0 && pending === null) hint.innerHTML = 'Du spielst ' + (me === 1 ? 'Rot' : 'Gelb') + ' und fängst an. Der Zug wird als WhatsApp-Nachricht verschickt – kein Konto, keine App.';
+    if (moves.length === 0 && pending === null) hint.innerHTML = 'Du spielst ' + (me === 1 ? 'Rot' : 'Gelb') + ' und fängst an. Der Zug wird als WhatsApp-Nachricht verschickt.';
   }
 
-  function btn(label, cls, fn) { const b = document.createElement('button'); b.className = cls; b.textContent = label; b.onclick = fn; $('btns').appendChild(b); return b; }
-  const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
-
-  let justMoved = false;
   function tap(c) {
-    if (sent || win || full()) return;
-    if (pending) { grid[pending[0]][pending[1]] = 0; if (pending[1] === c) { pending = null; render(false); return; } }
+    if (!canPlay()) return;
+    if (pending) {
+      grid[pending[0]][pending[1]] = 0;
+      if (pending[1] === c) { pending = null; if (mode === 'live') return liveMove(c); render(false); return; }
+    }
     if (grid[0][c]) { pending = null; render(false); return; }
     const r = drop(c, toMove()); pending = [r, c];
     render(false);
@@ -266,13 +318,13 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
     const o = clean($('op').value); if (o && !names[3 - me]) names[3 - me] = o;
     const c = pending[1]; grid[pending[0]][c] = 0; pending = null;
     moves.push(c); moves = rebuild(moves); justMoved = true;
-    if (win || full()) { save(); render(false); share(); return; }
-    save(); share(); sent = true; render(false);
+    save(); markSent();
+    if (!over()) sent = true;
+    render(false); share();
   }
 
   function revanche() {
     const me = toMove();
-    // Wer Revanche drückt, fängt an und behält seine Farbe
     const n = names[me] || store.get('name');
     starter = me; moves = []; pending = null; justMoved = false; sent = false; win = null;
     if (n) names[me] = n;
@@ -338,7 +390,6 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
   }
 
   async function share() {
-    // 1) Bild + kurzer Text mit Link
     try {
       const blob = await boardImage();
       const file = new File([blob], '4-in-einer-reihe.png', { type: 'image/png' });
@@ -347,14 +398,201 @@ button{font:inherit;border:0;border-radius:999px;padding:14px 18px;font-weight:6
         return;
       }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    // 2) Nur Text (Emoji-Spielfeld)
-    const text = message(true);
+    shareText(message(true));
+  }
+  async function shareText(text) {
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     location.href = 'https://wa.me/?text=' + encodeURIComponent(text);
   }
 
-  render(moves.length > 0);
+  // =====================  LIVE-MODUS (Firebase)  =====================
+  const FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
+  const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  let dbP = null;
+  function db() {
+    if (!dbP) dbP = loadScript(FB + 'firebase-app-compat.js').then(() => loadScript(FB + 'firebase-firestore-compat.js')).then(() => {
+      const app = firebase.apps.length ? firebase.app() : firebase.initializeApp({
+        apiKey: 'AIzaSyBrvD3hMdXtiaEhqZ4V4ryj5Ta4MDIQ8sQ', authDomain: 'ycblischke-webseite.firebaseapp.com',
+        projectId: 'ycblischke-webseite', appId: '1:821455311424:web:7176ca52e714d391b2c5a5' });
+      return app.firestore();
+    });
+    return dbP;
+  }
+  const now = () => Date.now();
+  const online = s => !!live && s > 0 && now() - (live['seen' + s] || 0) < 50000;
+  const liveLink = () => location.origin + location.pathname + '#g=' + gid;
+
+  function newId() { const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(14)); for (const x of r) s += a[x % a.length]; return s; }
+
+  async function createLive() {
+    const n = clean($('me').value);
+    if (!n) { $('me').focus(); $('me').placeholder = 'Bitte kurz deinen Namen eingeben'; return; }
+    store.set('name', n);
+    const o = clean($('op').value);
+    $('status').innerHTML = 'Spiel wird angelegt …';
+    $('btns').innerHTML = '';
+    try {
+      const d = await db();
+      const id = newId();
+      await d.collection('games4').doc(id).set({ m: '', s: 1, n1: n, n2: o, j2: false, sc1: 0, sc2: 0, seen1: now(), seen2: 0, emo: null, r: 0 });
+      store.set('g4:' + id, '1');
+      location.hash = 'g=' + id;      // lädt die Seite im Live-Modus neu (hashchange)
+      location.reload();
+    } catch (e) {
+      $('status').innerHTML = 'Das hat nicht geklappt 😕<small>Bitte Internet prüfen und nochmal versuchen.</small>';
+      btn('Nochmal versuchen', 'go', createLive);
+    }
+  }
+
+  function invite() {
+    const t = '🔴 ' + (names[1] || 'Ich') + ' fordert dich heraus: 4 in einer Reihe – live! 🟡\nTippe auf den Link, gib deinen Namen ein und los geht’s:\n' + liveLink();
+    shareText(t);
+  }
+
+  async function joinLive() {
+    const n = clean($('me').value);
+    if (!n) { $('me').focus(); $('me').placeholder = 'Bitte kurz deinen Namen eingeben'; return; }
+    store.set('name', n);
+    try {
+      await firebase.firestore().runTransaction(async tx => {
+        const snap = await tx.get(ref); const d = snap.data();
+        if (d.j2) throw new Error('voll');
+        tx.update(ref, { j2: true, n2: n, seen2: now() });
+      });
+      seat = 2; store.set('g4:' + gid, '2'); ping();
+    } catch (e) {
+      $('hint').textContent = e.message === 'voll' ? 'Diese Partie ist schon voll.' : 'Das hat nicht geklappt – bitte nochmal versuchen.';
+    }
+  }
+
+  async function liveMove(c) {
+    if (busyMove) return;
+    busyMove = true; pending = null; render(false);
+    try {
+      await firebase.firestore().runTransaction(async tx => {
+        const snap = await tx.get(ref); const d = snap.data();
+        starter = d.s; const list = rebuild(parseMoves(d.m));
+        if (list.length !== d.m.length || win || list.length >= R * C) throw new Error('vorbei');
+        if (colorAt(list.length) !== seat) throw new Error('nicht dran');
+        if (grid[0][c]) throw new Error('voll');
+        list.push(c); rebuild(list);
+        const up = { m: d.m + c, ['seen' + seat]: now() };
+        if (win) up['sc' + seat] = (d['sc' + seat] || 0) + 1;
+        tx.update(ref, up);
+      });
+    } catch (e) { /* Snapshot zeigt den echten Stand */ }
+    busyMove = false;
+    applyLive(false);
+  }
+
+  async function liveRevanche() {
+    try {
+      await firebase.firestore().runTransaction(async tx => {
+        const snap = await tx.get(ref); const d = snap.data();
+        starter = d.s; const list = rebuild(parseMoves(d.m));
+        if (!(win || list.length >= R * C)) return;     // schon neu gestartet
+        tx.update(ref, { m: '', s: seat, r: (d.r || 0) + 1, ['seen' + seat]: now() });
+      });
+    } catch (e) {}
+  }
+
+  function sendEmo(e) {
+    if (!ref || !seat) return;
+    ref.update({ emo: { f: seat, e, t: now() }, ['seen' + seat]: now() }).catch(() => {});
+    popEmo(e);
+  }
+  document.querySelectorAll('#emos button').forEach(b => b.onclick = () => sendEmo(b.dataset.e));
+  function popEmo(e) { const p = document.createElement('div'); p.className = 'pop'; p.textContent = e; $('wrap').appendChild(p); setTimeout(() => p.remove(), 1900); }
+
+  // Ton + Vibration, wenn der Gegner gezogen hat
+  let actx = null;
+  function ding() {
+    try { if (navigator.vibrate) navigator.vibrate([60, 40, 60]); } catch (e) {}
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = 880; o.type = 'sine'; g.gain.setValueAtTime(.18, actx.currentTime); g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + .35);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + .36);
+    } catch (e) {}
+  }
+  // Browser erlauben Ton erst nach einer Berührung
+  document.addEventListener('pointerdown', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) {} }, { once: true });
+
+  function ping() { if (ref && seat && document.visibilityState === 'visible') ref.update({ ['seen' + seat]: now() }).catch(() => {}); }
+
+  function applyLive(fromSnap) {
+    if (!live) return;
+    starter = live.s === 2 ? 2 : 1;
+    names[1] = clean(live.n1); names[2] = clean(live.n2);
+    const before = lastLen;
+    moves = rebuild(parseMoves(live.m));
+    const anim = fromSnap && before !== -1 && moves.length > before;
+    if (anim && moves.length && colorAt(moves.length - 1) !== seat && seat) ding();
+    lastLen = moves.length;
+    if (pending && (!canPlay() || grid[0][pending[1]])) pending = null;
+    if (pending) { const r = drop(pending[1], toMove()); pending = [r, pending[1]]; }
+    if (live.emo && live.emo.t > lastEmoT) { if (lastEmoT && live.emo.f !== seat) popEmo(live.emo.e); lastEmoT = live.emo.t; }
+    render(anim);
+  }
+
+  function controlsLive() {
+    const st = $('status');
+    if (!live) { st.innerHTML = 'Verbinde …'; return; }
+    const me = seat, opp = 3 - seat;
+    // Noch nicht beigetreten
+    if (!seat) {
+      if (!live.j2) {
+        st.innerHTML = esc(names[1] || 'Jemand') + ' fordert dich heraus! 🔴🟡<small>Gib deinen Namen ein – du spielst Gelb.</small>';
+        $('meRow').classList.add('show'); if (!$('me').value) $('me').value = store.get('name');
+        btn('Mitspielen ➜', 'go', joinLive);
+      } else {
+        st.innerHTML = 'Wer bist du?<small>Falls du das Spiel auf einem anderen Browser geöffnet hast – tippe auf deinen Namen.</small>';
+        [1, 2].forEach(s => btn('Ich bin ' + (names[s] || (s === 1 ? 'Rot' : 'Gelb')), 'ghost', () => { seat = s; store.set('g4:' + gid, String(s)); ping(); render(false); }));
+      }
+      return;
+    }
+    if (win) {
+      st.innerHTML = win.col === me ? '🏆 Du gewinnst!' : '🏆 ' + esc(who(win.col, 'Dein Gegner')) + ' gewinnt!';
+      btn('Revanche – ich fange an', 'go', liveRevanche);
+      return;
+    }
+    if (full()) { st.innerHTML = '🤝 Unentschieden!'; btn('Revanche – ich fange an', 'go', liveRevanche); return; }
+    if (!live.j2 && seat === 1) {
+      st.innerHTML = (moves.length === 0 ? 'Lade deinen Gegner ein' : 'Warte auf deinen Gegner …') + '<small>Schick den Link per WhatsApp. Du kannst schon den ersten Stein setzen.</small>';
+      btn('Einladung schicken ➜', moves.length === 0 ? 'go' : 'ghost', invite);
+      if (pending) btn('Stein setzen ✓', 'go', () => liveMove(pending[1]));
+      return;
+    }
+    if (busyMove) { st.innerHTML = 'Wird gesetzt …'; return; }
+    if (toMove() === me) {
+      st.innerHTML = pending ? 'Spalte ' + (pending[1] + 1) + ' – setzen?<small>Nochmal auf die Spalte tippen oder auf den Knopf.</small>'
+        : 'Du bist dran!<small>Tippe auf eine Spalte für deinen ' + (me === 1 ? 'roten' : 'gelben') + ' Stein.</small>';
+      if (pending) btn('Stein setzen ✓', 'go', () => liveMove(pending[1]));
+    } else {
+      st.innerHTML = esc(who(opp, 'Dein Gegner')) + ' ist dran …<small>' + (online(opp) ? '🟢 ist gerade online' : '⚪ gerade nicht online – du bekommst einen Ton, sobald gezogen wurde') + '</small>';
+      if (!online(opp)) btn('Erinnerung schicken', 'ghost', () => shareText('👉 ' + (names[opp] || '') + ', du bist dran bei 4 in einer Reihe! ' + liveLink()));
+    }
+  }
+
+  async function startLive() {
+    render(false);
+    try {
+      const d = await db();
+      ref = d.collection('games4').doc(gid);
+      ref.onSnapshot(snap => {
+        if (!snap.exists) { $('status').innerHTML = 'Spiel nicht gefunden 😕<small>Der Link ist unvollständig oder alt.</small>'; $('btns').innerHTML = ''; btn('Neues Spiel', 'go', () => { location.href = location.pathname; }); return; }
+        live = snap.data(); applyLive(true);
+      }, () => { $('status').innerHTML = 'Keine Verbindung 😕<small>Bitte Internet prüfen.</small>'; });
+      ping();
+      setInterval(ping, 20000);
+      setInterval(() => { if (live) render(false); }, 15000);   // Online-Punkt aktualisieren
+      document.addEventListener('visibilitychange', ping);
+    } catch (e) { $('status').innerHTML = 'Keine Verbindung 😕<small>Bitte Internet prüfen und neu laden.</small>'; }
+  }
+
+  if (mode === 'live') startLive(); else render(moves.length > 0);
 })();
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>

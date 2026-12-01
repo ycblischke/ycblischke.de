@@ -18,5 +18,32 @@ service cloud.firestore {
       allow read, delete: if request.auth != null
                     && resource.data.uid == request.auth.uid;
     }
+    // Spiel „4 in einer Reihe“ (ycblischke.de/4) – live spielen ohne Konto.
+    // Nur wer die lange, zufällige Spiel-ID kennt, kann lesen; Auflisten ist verboten.
+    // Züge dürfen nur angehängt werden (genau ein Stein) oder bei Revanche zurückgesetzt werden.
+    function g4ok(d) {
+      return d.keys().hasOnly(['m', 's', 'n1', 'n2', 'j2', 'sc1', 'sc2', 'seen1', 'seen2', 'emo', 'r'])
+        && d.m is string && d.m.matches('[0-6]{0,42}')
+        && (d.s == 1 || d.s == 2)
+        && d.n1 is string && d.n1.size() <= 20 && d.n2 is string && d.n2.size() <= 20
+        && d.j2 is bool && d.sc1 is int && d.sc2 is int && d.r is int
+        && d.seen1 is number && d.seen2 is number
+        && (d.emo == null || (d.emo is map && d.emo.keys().hasOnly(['f', 'e', 't']) && d.emo.e is string && d.emo.e.size() <= 8));
+    }
+    match /games4/{gid} {
+      allow get: if gid.size() >= 10 && gid.size() <= 24;
+      allow list, delete: if false;
+      allow create: if gid.matches('[A-Za-z0-9]{10,24}') && g4ok(request.resource.data)
+        && request.resource.data.m == '' && request.resource.data.sc1 == 0 && request.resource.data.sc2 == 0
+        && request.resource.data.r == 0 && request.resource.data.j2 == false;
+      allow update: if g4ok(request.resource.data)
+        && (request.resource.data.m == resource.data.m
+            || request.resource.data.m.matches(resource.data.m + '[0-6]')
+            || (request.resource.data.m == '' && request.resource.data.r == resource.data.r + 1))
+        && request.resource.data.sc1 >= resource.data.sc1 && request.resource.data.sc1 <= resource.data.sc1 + 1
+        && request.resource.data.sc2 >= resource.data.sc2 && request.resource.data.sc2 <= resource.data.sc2 + 1
+        && (resource.data.j2 == false || request.resource.data.j2 == true)
+        && (request.resource.data.r == resource.data.r || request.resource.data.r == resource.data.r + 1);
+    }
   }
 }
