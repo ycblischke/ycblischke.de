@@ -71,8 +71,9 @@ h1 img{width:30px;height:30px;border-radius:8px}
   <div class="stars">★★★★★</div>
   <div id="code"></div>
   <div class="tag" id="qTag"></div>
-  <div class="qr-wrap"><button id="share">Link teilen</button><button id="open">Link öffnen</button><button id="close">✕ Schließen</button></div>
-  <p class="hint">Mit der Handy-Kamera scannen – die Google-Bewertung öffnet sich direkt.</p>
+  <div class="qr-wrap"><button id="mode">🗺 Über Maps-App</button><button id="share">Link teilen</button></div>
+  <div class="qr-wrap"><button id="open">Link öffnen</button><button id="close">✕ Schließen</button></div>
+  <p class="hint" id="modeHint">Mit der Handy-Kamera scannen – die Google-Bewertung öffnet sich direkt.</p>
 </div>
 
 <script src="qrcode.min.js"></script>
@@ -105,6 +106,9 @@ let favs = (() => { try { return JSON.parse(store.get('favs')) || ['SD', 'FR', '
 let editing = false, cur = null, lock = null;
 
 const link = id => id.startsWith('http') ? id : 'https://search.google.com/local/writereview?placeid=' + id;
+const mapsLink = o => o[2].startsWith('http') ? o[2] : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('M-A-U-S Erste Hilfe Kurse ' + o[1].replace(/ \(.*\)/, '')) + '&query_place_id=' + o[2];
+let viaMaps = false;
+const curLink = () => viaMaps ? mapsLink(cur) : link(cur[2]);
 
 function card(o) {
   const b = document.createElement('button');
@@ -129,7 +133,9 @@ function draw() {
 }
 function show(o) {
   cur = o;
-  const q = qrcode(0, 'M'); q.addData(link(o[2])); q.make();
+  const q = qrcode(0, 'M'); q.addData(viaMaps ? mapsLink(o) : link(o[2])); q.make();
+  $('mode').textContent = viaMaps ? '↩ Direkt bewerten' : '🗺 Über Maps-App';
+  $('modeHint').textContent = viaMaps ? 'Maps-App: Ort öffnet sich → „Rezensionen“ → „Bewertung schreiben“. Man ist dort meist schon angemeldet.' : 'Mit der Handy-Kamera scannen – die Google-Bewertung öffnet sich direkt.';
   $('code').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
   $('qT').textContent = o[0] === 'SD' ? 'Bewerten Sie Ihren Kurs' : 'Erste-Hilfe-Kurs ' + o[1];
   $('qTag').innerHTML = 'Erste-Hilfe-Kurs <b>' + o[1] + '</b><br>Kursleiter: <b>' + NAME + '</b>';
@@ -137,11 +143,12 @@ function show(o) {
   // Bildschirm bleibt an, solange der QR-Code gezeigt wird
   if ('wakeLock' in navigator) navigator.wakeLock.request('screen').then(l => lock = l).catch(() => {});
 }
-$('close').onclick = () => { $('qr').classList.remove('show'); if (lock) { lock.release().catch(() => {}); lock = null; } };
-$('open').onclick = () => { if (cur) location.href = link(cur[2]); };
+$('close').onclick = () => { viaMaps = false; $('qr').classList.remove('show'); if (lock) { lock.release().catch(() => {}); lock = null; } };
+$('open').onclick = () => { if (cur) location.href = curLink(); };
+$('mode').onclick = () => { viaMaps = !viaMaps; if (cur) show(cur); };
 $('share').onclick = () => {
   if (!cur) return;
-  const txt = 'Danke für Ihre Teilnahme am Erste-Hilfe-Kurs ' + cur[1] + '! Hier können Sie den Kurs bewerten: ' + link(cur[2]);
+  const txt = 'Danke für Ihre Teilnahme am Erste-Hilfe-Kurs ' + cur[1] + '! Hier können Sie den Kurs bewerten: ' + curLink();
   if (navigator.share) navigator.share({ text: txt }).catch(() => {});
   else location.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
 };
