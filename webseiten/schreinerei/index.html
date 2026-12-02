@@ -641,7 +641,7 @@ footer.f .wrap{display:flex;flex-direction:column;gap:.8rem}
 <section id="werkstatt" style="background:var(--paper2)">
   <div class="wrap ws-grid">
     <div class="ws-pics reveal">
-      <img class="a" src="img/werkstatt.webp" alt="Blick in die Werkstatt mit Maschinen und Holzlager" loading="lazy">
+      <img class="a" src="img/werkstatt.webp" alt="Blick in die Werkstatt mit Hobelbänken und Werkzeug" loading="lazy">
       <img class="b" src="img/meister.webp" alt="Schreiner prüft ein Brett" loading="lazy">
       <div class="yr">1987<small>gegründet in Schopfheim</small></div>
     </div>
@@ -1105,10 +1105,10 @@ const GAL=[ /* [Spalten,Zeilen], Filter, Bild, Titel, Ort */
  [[7,3],'boden','img/fischgraet-nachher.webp','Fischgrät in Eiche','Altbau, Lörrach · 2025'],
  [[5,4],'moebel','img/regal.webp','Bücherwand raumhoch','Stadtwohnung, Riehen (CH) · 2025'],
  [[7,3],'kueche','img/kueche2.webp','Grifflose Küche mit Eichenfronten','Neubau, Steinen · 2025'],
- [[5,2],'kueche','img/induktion.webp','Einbaugeräte: Flächeninduktion','flächenbündig in Keramik · 2025'],
+ [[5,2],'kueche','img/induktion.webp','Küche in Eiche mit Kochinsel','Einbaugeräte nach Maß · 2025'],
  [[4,3],'kueche','img/kueche3.webp','Küche mit Theke & Regalwange','Wohnung, Lörrach · 2025'],
  [[4,3],'kueche','img/kueche4.webp','Kochinsel in Steinoptik','Loft, Rheinfelden · 2024'],
- [[4,3],'moebel','img/treppe.webp','Wendeltreppe aufgearbeitet','Stadthaus, Schopfheim · 2024'],
+ [[4,3],'moebel','img/treppe.webp','Wendeltreppe nach Maß','Stadthaus, Schopfheim · 2024'],
  [[3,2],'boden','img/dielen-nachher.webp','Dielen geschliffen & geölt','Bauernhaus, Kandern · 2025'],
  [[3,2],'kueche','img/dampfgarer.webp','Einbaugeräte: Dampfgarer','auf Griffhöhe eingebaut · 2025'],
  [[3,2],'kueche','img/kueche.webp','Küche mit Lamellenwand','Neubau, Maulburg · 2024'],
@@ -1167,20 +1167,21 @@ const CREDITS=[
  ['Grifflose Küche','Shixart1985','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Modern_kitchen_design_featuring_minimalistic_elements,_warm_lighting,_and_high-end_appliances_in_a_contemporary_setting.jpg'],
  ['Küche mit Theke','Scarlett &amp; Rosi Interiéry','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Neugraf-kuchyne-scarlett-rosi.jpg'],
  ['Kochinsel','Anna Sayapina','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Dekton_Black_Kitchen,_Stone_Hood_Wrap,_Lapitec_Island.jpg'],
- ['Flächeninduktion','SCHOTT AG','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Ceran_Matte_Cooktop.jpg'],
- ['Dampfgarer','BBCLCD','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Combi-Steamer_SL_V-Zug.jpg'],
+ ['Küche mit Kochinsel','Frames For Your Heart','Unsplash-Lizenz','https://unsplash.com/photos/brown-wooden-kitchen-cabinet-JDBVXignFdA?utm_source=ycblischke&utm_medium=referral'],
+ ['Einbaugeräte','Franco Debartolo','Unsplash-Lizenz','https://unsplash.com/photos/modern-kitchen-with-built-in-oven-and-microwave-_zoKw1ew0wY?utm_source=ycblischke&utm_medium=referral'],
  ['Werkstatt-Team 1','Shixart1985','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Craftsman_shaping_wood_in_a_workshop_during_daylight_hours_with_focus_on_precision_and_detail_in_woodworking.jpg'],
  ['Werkstatt-Team 2','Shixart1985','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Woodworking_process_involves_crafting_wooden_pieces_at_a_workbench.jpg'],
  ['Werkstatt-Team 3','Shixart1985','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Carpenter_using_electric_sander_to_smooth_wooden_boards_in_a_workshop.jpg'],
  ['Bücherwand','Shixart1985','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Library_stacks_of_books_and_bookshelf.jpg'],
- ['Treppe','Tim Evanson','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Gatehouse_stairs_-_Riverside_Cemetery_Cleveland_(30341496944).jpg'],
- ['Werkstatt','Jorge Royan','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Paris_-_Carpenter_workshop_-_4944.jpg'],
+ ['Wendeltreppe','Declan Sun','Unsplash-Lizenz','https://unsplash.com/photos/modern-spiral-staircase-with-wooden-accents-and-lighting-CHzZ86gcaSc?utm_source=ycblischke&utm_medium=referral'],
+ ['Werkstatt','Adam Patterson','Unsplash-Lizenz','https://unsplash.com/photos/brown-wooden-table-with-white-printer-papers-v13x0qU4afA?utm_source=ycblischke&utm_medium=referral'],
  ['Schreiner','Wetscher GmbH','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Wetscher_Werkst%C3%A4tten.jpg'],
  ['Eiche','William Warby','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Oak_Texture_-_5106733699_c1d5b0df29_b.jpg'],
  ['Nussbaum','Martin Lorenz','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Oberfl%C3%A4che_Wohnzimmertisch.JPG'],
+ ['Räuchereiche','Mockup Photos','Unsplash-Lizenz','https://unsplash.com/photos/brown-wooden-board-5nUNdLueQio?utm_source=ycblischke&utm_medium=referral'],
  ['Esche','Cyril5555','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Texture_chene.jpg'],
 ];
-$('#credits').innerHTML='Personen, Namen und Zitate sind erfunden (Beispielfotos). Bildnachweise (Wikimedia Commons, verkleinert, zugeschnitten; „Vorher“-Bilder und Räuchereiche farblich bearbeitet): '+CREDITS.map(([t,a,l,u])=>`${t}: ${a}, <a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(' · ')+'. Schriften: Bricolage Grotesque &amp; Inter (SIL OFL), lokal eingebunden – keine Verbindung zu Google.';
+$('#credits').innerHTML='Personen, Namen und Zitate sind erfunden (Beispielfotos). Bildnachweise (Wikimedia Commons und Unsplash, verkleinert, zugeschnitten; „Vorher“-Bilder farblich bearbeitet): '+CREDITS.map(([t,a,l,u])=>`${t}: ${a}, <a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(' · ')+'. Schriften: Bricolage Grotesque &amp; Inter (SIL OFL), lokal eingebunden – keine Verbindung zu Google.';
 </script>
 </body>
 </html>

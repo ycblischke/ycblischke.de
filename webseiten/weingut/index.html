@@ -309,6 +309,22 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
 .modal h3{font-size:1.8rem;margin-bottom:.8rem}
 .modal p{color:var(--muted);margin-bottom:1.5rem}
 
+/* ── Altersprüfung ── */
+.badge.b18{background:#1f1714;color:var(--gold-l)}
+.age-note{font-size:.78rem;line-height:1.45;background:var(--cream);border-left:3px solid var(--wine);padding:.6rem .8rem;border-radius:6px;margin-bottom:.8rem;color:var(--ink,#1f1714)}
+.age-note[hidden]{display:none}
+.gate .box{text-align:center}
+.gate .ok-ic{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
+.gate .row2{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap}
+.gate small,.co small{display:block;margin-top:1.1rem;font-size:.72rem;color:var(--muted);line-height:1.5}
+.co .box{text-align:left;max-width:460px}
+.co label{display:block;font-size:.8rem;font-weight:600;margin:.2rem 0 .4rem}
+.co input{width:100%;padding:.75rem .9rem;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+.co .err{color:#a3122a;font-size:.82rem;min-height:1.2em;margin:.4rem 0 .6rem}
+.co ul{margin:.3rem 0 1rem 1.1rem;color:var(--muted);font-size:.86rem;line-height:1.55}
+.co .btn{width:100%;justify-content:center}
+.legal18{font-size:.78rem;opacity:.75;margin-top:.6rem}
+
 /* ── Demo-Hinweis ── */
 .demo{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:.8rem;background:rgba(31,23,20,.92);backdrop-filter:blur(10px);color:var(--cream);padding:.5rem .5rem .5rem 1.1rem;border-radius:999px;font-size:.8rem;box-shadow:0 10px 40px rgba(0,0,0,.3);white-space:nowrap;animation:slideup .8s 2.5s both var(--ease);max-width:calc(100% - 2rem)}
 @keyframes slideup{from{transform:translate(-50%,150%)}}
@@ -440,6 +456,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
       <button class="chip" data-f="rose">Rosé</button>
       <button class="chip" data-f="rot">Rot</button>
       <button class="chip" data-f="sekt">Sekt</button>
+      <button class="chip" data-f="brand">Brände <b style="font-size:.7em">18+</b></button>
     </div>
     <div class="rail" id="rail"></div>
   </div>
@@ -571,6 +588,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
       <div><h4>Entdecken</h4><ul><li><a href="#weine">Weine</a></li><li><a href="#finder">Wein-Finder</a></li><li><a href="#weinprobe">Weinprobe</a></li></ul></div>
       <div><h4>Diese Webseite</h4><ul><li><a href="/">Gestaltet von Yves Claudio Blischke</a></li><li><a href="/#kontakt">So eine Seite anfragen</a></li><li><a href="/">Impressum & Datenschutz</a></li></ul></div>
     </div>
+    <p class="legal18">🔞 Abgabe von Alkohol nur an Personen ab 18 Jahren. Alle Preise inkl. MwSt., zzgl. Versand.</p>
     <div class="credits" id="credits"></div>
   </div>
 </footer>
@@ -581,6 +599,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
   <div class="drawer-head"><b>Ihr Warenkorb</b><button class="x" id="closeCart" aria-label="Schließen">×</button></div>
   <div class="items" id="items"></div>
   <div class="drawer-foot">
+    <div class="age-note" id="ageNote" hidden>🔞 <b>Enthält Spirituosen.</b> Abgabe nur ab 18 Jahren – Zustellung per DHL mit Alterssichtprüfung (Übergabe nur an Erwachsene).</div>
     <div class="ship" id="ship"></div>
     <div class="total" style="margin:0"><span>Summe</span><b id="cartTotal">0,00 €</b></div>
     <button class="btn btn-wine" id="checkout">Zur Kasse</button>
@@ -588,6 +607,8 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
 </aside>
 
 <div class="modal" id="modal"><div class="box"><div class="ok-ic">✓</div><h3 id="mTitle"></h3><p id="mText"></p><button class="btn btn-wine" id="mClose">Schön!</button></div></div>
+
+<div class="modal co" id="co"><div class="box"><h3>Kasse · Altersprüfung</h3><p style="margin-bottom:1rem">Alkohol verkaufen wir nur an Erwachsene. Bitte geben Sie Ihr Geburtsdatum ein.</p><label for="dob">Geburtsdatum</label><input type="date" id="dob"><div class="err" id="dobErr"></div><ul><li>Unter 18 → Bestellung wird blockiert</li><li>Versand mit <b>DHL Alterssichtprüfung 18+</b>: der Bote übergibt nur an Erwachsene</li><li>Optional: Online-Ausweisprüfung (z. B. per Ausweis-App)</li></ul><button class="btn btn-wine" id="coGo">Weiter zur Zahlung</button><small>Demo – es wird nichts bestellt und nichts gespeichert.</small></div></div>
 
 <div class="demo" id="demo"><span>✦ Demo-Webseite<span class="long"> – gebaut von Yves Claudio Blischke</span></span><a href="admin/" class="edit">✎ Inhalte ändern</a><a href="/#kontakt">Auch so eine Seite?</a><button class="x" id="demoX" aria-label="Hinweis ausblenden">×</button></div>
 
@@ -619,6 +640,8 @@ const WINES=[
  {id:'rose',name:'Spätburgunder Rosé',sort:'Rosé · trocken · 2024',type:'rose',price:8.9,c:'#e48b8b',glass:'#f4c2bd',glow:'#f5a3a0',label:'RO',badge:'Neu',desc:'Erdbeere, Johannisbeere, knackig kühl. Sommer in der Flasche.',food:['nix','flamm','fisch'],body:1},
  {id:'vulkan',name:'Spätburgunder „Vulkan“',sort:'Spätburgunder · trocken · 2022',type:'rot',price:14.9,c:'#5a1428',glass:'#3a1219',glow:'#b0465f',label:'SB',desc:'Kirsche, Waldboden, feine Würze. 12 Monate im großen Holzfass.',food:['fleisch','kaese','flamm'],body:2},
  {id:'gg',name:'Spätburgunder GG „Winklerberg“',sort:'Großes Gewächs · 2021',type:'rot',price:34,c:'#3b0c18',glass:'#2a0a12',glow:'#8e2a43',label:'GG',badge:'94 Punkte',desc:'Unser bester Hang. 18 Monate Barrique, Lagerpotenzial bis 2035.',food:['fleisch','kaese'],body:3},
+ {id:'kirsch',name:'Kaiserstühler Kirschwasser',sort:'Obstbrand · 42 % vol',type:'brand',price:24.9,vol:.5,c:'#f4f1ea',glass:'#eef1f0',glow:'#c9b8a0',label:'KW',badge:'18+',b18:1,desc:'Aus Schwarzkirschen vom eigenen Hang, doppelt gebrannt. Klar, kernig, mit feinem Marzipan.',food:[],body:9},
+ {id:'birne',name:'Williams-Christ-Birne',sort:'Obstbrand · 40 % vol',type:'brand',price:27.5,vol:.5,c:'#f4f1ea',glass:'#eef1f0',glow:'#d8c98a',label:'WI',badge:'18+',b18:1,desc:'Saftige Williamsbirne, langsam gebrannt. Der Digestif nach dem Flammkuchen.',food:[],body:9},
  {id:'sekt',name:'Pinot Sekt Brut',sort:'Flaschengärung · 36 Monate',type:'sekt',price:16.9,c:'#d9cc8e',glass:'#efe6c0',glow:'#f0dc96',label:'SK',desc:'Feine Perlage, Brioche und grüner Apfel. Zum Anstoßen.',food:['nix','fisch'],body:1,sekt:true},
 ];
 if(EDIT&&EDIT.wotm){const w=WINES.find(x=>x.id===EDIT.wotm);if(w)w.badge='Wein des Monats'}
@@ -636,10 +659,10 @@ function bottle(w){
 }
 const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>';
 $('#rail').innerHTML=WINES.map(w=>`<article class="wine" data-type="${w.type}">
-  ${w.badge?`<span class="badge">${w.badge}</span>`:''}
+  ${w.badge?`<span class="badge${w.b18?' b18':''}">${w.badge}</span>`:''}
   <div class="wine-stage" style="--glow:${w.glow};background:linear-gradient(160deg,${w.glow}22,${w.glow}44)">${bottle(w)}</div>
   <small>${w.sort}</small><h3>${w.name}</h3><p>${w.desc}</p>
-  <div class="wine-foot"><div class="price">${eur(w.price)}<small>0,75 l · ${eur(w.price/0.75)}/l</small></div><button class="add" data-id="${w.id}" aria-label="${w.name} in den Warenkorb">${plus}</button></div></article>`).join('');
+  <div class="wine-foot"><div class="price">${eur(w.price)}<small>${String(w.vol||.75).replace('.',',')} l · ${eur(w.price/(w.vol||.75))}/l</small></div><button class="add" data-id="${w.id}" aria-label="${w.name} in den Warenkorb">${plus}</button></div></article>`).join('');
 $('#chips').addEventListener('click',e=>{
   const b=e.target.closest('.chip'); if(!b) return;
   $$('.chip').forEach(c=>c.classList.toggle('on',c===b));
@@ -648,7 +671,7 @@ $('#chips').addEventListener('click',e=>{
 });
 $('#prev').onclick=()=>$('#rail').scrollBy({left:-320,behavior:'smooth'});
 $('#next').onclick=()=>$('#rail').scrollBy({left:320,behavior:'smooth'});
-$('#marq').innerHTML=(Array(2).fill(['Grauburgunder','Spätburgunder','Weißburgunder','Riesling','Muskateller','Pinot Sekt','Rosé']).flat().map(n=>`${n}<span><svg class="gr" viewBox="-26 -36 52 58" aria-hidden="true"><path d="M0-22V-31M0-28c5-6 11-6 14-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g fill="currentColor" stroke="var(--wine-d)" stroke-width="1.6"><circle cx="-12" cy="-6" r="6.6"/><circle cx="0" cy="-6" r="6.6"/><circle cx="12" cy="-6" r="6.6"/><circle cx="-6" cy="4" r="6.6"/><circle cx="6" cy="4" r="6.6"/><circle cx="0" cy="14" r="6.6"/><circle cx="-18" cy="-16" r="6.6"/><circle cx="-6" cy="-16" r="6.6"/><circle cx="6" cy="-16" r="6.6"/><circle cx="18" cy="-16" r="6.6"/></g></svg></span>`).join('')).repeat(2);
+$('#marq').innerHTML=(Array(2).fill(['Grauburgunder','Spätburgunder','Weißburgunder','Riesling','Muskateller','Pinot Sekt','Rosé','Kirschwasser']).flat().map(n=>`${n}<span><svg class="gr" viewBox="-26 -36 52 58" aria-hidden="true"><path d="M0-22V-31M0-28c5-6 11-6 14-2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><g fill="currentColor" stroke="var(--wine-d)" stroke-width="1.6"><circle cx="-12" cy="-6" r="6.6"/><circle cx="0" cy="-6" r="6.6"/><circle cx="12" cy="-6" r="6.6"/><circle cx="-6" cy="4" r="6.6"/><circle cx="6" cy="4" r="6.6"/><circle cx="0" cy="14" r="6.6"/><circle cx="-18" cy="-16" r="6.6"/><circle cx="-6" cy="-16" r="6.6"/><circle cx="6" cy="-16" r="6.6"/><circle cx="18" cy="-16" r="6.6"/></g></svg></span>`).join('')).repeat(2);
 
 /* ── Warenkorb ── */
 let cart={};
@@ -662,6 +685,7 @@ function renderCart(){
   const left=6-n;
   $('#ship').innerHTML=(left>0?`Noch <b>${left} Flasche${left>1?'n':''}</b> bis zum kostenlosen Versand`:'🎉 Versandkostenfrei!')+`<div class="ship-bar"><i style="width:${Math.min(100,n/6*100)}%"></i></div>`;
   $('#cartTotal').textContent=eur(sum);
+  $('#ageNote').hidden=!ids.some(k=>WINES.find(w=>w.id===k).b18);
   saveCart();
 }
 function addToCart(id,btn){
@@ -675,12 +699,21 @@ document.addEventListener('click',e=>{
 });
 const openCart=o=>{$('#drawer').classList.toggle('on',o);$('#scrim').classList.toggle('on',o)};
 $('#cartBtn').onclick=()=>openCart(true); $('#closeCart').onclick=$('#scrim').onclick=()=>openCart(false);
-$('#checkout').onclick=()=>{openCart(false);modal('Fast geschafft','Hier würde jetzt die Kasse mit PayPal, Kreditkarte und Rechnung folgen. In dieser Demo wird nichts bestellt.')};
+$('#checkout').onclick=()=>{if(!Object.values(cart).some(n=>n>0))return;openCart(false);$('#dobErr').textContent='';$('#co').classList.add('on');$('#scrim').classList.add('on')};
+$('#coGo').onclick=()=>{
+  const v=$('#dob').value; if(!v){$('#dobErr').textContent='Bitte Geburtsdatum eingeben.';return}
+  const d=new Date(v),t=new Date(),a=t.getFullYear()-d.getFullYear()-((t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))?1:0);
+  if(a<18){$('#dobErr').textContent='Leider erst ab 18 Jahren möglich – die Bestellung ist gesperrt.';return}
+  if(a>110){$('#dobErr').textContent='Bitte prüfen Sie das Datum.';return}
+  $('#co').classList.remove('on');
+  modal('Alter bestätigt ✓','Jetzt würde die Kasse mit PayPal, Kreditkarte und Rechnung folgen. Das Paket geht mit DHL Alterssichtprüfung raus. In dieser Demo wird nichts bestellt.');
+};
 renderCart();
 
 /* ── Hinweis-Fenster ── */
 function modal(t,txt){$('#mTitle').textContent=t;$('#mText').textContent=txt;$('#modal').classList.add('on');$('#scrim').classList.add('on')}
 $('#mClose').onclick=()=>{$('#modal').classList.remove('on');$('#scrim').classList.remove('on')};
+$('#scrim').addEventListener('click',()=>{if($('#co').classList.contains('on')){$('#co').classList.remove('on')}});
 
 /* ── Wein-Finder ── */
 let food=null, fbOn=1;
@@ -805,14 +838,14 @@ const CREDITS=[
  ['Weinblatt','Aciarium','CC BY 4.0','https://commons.wikimedia.org/wiki/File:DSC06582_Wine_Leaves_at_Sunset,_Gumpoldskirchen,_2023-10.jpg'],
  ['Terrassen Ihringen','Philipp Guttmann','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Weinberg_Kaiserstuhl_Ihringen_Vineyard.jpg'],
  ['Weinlese','Roland.h.bueb','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Hagnau-am-bodensee-vineyards-harvesting.JPG'],
- ['Gewölbekeller','chileaktiv','CC BY-SA 2.0','https://commons.wikimedia.org/wiki/File:Vi%C3%B1a_Cousi%C3%B1o_Mac%C3%BAl.jpg'],
- ['Glas Rotwein','FranHogan','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Offering_a_glass_of_red_wine.jpg'],
- ['Weinprobe','Sarah Stierch (Missvain)','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Mindful_wine_tasting_-_February_2023_-_Sarah_Stierch_02.jpg'],
+ ['Gewölbekeller','Pix Tresa','Unsplash-Lizenz','https://unsplash.com/photos/a-room-filled-with-lots-of-wooden-barrels-P2Wj8W0Z2GA?utm_source=ycblischke&utm_medium=referral'],
+ ['Glas Rotwein','Kym Ellis','Unsplash-Lizenz','https://unsplash.com/photos/clear-wine-glass-overlooking-orchard-during-daytime-aF1NPSnDQLw?utm_source=ycblischke&utm_medium=referral'],
+ ['Weinprobe','Maksym Kaharlytskyi','Unsplash-Lizenz','https://unsplash.com/photos/four-wine-glasses-3uJt73tr4hI?utm_source=ycblischke&utm_medium=referral'],
  ['Flammkuchen','Lulu Durand','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Tarte_flamb%C3%A9e_alsacienne_514471722.jpg'],
- ['Käseplatte','Jordan Johnson','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Wine_%26_cheese_platter_(cropped).jpg'],
+ ['Käseplatte','Melissa Walker Horn','Unsplash-Lizenz','https://unsplash.com/photos/fruits-and-meats-on-white-ceramic-plate-beside-wine-glass-and-bottle-kBtP2IWiYSI?utm_source=ycblischke&utm_medium=referral'],
  ['Wein einschenken','Bhullargraphic','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Close-up_of_red_wine_being_poured_into_a_glass_with_a_blurred_outdoor_backdrop.jpg'],
 ];
-$('#credits').innerHTML='Bildnachweise (Wikimedia Commons, verkleinert und zugeschnitten): '+CREDITS.map(([t,a,l,u])=>`${t}: ${a}, <a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(' · ')+'. Schriften: Fraunces & Inter (SIL OFL), lokal eingebunden – keine Verbindung zu Google.';
+$('#credits').innerHTML='Bildnachweise (Wikimedia Commons und Unsplash, verkleinert und zugeschnitten): '+CREDITS.map(([t,a,l,u])=>`${t}: ${a}, <a href="${u}" target="_blank" rel="noopener">${l}</a>`).join(' · ')+'. Schriften: Fraunces & Inter (SIL OFL), lokal eingebunden – keine Verbindung zu Google.';
 </script>
 </body>
 </html>
