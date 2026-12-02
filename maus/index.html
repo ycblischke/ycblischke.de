@@ -81,6 +81,7 @@ h1 img{width:30px;height:30px;border-radius:8px}
 const NAME = 'Yves';
 // Kürzel, Anzeigename, Google-Place-ID (geprüft am 02.12.2026 über Google Places)
 const ORTE = [
+  ['SD', 'SD-Kurse (Zentrale Karlsruhe)', 'https://g.page/r/CZy3_3jFHN9cEBM/review'],
   ['FR', 'Freiburg Bertoldsbrunnen', 'ChIJoa9KCqEdkUcRVIBZyeED86A'],
   ['WT', 'Waldshut-Tiengen', 'ChIJG9sduq1CkEcRzWS-Sqd3FaI'],
   ['LÖ', 'Lörrach (Siegmeer)', 'ChIJBZEoRl2xkUcR9_my29PZX4Y'],
@@ -100,10 +101,10 @@ const ORTE = [
 ];
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-let favs = (() => { try { return JSON.parse(store.get('favs')) || ['FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } catch (e) { return ['FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } })();
+let favs = (() => { try { return JSON.parse(store.get('favs')) || ['SD', 'FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } catch (e) { return ['SD', 'FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } })();
 let editing = false, cur = null, lock = null;
 
-const link = id => 'https://search.google.com/local/writereview?placeid=' + id;
+const link = id => id.startsWith('http') ? id : 'https://search.google.com/local/writereview?placeid=' + id;
 
 function card(o) {
   const b = document.createElement('button');
@@ -130,7 +131,7 @@ function show(o) {
   cur = o;
   const q = qrcode(0, 'M'); q.addData(link(o[2])); q.make();
   $('code').innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
-  $('qT').textContent = 'Erste-Hilfe-Kurs ' + o[1];
+  $('qT').textContent = o[0] === 'SD' ? 'Bewerten Sie Ihren Kurs' : 'Erste-Hilfe-Kurs ' + o[1];
   $('qTag').innerHTML = 'Erste-Hilfe-Kurs <b>' + o[1] + '</b><br>Kursleiter: <b>' + NAME + '</b>';
   $('qr').classList.add('show');
   // Bildschirm bleibt an, solange der QR-Code gezeigt wird
