@@ -550,6 +550,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
         <div class="persons"><span>Personen</span><div class="stepper"><button id="pMinus" aria-label="weniger">−</button><b id="pNum">2</b><button id="pPlus" aria-label="mehr">+</button></div></div>
         <div class="total"><span>Gesamt</span><b id="total">50 €</b></div>
         <button class="btn btn-wine" id="bookBtn" disabled>Termin wählen</button>
+        <p class="legal18" style="margin-top:.8rem">🍷 Teilnahme ab 16 Jahren – Obstbrände erst ab 18. Bitte Ausweis mitbringen.</p>
       </div>
     </div>
   </div>
@@ -588,7 +589,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
       <div><h4>Entdecken</h4><ul><li><a href="#weine">Weine</a></li><li><a href="#finder">Wein-Finder</a></li><li><a href="#weinprobe">Weinprobe</a></li></ul></div>
       <div><h4>Diese Webseite</h4><ul><li><a href="/">Gestaltet von Yves Claudio Blischke</a></li><li><a href="/#kontakt">So eine Seite anfragen</a></li><li><a href="/">Impressum & Datenschutz</a></li></ul></div>
     </div>
-    <p class="legal18">🔞 Abgabe von Alkohol nur an Personen ab 18 Jahren. Alle Preise inkl. MwSt., zzgl. Versand.</p>
+    <p class="legal18">🔞 Online-Verkauf nur an Personen ab 18 Jahren. Weinprobe vor Ort ab 16 (Obstbrände ab 18). Alle Preise inkl. MwSt., zzgl. Versand.</p>
     <div class="credits" id="credits"></div>
   </div>
 </footer>
@@ -608,7 +609,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-l)}
 
 <div class="modal" id="modal"><div class="box"><div class="ok-ic">✓</div><h3 id="mTitle"></h3><p id="mText"></p><button class="btn btn-wine" id="mClose">Schön!</button></div></div>
 
-<div class="modal co" id="co"><div class="box"><h3>Kasse · Altersprüfung</h3><p style="margin-bottom:1rem">Alkohol verkaufen wir nur an Erwachsene. Bitte geben Sie Ihr Geburtsdatum ein.</p><label for="dob">Geburtsdatum</label><input type="date" id="dob"><div class="err" id="dobErr"></div><ul><li>Unter 18 → Bestellung wird blockiert</li><li>Versand mit <b>DHL Alterssichtprüfung 18+</b>: der Bote übergibt nur an Erwachsene</li><li>Optional: Online-Ausweisprüfung (z. B. per Ausweis-App)</li></ul><button class="btn btn-wine" id="coGo">Weiter zur Zahlung</button><small>Demo – es wird nichts bestellt und nichts gespeichert.</small></div></div>
+<div class="modal co" id="co"><div class="box"><h3>Kasse · Altersprüfung</h3><p style="margin-bottom:1rem">Alkohol verkaufen wir nur an Erwachsene. Bitte geben Sie Ihr Geburtsdatum ein.</p><label for="dob">Geburtsdatum</label><input type="date" id="dob"><div class="err" id="dobErr"></div><ul><li>Unter 18 → Bestellung wird blockiert (online verkaufen wir nur an Volljährige)</li><li>Ab 16? Bei der <a href="#weinprobe" onclick="document.getElementById('co').classList.remove('on');document.getElementById('scrim').classList.remove('on')">Weinprobe</a> vor Ort dürfen Sie unsere Weine schon probieren.</li><li>Versand mit <b>DHL Alterssichtprüfung 18+</b>: der Bote übergibt nur an Erwachsene</li><li>Optional: Online-Ausweisprüfung (z. B. per Ausweis-App)</li></ul><button class="btn btn-wine" id="coGo">Weiter zur Zahlung</button><small>Demo – es wird nichts bestellt und nichts gespeichert.</small></div></div>
 
 <div class="demo" id="demo"><span>✦ Demo-Webseite<span class="long"> – gebaut von Yves Claudio Blischke</span></span><a href="admin/" class="edit">✎ Inhalte ändern</a><a href="/#kontakt">Auch so eine Seite?</a><button class="x" id="demoX" aria-label="Hinweis ausblenden">×</button></div>
 
