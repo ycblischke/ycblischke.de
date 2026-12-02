@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kurs-Bewertung</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#c62828">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="theme-color" content="#1E4FA3">
+<link rel="manifest" href="manifest-v2.json">
+<link rel="apple-touch-icon" href="icon-herz-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bewertung">
 <style>
-:root{--red:#c62828;--txt:#1d1d1f;--mute:#6e6e73;--bg:#f4f4f6;--card:#fff;--line:#e3e3e8}
+:root{--red:#1E4FA3;--yel:#FFC93C;--txt:#1d1d1f;--mute:#6e6e73;--bg:#f4f4f6;--card:#fff;--line:#e3e3e8}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);min-height:100dvh;padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 h1{font-size:1.2rem;margin:2px 2px 14px;display:flex;align-items:center;gap:8px}
-h1 i{width:26px;height:26px;border-radius:7px;background:var(--red);display:inline-grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
+h1 img{width:30px;height:30px;border-radius:8px}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:520px;margin:0 auto}
 .k{background:var(--card);border:0;border-radius:16px;padding:16px 12px;text-align:left;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .k b{display:block;font-size:1.7rem;color:var(--red);letter-spacing:.5px}
@@ -40,14 +40,30 @@ h1 i{width:26px;height:26px;border-radius:7px;background:var(--red);display:inli
 .tag b{color:var(--red)}
 .qr-wrap{display:flex;gap:8px;width:100%;max-width:420px;margin-top:16px}
 .hint{color:var(--mute);font-size:.78rem;margin-top:10px;max-width:420px}
+.tipb{background:var(--yel)!important;color:#1d1d1f!important;border-color:var(--yel)!important;font-weight:700}
+.tips{display:none;max-width:520px;margin:10px auto 0;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.tips.show{display:block}.tips h3{font-size:.95rem;margin:12px 0 6px;color:var(--red)}.tips h3:first-child{margin-top:0}
+.tips .say{background:#FFF6D6;border-left:4px solid var(--yel);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:.92rem;line-height:1.4}
+.tips ul{padding-left:18px;margin:0}.tips li{font-size:.88rem;line-height:1.4;margin:4px 0}
 </style>
 </head>
 <body>
-<h1><i>+</i> Kurs-Bewertung</h1>
+<h1><img src="icon-herz-192.png" alt=""> Kurs-Bewertung</h1>
 <div class="grid" id="fav"></div>
 <div class="sec" id="restT" style="display:none">Weitere Kursorte</div>
 <div class="grid" id="rest"></div>
 <div class="bar"><button id="more">Weitere Orte ▾</button><button id="edit">Orte auswählen</button></div>
+<div class="bar"><button id="tipsBtn" class="tipb">💛 Tipps: So frage ich nach der Bewertung</button></div>
+<div class="tips" id="tips">
+  <h3>So frage ich – am Ende des Kurses</h3>
+  <p class="say">„Ich hoffe, Sie nehmen heute etwas mit. Eine kurze Google-Bewertung hilft mir sehr – das dauert nur 30 Sekunden. Einfach den Code mit der Kamera scannen.“</p>
+  <p class="say">„Wenn Ihnen der Kurs gefallen hat, freue ich mich über ein paar Worte bei Google – gern auch, was Ihnen am meisten geholfen hat.“</p>
+  <p class="say">„Kein Stress – wer gerade nicht kann, macht ein Foto vom Code oder ich schicke den Link per WhatsApp.“</p>
+  <h3>Gute Momente</h3>
+  <ul><li>Wenn die Stimmung gut ist – z. B. nach der letzten Übung, vor der Verabschiedung.</li><li>Den Code groß zeigen und kurz warten – nicht drängeln.</li><li>Alle fragen, nicht nur die, die begeistert wirken. Ehrliche Bewertungen sind erlaubt und wertvoll.</li><li>Nie an die Teilnahmebescheinigung koppeln und nichts dafür versprechen (Google verbietet Gegenleistungen).</li></ul>
+  <h3>Wenn es hakt</h3>
+  <ul><li><b>Android:</b> Meist ist man schon mit Google angemeldet (Gmail/Play Store) – dann direkt Sterne antippen, schreiben, „Posten“.</li><li><b>iPhone:</b> Öffnet sich Safari mit „Anmelden“? Dann Gmail-Adresse + Passwort. Wer das Passwort nicht weiß: Link mitgeben und später zu Hause.</li><li><b>Tipp:</b> Ist die App „Google Maps“ installiert, dort ist man oft angemeldet – Link in Maps öffnen.</li><li><b>Kein Google-Konto:</b> Dann geht es leider nicht – nicht im Kurs ein Konto anlegen lassen.</li><li><b>Später:</b> In der QR-Ansicht „Link teilen“ drücken und per WhatsApp schicken.</li></ul>
+</div>
 
 <div class="qr" id="qr">
   <h2 id="qT"></h2>
@@ -55,7 +71,7 @@ h1 i{width:26px;height:26px;border-radius:7px;background:var(--red);display:inli
   <div class="stars">★★★★★</div>
   <div id="code"></div>
   <div class="tag" id="qTag"></div>
-  <div class="qr-wrap"><button id="open">Link öffnen</button><button id="close">✕ Schließen</button></div>
+  <div class="qr-wrap"><button id="share">Link teilen</button><button id="open">Link öffnen</button><button id="close">✕ Schließen</button></div>
   <p class="hint">Mit der Handy-Kamera scannen – die Google-Bewertung öffnet sich direkt.</p>
 </div>
 
@@ -122,6 +138,13 @@ function show(o) {
 }
 $('close').onclick = () => { $('qr').classList.remove('show'); if (lock) { lock.release().catch(() => {}); lock = null; } };
 $('open').onclick = () => { if (cur) location.href = link(cur[2]); };
+$('share').onclick = () => {
+  if (!cur) return;
+  const txt = 'Danke für Ihre Teilnahme am Erste-Hilfe-Kurs ' + cur[1] + '! Hier können Sie den Kurs bewerten: ' + link(cur[2]);
+  if (navigator.share) navigator.share({ text: txt }).catch(() => {});
+  else location.href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+};
+$('tipsBtn').onclick = () => $('tips').classList.toggle('show');
 $('more').onclick = () => { const s = $('rest').classList.toggle('show'); $('restT').style.display = s ? '' : 'none'; $('more').textContent = s ? 'Weniger ▴' : 'Weitere Orte ▾'; };
 $('edit').onclick = () => { editing = !editing; draw(); };
 draw();
