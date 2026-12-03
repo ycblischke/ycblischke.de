@@ -26,6 +26,8 @@
   .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
   .nav-brand { display: flex; align-items: center; gap: .7rem; text-decoration: none; }
   .nav-logo-text { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; color: var(--navy); letter-spacing: 2px; }
+  .nav-logo-text { display:inline-block; position:relative; padding-bottom:7px; line-height:1; }
+  .nav-logo-text::after { content:""; position:absolute; left:2px; bottom:0; width:58%; height:4px; border-radius:2px; background:#C8963C; }
   .nav-brand-name { font-weight: 700; font-size: .9rem; color: var(--navy); line-height: 1.2; }
   .nav-brand-title { font-size: .7rem; color: var(--muted); }
   .nav-links { display: flex; gap: 1.4rem; list-style: none; align-items: center; }
