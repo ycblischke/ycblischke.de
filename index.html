@@ -542,6 +542,242 @@
     .nz-desc b { display: inline; font-size: inherit; line-height: inherit; color: var(--navy); }
     .nz-proof { color: var(--gold-ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
     .nz-proof:hover { text-decoration: underline; }
+
+/* ══ NEU: edles Glas-Design (Vorschau) ══ */
+#start.gx{position:relative;overflow:hidden;padding:110px 1.2rem 70px;background:
+ radial-gradient(60% 50% at 15% 10%,rgba(200,150,60,.22),transparent 70%),
+ radial-gradient(50% 45% at 90% 85%,rgba(70,110,200,.28),transparent 70%),
+ linear-gradient(160deg,#0f1c3d 0%,#16285a 55%,#0c1733 100%);color:#e9edf7}
+#start.gx::before{content:none;position:absolute;inset:0;background:url(img/portrait-840.webp) right -60px bottom -40px/520px no-repeat;opacity:.07;filter:grayscale(1) blur(1px);pointer-events:none}
+.gx-card{position:relative;max-width:980px;margin:0 auto;padding:2.6rem 2.4rem 2.2rem;border-radius:26px;
+ background:linear-gradient(150deg,rgba(255,255,255,.09) 0%,rgba(200,150,60,.10) 40%,rgba(255,255,255,.03) 100%);
+ border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.gx-grid{display:grid;grid-template-columns:1.35fr .65fr;gap:2.4rem;align-items:center}
+.gx-pill{display:inline-flex;gap:.5rem;align-items:center;font:600 .74rem Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#f3d9a6;
+ background:rgba(200,150,60,.14);border:1px solid rgba(224,170,74,.45);padding:.38rem .9rem;border-radius:99px;margin-bottom:1.3rem}
+.gx-pill::before{content:"◆";color:var(--gold2);font-size:.7rem}
+.gx-h1{font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(1.9rem,4.4vw,3.1rem);line-height:1.15;color:#fff;margin:0 0 1rem}
+.gx-h1 em{display:block;font-style:italic;background:linear-gradient(90deg,#f5d8a0,#C8963C 60%,#e9b866);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gx-sub{color:#c9d1e4;font-size:1.02rem;max-width:540px;margin:0 0 1.7rem}
+.gx-btn{display:inline-flex;align-items:center;gap:.6rem;padding:1rem 1.9rem;border-radius:99px;font:600 1rem Inter,sans-serif;color:#1b1406;text-decoration:none;
+ background:linear-gradient(180deg,#f0c77d,#C8963C 55%,#a97a2b);box-shadow:0 0 0 5px rgba(224,170,74,.13),0 14px 34px rgba(200,150,60,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
+.gx-btn:hover{transform:translateY(-2px);box-shadow:0 0 0 7px rgba(224,170,74,.16),0 18px 40px rgba(200,150,60,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+.gx-alt{display:block;margin-top:1rem;color:#c9d1e4;font-size:.9rem}
+.gx-alt a{color:#f3d9a6;text-underline-offset:3px}
+.gx-trust{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.1);font-size:.86rem;color:#dfe5f2}
+.gx-trust span::before{content:"✓";color:var(--gold2);font-weight:700;margin-right:.4rem}
+.gx-me{text-align:center}
+.gx-me img{width:100%;max-width:230px;aspect-ratio:1;object-fit:cover;border-radius:22px;border:1px solid rgba(255,255,255,.18);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.gx-me b{display:block;margin-top:.8rem;color:#fff;font-size:.95rem}.gx-me small{color:#aeb8cf;font-size:.8rem}
+.gx-me img.gx-sig{filter:invert(1) brightness(1.6);opacity:.75;width:190px;max-width:190px;height:auto;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;margin:.5rem auto 0;display:block}
+/* Abschnitte mit Glas-Karten auf dunklem Grund */
+.gx-dark{position:relative;padding:80px 1.2rem;color:#e9edf7;background:
+ radial-gradient(50% 40% at 85% 0%,rgba(200,150,60,.16),transparent 70%),
+ radial-gradient(45% 40% at 0% 100%,rgba(70,110,200,.22),transparent 70%),#0e1a39}
+.gx-dark .gx-tag{text-align:center;margin-bottom:.9rem}.gx-dark .gx-tag .gx-pill{margin:0}
+.gx-h2{font-family:'Playfair Display',serif;font-weight:600;text-align:center;color:#fff;font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.2;margin:0 auto 2.4rem;max-width:760px}
+.gx-h2 em{font-style:italic;background:linear-gradient(90deg,#f5d8a0,#C8963C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gx-vs{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;max-width:980px;margin:0 auto}
+.gx-box{border-radius:20px;padding:1.6rem 1.5rem;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.gx-box.gold{background:linear-gradient(135deg,rgba(200,150,60,.20),rgba(200,150,60,.05));border-color:rgba(227,183,121,.55);box-shadow:0 0 0 4px rgba(227,183,121,.07),0 20px 50px rgba(200,150,60,.16)}
+.gx-box h3{font:600 1.05rem Inter,sans-serif;color:#fff;margin:0 0 1rem;display:flex;align-items:center;gap:.6rem}
+.gx-box ul{list-style:none;margin:0;padding:0;display:grid;gap:.85rem}
+.gx-box li{display:grid;grid-template-columns:26px 1fr;gap:.6rem;font-size:.93rem;color:#c9d1e4;line-height:1.45}
+.gx-box li b{display:block;color:#fff;font-weight:600}
+.gx-ic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.8rem;font-weight:700}
+.gx-box .gx-ic{background:rgba(235,90,90,.14);color:#ff8c8c;border:1px solid rgba(235,90,90,.35)}
+.gx-box.gold .gx-ic{background:rgba(224,170,74,.18);color:#f3d9a6;border-color:rgba(224,170,74,.5)}
+.gx-cta{text-align:center;margin-top:2.4rem}
+/* Google & KI */
+.gx-find{display:grid;grid-template-columns:1.05fr .95fr;gap:1.4rem;max-width:980px;margin:0 auto;align-items:stretch}
+.gx-mock{border-radius:20px;padding:1.2rem;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.gx-mock .bar{display:flex;align-items:center;gap:.6rem;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:.65rem 1rem;color:#fff;font-size:.95rem;background:rgba(255,255,255,.04)}
+.gx-mock .bar::before{content:"";width:13px;height:13px;border:2px solid #9fb0d6;border-radius:50%;flex:none}
+.gx-mock .bar i{width:1px;height:1.05em;background:#fff;animation:gxblink 1s steps(1) infinite}
+@keyframes gxblink{50%{opacity:0}}
+.gx-res{margin-top:.9rem;border-radius:14px;padding:.9rem 1rem;display:grid;grid-template-columns:30px 1fr;gap:.7rem;
+ background:linear-gradient(135deg,rgba(200,150,60,.22),rgba(200,150,60,.06));border:1px solid rgba(227,183,121,.6);box-shadow:0 0 0 4px rgba(227,183,121,.08)}
+.gx-res .n{width:30px;height:30px;border-radius:9px;background:linear-gradient(180deg,#f0c77d,#C8963C);color:#1b1406;font-weight:700;display:grid;place-items:center}
+.gx-res small{color:#aeb8cf;font-size:.75rem}.gx-res b{display:block;color:#f3d9a6;font-size:1rem}.gx-res p{margin:.15rem 0 0;font-size:.82rem;color:#c9d1e4}
+.gx-line{height:9px;border-radius:5px;background:rgba(255,255,255,.08);margin:.9rem .4rem 0}.gx-line.s{width:60%}
+.gx-ai{display:flex;gap:.45rem;flex-wrap:wrap;margin:1.1rem 0 .7rem}
+.gx-ai span{font-size:.76rem;color:#c9d1e4;border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:.25rem .7rem}
+.gx-ai span:first-child{color:#fff;border-color:rgba(227,183,121,.6);background:rgba(200,150,60,.14)}
+.gx-q{margin-left:auto;max-width:85%;background:rgba(255,255,255,.08);border-radius:14px 14px 4px 14px;padding:.6rem .85rem;font-size:.88rem;color:#fff}
+.gx-pts{display:grid;gap:1rem}
+.gx-pt{border-radius:18px;padding:1.2rem 1.3rem;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)}
+.gx-pt .ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:rgba(200,150,60,.14);border:1px solid rgba(224,170,74,.35);color:#f3d9a6;margin-bottom:.6rem}
+.gx-pt b{display:block;color:#fff;font-size:1.02rem;margin-bottom:.25rem}.gx-pt p{margin:0;color:#c9d1e4;font-size:.9rem;line-height:1.5}
+@media(max-width:860px){
+ #start.gx{padding:92px 14px 48px}
+ .gx-card{padding:1.6rem 1.25rem 1.4rem;border-radius:22px}
+ .gx-grid{grid-template-columns:1fr;gap:1.4rem}
+ .gx-me{order:-1;display:flex;align-items:center;gap:.9rem;text-align:left}
+ .gx-me img{width:64px;max-width:64px;border-radius:16px}
+ .gx-me b{margin:0}.gx-sig{display:none}
+ .gx-btn{width:100%;justify-content:center;padding:1rem 1.2rem}
+ .gx-dark{padding:60px 14px}
+ .gx-vs,.gx-find{grid-template-columns:1fr}
+}
+
+section.gx-dark{background:radial-gradient(50% 40% at 85% 0%,rgba(200,150,60,.16),transparent 70%),radial-gradient(45% 40% at 0% 100%,rgba(70,110,200,.22),transparent 70%),#0e1a39}
+section.gx-dark#sichtbarkeit{background:radial-gradient(50% 40% at 10% 0%,rgba(200,150,60,.14),transparent 70%),radial-gradient(45% 40% at 100% 100%,rgba(70,110,200,.22),transparent 70%),#0b1631}
+.gx-me img{height:auto}
+@media(max-width:860px){.gx-me img{width:64px;height:64px}.gx-btn{font-size:.95rem;white-space:nowrap}}
+
+/* Projekte als Glas-Karten */
+section.gx-dark#referenzen{background:radial-gradient(50% 40% at 90% 0%,rgba(200,150,60,.15),transparent 70%),radial-gradient(45% 40% at 0% 90%,rgba(70,110,200,.22),transparent 70%),#0d1936}
+.gx-sub2{text-align:center;color:#c9d1e4;max-width:620px;margin:-1.4rem auto 2.4rem;font-size:1rem}
+.gx-projs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;max-width:1100px;margin:0 auto}
+.gx-proj{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 60px rgba(0,0,0,.35);transition:transform .25s,border-color .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent}
+.gx-proj:hover,.gx-proj:focus-visible{transform:translateY(-4px);border-color:rgba(227,183,121,.6);box-shadow:0 0 0 4px rgba(227,183,121,.08),0 30px 60px rgba(0,0,0,.45)}
+.gx-shot{position:relative;margin:12px 12px 0;border-radius:14px;overflow:hidden;background:#0b1430;border:1px solid rgba(255,255,255,.1)}
+.gx-shot .bar{display:flex;align-items:center;gap:5px;padding:7px 10px;background:rgba(255,255,255,.06);font-size:.68rem;color:#aeb8cf}
+.gx-shot .bar i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.22)}
+.gx-shot .bar span{margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;transition:transform .6s}
+.gx-proj:hover .gx-shot img{transform:scale(1.04)}
+.gx-shot .play{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:.4rem;padding:.42rem .8rem;border-radius:99px;font:600 .78rem Inter,sans-serif;color:#1b1406;background:linear-gradient(180deg,#f0c77d,#C8963C);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.gx-pb{padding:1rem 1.2rem 1.2rem}
+.gx-chip{display:inline-block;font:600 .68rem Inter,sans-serif;letter-spacing:1.2px;text-transform:uppercase;color:#f3d9a6;margin-bottom:.35rem}
+.gx-pb b{display:block;color:#fff;font-size:1.08rem;margin-bottom:.25rem}
+.gx-pb p{margin:0;color:#c9d1e4;font-size:.9rem;line-height:1.45}
+.gx-more{max-width:1100px;margin:1.6rem auto 0;display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;justify-content:center;color:#c9d1e4;font-size:.92rem;text-align:center}
+.gx-more a{color:#f3d9a6;text-underline-offset:3px}
+/* Fenster */
+.gx-dlg{border:0;padding:0;background:transparent;max-width:min(560px,94vw);width:100%;color:#e9edf7}
+.gx-dlg::backdrop{background:rgba(5,10,25,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.gx-dlg .in{position:relative;border-radius:22px;padding:1.2rem 1.2rem 1.3rem;background:linear-gradient(160deg,#18295a,#0e1a39);border:1px solid rgba(227,183,121,.45);box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.gx-dlg .x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:1.1rem;cursor:pointer;z-index:2}
+.gx-dlg{margin:auto;max-height:92vh;overflow:auto;overscroll-behavior:contain}
+.gx-dlg img,.gx-dlg video{display:block;width:100%;height:auto;max-height:34vh;object-fit:cover;object-position:top;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
+.gx-dlg video{aspect-ratio:1280/714;max-height:none;object-fit:contain;background:#000;margin-top:1rem}
+.gx-dlg .vcap{font-size:.8rem;color:#aeb8cf;margin:.4rem 0 0}
+.gx-dlg h3{font-family:'Playfair Display',serif;font-weight:600;color:#fff;font-size:1.35rem;margin:1rem 0 .3rem}
+.gx-dlg p{margin:0 0 .9rem;color:#c9d1e4;font-size:.94rem}
+.gx-acc{display:grid;gap:.45rem;margin:0 0 1rem;padding:.9rem 1rem;border-radius:14px;background:rgba(200,150,60,.1);border:1px solid rgba(224,170,74,.35);font-size:.88rem;color:#e9edf7}
+.gx-acc code{background:rgba(255,255,255,.12);padding:.05rem .4rem;border-radius:5px;color:#f3d9a6;font-size:.95em}
+.gx-dlg .btns{display:grid;gap:.55rem}
+.gx-dlg .btns .gx-btn{justify-content:center;width:100%;box-sizing:border-box}
+.gx-dlg .btns a.sec{display:block;text-align:center;padding:.8rem 1rem;border-radius:99px;border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-size:.92rem}
+.gx-dlg .btns a.sec:hover{border-color:rgba(227,183,121,.7)}
+.gx-dlg details{margin:.2rem 0 1rem}.gx-dlg summary{cursor:pointer;color:#f3d9a6;font-size:.9rem}
+@media(max-width:860px){.gx-projs{grid-template-columns:1fr;gap:1.1rem}.gx-sub2{margin-top:-1.2rem}}
+[hidden]{display:none!important}
+.gx-shot img{height:auto!important;max-height:none!important}
+
+/* Nutzen kombiniert */
+section.gx-dark#nutzen{padding-top:70px}
+.gx-ben{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;max-width:1000px;margin:0 auto}
+.gx-b{border-radius:20px;padding:1.2rem 1.3rem 1.3rem;background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(200,150,60,.06) 60%,rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 50px rgba(0,0,0,.3)}
+.gx-b .was{margin:0 0 .8rem;padding-bottom:.75rem;border-bottom:1px dashed rgba(255,255,255,.14);font-size:.84rem;color:#9aa6c2;display:flex;gap:.5rem;align-items:flex-start}
+.gx-b .was span{flex:none;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;font-size:.65rem;color:#ff8c8c;background:rgba(235,90,90,.14);border:1px solid rgba(235,90,90,.35);margin-top:.1rem}
+.gx-b h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .5rem;font:600 1.08rem Inter,sans-serif;color:#fff;margin:0 0 .6rem}
+.gx-b h3 .ok{width:24px;height:24px;border-radius:8px;display:inline-grid;place-items:center;font-size:.8rem;background:rgba(224,170,74,.18);color:#f3d9a6;border:1px solid rgba(224,170,74,.5);align-self:center}
+.gx-b h3 small{font:500 .8rem Inter,sans-serif;color:#f3d9a6;letter-spacing:.3px}
+.gx-b ul{margin:0;padding:0;list-style:none;display:grid;gap:.4rem}
+.gx-b li{position:relative;padding-left:1rem;font-size:.9rem;color:#c9d1e4;line-height:1.45}
+.gx-b li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:#C8963C}
+.gx-b li b{color:#fff}.gx-b a{color:#f3d9a6}
+.gx-fc{max-width:1000px;margin:1.4rem auto 0}
+.gx-fc .fitcheck{margin:0;background:rgba(255,255,255,.05);border:1px solid rgba(227,183,121,.45);backdrop-filter:blur(6px)}
+@media(max-width:860px){.gx-ben{grid-template-columns:1fr;gap:.9rem}.gx-b{padding:1rem 1.05rem 1.1rem}}
+
+/* Über mich: großes Porträt */
+#ueber-mich.gx-dark .section-tag{color:#f3d9a6}
+#ueber-mich.gx-dark .section-title{color:#fff}
+#ueber-mich.gx-dark .about-text p{color:#c9d1e4}
+#ueber-mich.gx-dark .about-text strong{color:#fff}
+#ueber-mich.gx-dark .cred-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#e9edf7}
+#ueber-mich.gx-dark .about-grid{align-items:center}
+.gx-portrait .frame{position:relative;border-radius:26px;padding:10px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(200,150,60,.18) 55%,rgba(255,255,255,.04));border:1px solid rgba(227,183,121,.45);box-shadow:0 0 0 5px rgba(227,183,121,.06),0 40px 80px rgba(0,0,0,.45)}
+.gx-portrait .frame img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px}
+.gx-portrait .sig{display:block;width:62%;max-width:300px;height:auto;margin:1rem auto 0;filter:invert(1) brightness(1.6);opacity:.7}
+.gx-certs{display:flex;align-items:center;gap:.8rem;margin-top:1.2rem;padding:.8rem 1rem;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)}
+.gx-certs>span{font:600 .72rem Inter,sans-serif;letter-spacing:1.3px;text-transform:uppercase;color:#f3d9a6;margin-right:auto}
+.gx-certs a{display:flex;flex-direction:column;align-items:center;gap:.3rem;text-decoration:none}
+.gx-certs img{width:56px;height:auto;border-radius:6px;border:1px solid rgba(255,255,255,.2);box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform .2s}
+.gx-certs a:hover img{transform:scale(1.06)}
+.gx-certs small{font-size:.7rem;color:#c9d1e4;white-space:nowrap}.gx-certs a{align-self:flex-start}
+@media(max-width:860px){.gx-portrait{max-width:420px;margin:0 auto}}
+
+/* ── Fließende dunkle Übergänge ── */
+:root{--gxbase:#0e1a39}
+#start.gx{background:radial-gradient(ellipse 60% 28% at 18% 30%,rgba(200,150,60,.20),transparent 70%),radial-gradient(ellipse 55% 28% at 85% 55%,rgba(70,110,200,.24),transparent 70%),var(--gxbase)!important}
+section.gx-dark,section.gx-dark#sichtbarkeit,section.gx-dark#referenzen,#kontakt{background:radial-gradient(ellipse 45% 32% at 88% 40%,rgba(200,150,60,.13),transparent 70%),radial-gradient(ellipse 45% 32% at 10% 60%,rgba(70,110,200,.20),transparent 70%),var(--gxbase)!important}
+#start.gx+section.gx-dark,section.gx-dark+section.gx-dark{padding-top:24px}
+#start.gx{padding-bottom:80px!important;overflow:clip!important}#start.gx+section.gx-dark{padding-top:0!important}
+/* ── Kontakt im Glas-Stil ── */
+#kontakt{color:#e9edf7}
+#kontakt .section-sub{text-align:center;margin:-1.4rem auto 2.6rem;color:#c9d1e4}
+#kontakt .contact-grid{gap:2rem;max-width:1000px;margin:0 auto}
+#kontakt .contact-info{display:grid;gap:.7rem;align-content:start}
+#kontakt .contact-info h3{font:600 .74rem Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#f3d9a6;margin:0 0 .2rem}
+#kontakt .contact-detail{margin:0;padding:.85rem 1rem;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);align-items:center}
+#kontakt .contact-detail .icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font:600 1rem Inter,sans-serif;color:#f3d9a6;background:rgba(200,150,60,.14);border:1px solid rgba(224,170,74,.4);margin:0}
+#kontakt .contact-detail strong{font-size:.74rem;color:#9aa6c2;font-weight:600;letter-spacing:.3px}
+#kontakt .contact-detail a,#kontakt .contact-detail span:not(.icon){color:#fff;font-size:.95rem}
+#kontakt .contact-detail a:hover{color:#f3d9a6}
+.gx-resp{margin-top:.3rem;padding:1rem 1.1rem;border-radius:16px;background:linear-gradient(135deg,rgba(200,150,60,.18),rgba(200,150,60,.05));border:1px solid rgba(227,183,121,.5)}
+.gx-resp .t{color:#f3d9a6;font-weight:600;margin-bottom:.25rem}.gx-resp .d{font-size:.86rem;color:#c9d1e4}
+#kontakt .contact-form{border-radius:24px;padding:1.8rem;background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(200,150,60,.07) 55%,rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 70px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#kontakt .form-group label{font-size:.8rem;color:#c9d1e4;letter-spacing:.2px}
+#kontakt .form-group input,#kontakt .form-group textarea,#kontakt .form-group select{border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);padding:.8rem .95rem;font-size:.95rem;transition:border-color .2s,box-shadow .2s,background .2s}
+#kontakt .form-group input:focus,#kontakt .form-group textarea:focus,#kontakt .form-group select:focus{outline:none;border-color:rgba(227,183,121,.8);background:rgba(255,255,255,.08);box-shadow:0 0 0 4px rgba(224,170,74,.15)}
+#kontakt .form-group select option{background:#0e1a39}
+#kontakt .btn-submit{border-radius:99px;padding:1rem 1.4rem;font-weight:600;font-size:1rem;color:#1b1406;background:linear-gradient(180deg,#f0c77d,#C8963C 55%,#a97a2b);box-shadow:0 0 0 5px rgba(224,170,74,.13),0 14px 34px rgba(200,150,60,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
+#kontakt .btn-submit:hover{transform:translateY(-2px);background:linear-gradient(180deg,#f3cf8c,#d09f45 55%,#b08230)}
+@media(max-width:860px){#kontakt .contact-form{padding:1.25rem 1.1rem;border-radius:20px}}
+
+/* ── Helle Bereiche im neuen Stil (Hintergrund bleibt hell) ── */
+section.gx-light{background:radial-gradient(ellipse 40% 30% at 92% 30%,rgba(200,150,60,.07),transparent 70%),radial-gradient(ellipse 40% 30% at 5% 70%,rgba(70,110,200,.06),transparent 70%),#f6f7fb!important}
+section.gx-light+section.gx-light{padding-top:30px}
+.gx-light>.container>.section-tag,.gx-light .shopwahl .section-tag{display:inline-flex;gap:.5rem;align-items:center;font:600 .74rem Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:#8a6420;background:rgba(200,150,60,.10);border:1px solid rgba(200,150,60,.45);padding:.38rem .9rem;border-radius:99px}
+.gx-light>.container>.section-tag::before,.gx-light .shopwahl .section-tag::before{content:"◆";color:var(--gold);font-size:.7rem}
+.gx-light .section-title{font-family:'Playfair Display',serif;font-weight:600;color:#0e1a39}
+.gx-light .section-title em{font-style:italic;background:linear-gradient(90deg,#c8963c,#9a6c22);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.08em}
+/* Karten */
+.gx-light .package-card{border-radius:22px;border:1px solid rgba(14,26,57,.09);background:linear-gradient(165deg,#fff 60%,#fdf9f1);box-shadow:0 18px 44px rgba(14,26,57,.07),inset 0 1px 0 #fff}
+.gx-light .package-card--featured{border:1.5px solid rgba(200,150,60,.75);box-shadow:0 0 0 5px rgba(200,150,60,.10),0 22px 50px rgba(200,150,60,.18)}
+.gx-light .package-badge{background:linear-gradient(180deg,#f0c77d,#C8963C);color:#1b1406;box-shadow:0 6px 16px rgba(200,150,60,.35);letter-spacing:.4px}
+.gx-light .package-card h3{color:#0e1a39}
+.gx-light .package-price{color:#0e1a39}
+.gx-light .ico-duo{width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#fff8ec,#f1dcb2);border:1px solid rgba(200,150,60,.35);box-shadow:0 6px 16px rgba(200,150,60,.15)}
+.gx-light .ico-duo .l{stroke:#0e1a39}
+.gx-light .pk-sub{border-radius:14px;background:rgba(14,26,57,.04)}
+.gx-light .more-services,.gx-light .shopwahl{border-radius:22px;border:1px solid rgba(14,26,57,.09);background:#fff!important;box-shadow:0 14px 36px rgba(14,26,57,.06)}
+.gx-light .sw-opt{border-color:rgba(14,26,57,.14)}
+.gx-light .btn-primary{border-radius:99px;color:#1b1406;background:linear-gradient(180deg,#f0c77d,#C8963C 55%,#a97a2b);box-shadow:0 0 0 5px rgba(224,170,74,.12),0 12px 28px rgba(200,150,60,.3);border:0}
+/* Ablauf */
+.gx-light .step-dot{width:48px;height:48px;font-family:'Playfair Display',serif;font-size:1.15rem;color:#1b1406;background:linear-gradient(180deg,#f0c77d,#C8963C);box-shadow:0 0 0 5px rgba(200,150,60,.14),0 8px 20px rgba(200,150,60,.3)}
+.gx-light .step-connector{background:linear-gradient(180deg,rgba(200,150,60,.6),rgba(200,150,60,.12))}
+.gx-light .step-content h3{color:#0e1a39}
+/* FAQ */
+.gx-light .faq-list details{border-radius:16px;border:1px solid rgba(14,26,57,.09);background:#fff;box-shadow:0 8px 24px rgba(14,26,57,.05);padding:1.05rem 1.3rem;transition:border-color .2s,box-shadow .2s}
+.gx-light .faq-list details[open]{border-color:rgba(200,150,60,.6);box-shadow:0 0 0 4px rgba(200,150,60,.08),0 12px 30px rgba(14,26,57,.07)}
+.gx-light .faq-list summary{list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center;color:#0e1a39}
+.gx-light .faq-list summary::-webkit-details-marker{display:none}
+.gx-light .faq-list summary::after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#8a6420;background:rgba(200,150,60,.12);border:1px solid rgba(200,150,60,.4);font-weight:500;transition:transform .2s}
+.gx-light .faq-list details[open] summary::after{transform:rotate(45deg)}
+
+/* ── Fußzeile + Rechtstexte im neuen Stil ── */
+footer{background:var(--gxbase)!important;color:#8f9bb8;border-top:1px solid rgba(255,255,255,.07);padding-top:2.4rem}
+.footer-social{gap:.8rem;margin-bottom:1.3rem}
+.footer-social a{width:46px;height:46px;border-radius:14px;color:#f3d9a6;background:rgba(200,150,60,.12);border:1px solid rgba(224,170,74,.4);transition:transform .2s,background .2s,box-shadow .2s}
+.footer-social a:hover{transform:translateY(-2px);color:#1b1406;background:linear-gradient(180deg,#f0c77d,#C8963C);box-shadow:0 8px 22px rgba(200,150,60,.35)}
+.footer-social svg{width:20px;height:20px}
+.footer-links a{color:#c9d1e4}.footer-links a:hover{color:#f3d9a6}
+.modal-overlay{background:rgba(8,14,32,.75);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.modal-box{border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.modal-box h2{color:#0e1a39;font-weight:600}
+
+@media(max-width:860px){
+.mobile-cta{background:rgba(14,26,57,.86)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 30px rgba(0,0,0,.25)!important}
+.mobile-cta a{border-radius:99px!important;font-weight:600!important}
+.mobile-cta .mc-call{border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;background:rgba(255,255,255,.06)}
+.mobile-cta .mc-mail{color:#1b1406!important;background:linear-gradient(180deg,#f0c77d,#C8963C 55%,#a97a2b)!important;box-shadow:0 6px 18px rgba(200,150,60,.35)}
+}
   </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Yves Claudio Blischke – Webdesign","url":"https://ycblischke.de/","telephone":"+49 1578 4834080","email":"info@ycblischke.de","address":{"@type":"PostalAddress","streetAddress":"Adolf-Senger-Straße 3","postalCode":"79618","addressLocality":"Rheinfelden (Baden)","addressCountry":"DE"},"sameAs":["https://www.facebook.com/1481191261741921","https://www.instagram.com/ycblischke/","https://www.linkedin.com/company/yves-claudio-blischke","https://www.linkedin.com/in/yves-claudio-blischke-818b6b288"]}
@@ -578,38 +814,61 @@
 </div>
 
 <!-- HERO -->
-<section id="start">
-  <div class="hero-grid">
-    <div class="hero-photo">
-      <img src="img/portrait-840.webp" srcset="img/portrait-480.webp 480w, img/portrait-840.webp 840w" sizes="(max-width: 900px) 80vw, 420px" alt="Yves Claudio Blischke" width="1024" height="1024" fetchpriority="high">
-    </div>
-    <div class="hero-text">
-      <div class="hero-badge hb-ticker"><span class="sr-only">Websites, Online-Shops, Shopify, WooCommerce, Shop-Umzüge, Händlerbereich, Verkauf in die Schweiz – Rheinfelden, Lörrach und Basel</span><div class="hb-view"><div class="hb-track" aria-hidden="true"><div class="hb-set"><span>Websites</span><span>Online-Shops</span><span>Shopify</span><span>WooCommerce</span><span>Shop-Umzüge</span><span>Händlerbereich (B2B)</span><span>Verkauf in die Schweiz</span><span>Pflege &amp; Betreuung</span><span>Rheinfelden · Lörrach · Basel</span></div><div class="hb-set"><span>Websites</span><span>Online-Shops</span><span>Shopify</span><span>WooCommerce</span><span>Shop-Umzüge</span><span>Händlerbereich (B2B)</span><span>Verkauf in die Schweiz</span><span>Pflege &amp; Betreuung</span><span>Rheinfelden · Lörrach · Basel</span></div></div></div></div>
-      <h1 class="hero-title">Websites &amp; <b class="nowrap">Online-Shops</b><br><span>durchdacht bis zur Kasse</span></h1>
-      <p class="hero-sub">Ich baue Websites, die Anfragen bringen, und Online-Shops für Hersteller und Händler – auf Wunsch mit Händlerbereich und Verkauf in die Schweiz. Als Betriebswirt (IHK) denke ich kaufmännisch mit: kein hübsches Schaufenster, sondern ein Auftritt, der sich rechnet.</p>
-      <div class="hero-signature">
-        <img src="img/handschrift-cropped.png" alt="Unterschrift Yves Claudio Blischke" width="898" height="77">
+<section id="start" class="gx">
+  <div class="gx-card">
+    <div class="gx-grid">
+      <div>
+        <div class="gx-pill">Websites &amp; Online-Shops · Rheinfelden · Lörrach · Basel</div>
+        <h1 class="gx-h1">Ihre Webseite wird besucht –<em>aber das Telefon bleibt still?</em></h1>
+        <p class="gx-sub">Meist liegt es nicht an Ihrem Angebot, sondern daran, wie Ihre Seite wirkt. Ich baue Websites und Online-Shops, die aus Besuchern Anfragen und Bestellungen machen – mit dem kaufmännischen Blick eines Betriebswirts (IHK).</p>
+        <a href="#kontakt" class="gx-btn">Kostenloses Erstgespräch sichern →</a>
+        <span class="gx-alt">oder erst einmal <a href="#fitcheck" data-open-fitcheck>die eigene Seite kostenlos prüfen lassen</a></span>
+        <div class="gx-trust"><span>Festpreis vorab</span><span>Antwort in 24 Stunden</span><span>Demos zum Ausprobieren</span></div>
       </div>
-      <a href="#kontakt" class="btn btn-primary">Kostenloses Erstgespräch</a>
-      <a href="#fitcheck" class="btn btn-outline" data-open-fitcheck>Kostenlose Webseiten-Ampel</a>
+      <div class="gx-me">
+        <img src="img/portrait-480.webp" alt="Yves Claudio Blischke" width="480" height="480" fetchpriority="high">
+        <div><b>Yves Claudio Blischke</b><small>Betriebswirt (IHK) · Webentwickler</small>
+        <img class="gx-sig" src="img/handschrift-cropped.png" alt="" width="898" height="77"></div>
+      </div>
     </div>
   </div>
 </section>
 
+
+
 <!-- NUTZEN -->
-<section id="nutzen">
-  <div class="container">
-    <div class="nz-head">
-      <div><div class="section-tag">Ihr Nutzen</div><h2 class="nz-title">Was Ihnen eine gute Webseite bringt</h2></div>
+<section id="nutzen" class="gx-dark">
+  <div class="gx-tag"><span class="gx-pill">Ihr Nutzen</span></div>
+  <h2 class="gx-h2">Was Ihre neue Webseite <em>anders macht</em></h2>
+  <div class="gx-ben">
+    <div class="gx-b">
+      <p class="was"><span>✕</span>Heute: am Handy schwer lesbar – Kunden klicken zum Nächsten.</p>
+      <h3><span class="ok">✓</span>Gefunden werden <small>bei Google, am Handy und in KI-Antworten</small></h3>
+      <ul><li>Jede Seite baue ich zuerst fürs Handy – dort suchen die meisten Kunden.</li>
+      <li>So aufgebaut, dass Google und KI wie ChatGPT Ihren Betrieb finden und nennen.</li>
+      <li>Diese Seite: <b>98–100 von 100 Punkten</b> im Google-Test – <a class="nz-proof" href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fycblischke.de%2F" target="_blank" rel="noopener">selbst prüfen →</a></li></ul>
     </div>
-    <div class="nz-row">
-      <div class="nz-item"><span class="nz-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="13" y="5" width="20" height="36" rx="5" class="d"/><rect x="13" y="5" width="20" height="36" rx="5" class="l"/><path d="M20 35h6" class="l"/><circle cx="33" cy="30" r="7" class="g"/><circle cx="33" cy="30" r="7" class="l"/><path d="m38 35 5 5" class="l"/></svg></span><span class="nz-txt"><b>Gefunden werden</b><small>am Handy</small><span class="nz-desc">Die meisten Kunden suchen unterwegs. Ist Ihre Seite dort schwer lesbar, klicken sie zum Nächsten – ich baue jede Seite zuerst fürs Handy. Diese Seite erreicht im Google-Test <b>98–100 von 100 Punkten</b> – <a class="nz-proof" href="https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fycblischke.de%2F" target="_blank" rel="noopener">selbst prüfen →</a></span></span></div>
-      <div class="nz-item"><span class="nz-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 11h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H22l-8 7v-7H8a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" class="d"/><path d="M8 11h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H22l-8 7v-7H8a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z" class="l"/><circle cx="33" cy="12" r="7" class="g"/><path d="m30 12 2.2 2.2L36.5 10" class="l w"/><path d="M12 20h14M12 26h9" class="l"/></svg></span><span class="nz-txt"><b>Anfragen</b><small>vollständig</small><span class="nz-desc">Kunden schicken Wunsch, Maße und Fotos gleich mit oder buchen direkt einen Termin – Sie sparen Rückfragen und Telefonzeit.</span></span></div>
-      <div class="nz-item"><span class="nz-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 4 8 10v12c0 10 6.8 18.6 16 22 9.2-3.4 16-12 16-22V10z" class="d"/><path d="M24 4 8 10v12c0 10 6.8 18.6 16 22 9.2-3.4 16-12 16-22V10z" class="l"/><rect x="17" y="21" width="14" height="11" rx="2.5" class="g"/><path d="M19.5 21v-3a4.5 4.5 0 0 1 9 0v3" class="l"/><rect x="17" y="21" width="14" height="11" rx="2.5" class="l"/></svg></span><span class="nz-txt"><b>Sicher</b><small>statt veraltet</small><span class="nz-desc">Alte Systeme wie Shopware 5 bekommen keine Sicherheitsupdates mehr. Ein aktueller Shop schützt die Daten Ihrer Kunden – und Ihren Ruf.</span></span></div>
-      <div class="nz-item"><span class="nz-ico" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="9" width="30" height="28" rx="4" class="d"/><rect x="5" y="9" width="30" height="28" rx="4" class="l"/><path d="M11 18h12M11 24h8M11 30h10" class="l"/><path d="M41 13 26 28l-2 7 7-2 15-15z" class="g"/><path d="M41 13 26 28l-2 7 7-2 15-15z" class="l"/><path d="m38 16 5 5" class="l"/></svg></span><span class="nz-txt"><b>Selbst pflegen</b><small>oder pflegen lassen</small><span class="nz-desc">Preise, Hinweise und Öffnungszeiten ändern Sie selbst – probieren Sie es in den Demos unten aus. Lieber gar kein Aufwand? Dann übernehme ich das.</span></span></div>
+    <div class="gx-b">
+      <p class="was"><span>✕</span>Heute: Besucher schauen sich um – und gehen, ohne anzufragen.</p>
+      <h3><span class="ok">✓</span>Anfragen <small>vollständig</small></h3>
+      <ul><li>Wunsch, Maße und Fotos kommen gleich mit.</li>
+      <li>Oder Ihr Kunde bucht direkt einen Termin.</li>
+      <li>Sie sparen Rückfragen und Telefonzeit.</li></ul>
     </div>
-
-
+    <div class="gx-b">
+      <p class="was"><span>✕</span>Heute: alte Technik ohne Updates, z. B. Shopware 5.</p>
+      <h3><span class="ok">✓</span>Sicher <small>statt veraltet</small></h3>
+      <ul><li>Aktuelle Systeme mit laufenden Sicherheitsupdates.</li>
+      <li>Schützt die Daten Ihrer Kunden – und Ihren Ruf.</li></ul>
+    </div>
+    <div class="gx-b">
+      <p class="was"><span>✕</span>Heute: jede kleine Änderung kostet einen Anruf beim Webdesigner.</p>
+      <h3><span class="ok">✓</span>Selbst pflegen <small>oder pflegen lassen</small></h3>
+      <ul><li>Preise, Hinweise und Öffnungszeiten ändern Sie selbst – in den Demos unten ausprobieren.</li>
+      <li>Lieber gar kein Aufwand? Dann übernehme ich das.</li></ul>
+    </div>
+  </div>
+  <div class="gx-fc">
     <details class="fitcheck" id="fitcheck">
       <summary>
         <span class="fc-sum"><span class="fc-badge">Selbst-Check · 1 Minute</span><b>Ist Ihre Webseite noch fit?</b></span>
@@ -636,118 +895,78 @@
       </div>
     </details>
   </div>
+  <div class="gx-cta"><a href="#kontakt" class="gx-btn">Kostenloses Erstgespräch sichern →</a></div>
 </section>
 
 <!-- PROJEKTE -->
-<section id="referenzen">
-  <div class="container">
-    <div class="section-tag">Projekte</div>
-    <h2 class="section-title">Ausgewählte Arbeiten</h2>
-    <p class="section-sub">Demos und eigene Projekte – alles zum Selbst-Ausprobieren, so wie es Ihre Kunden tun würden.</p>
-    <div class="proj-sub"><h3>Online-Shops</h3><p>Shopify-Shop zum Ausprobieren – mit Testbestellung und Video aus dem Shop-Admin.</p></div>
-    <div class="projects-grid">
-      <div class="project-card project-wide project-shop">
-        <div class="pw-media">
-          <div class="project-gallery browser" data-gallery="shop">
-            <div class="pg-bar" aria-hidden="true"><i></i><i></i><i></i><span>lichtfang-demo.myshopify.com</span></div>
-            <div class="pg-track"><div class="pg-slide"><img src="img/projekte/lichtfang-1.webp" srcset="img/projekte/lichtfang-1-700.webp 700w, img/projekte/lichtfang-1.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Startseite mit Bild-Slider und Werkstatt-Bild" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/lichtfang-2.webp" srcset="img/projekte/lichtfang-2-700.webp 700w, img/projekte/lichtfang-2.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Licht an: Leuchten schalten, Lichtfarbe und Helligkeit live ausprobieren" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/lichtfang-3.webp" srcset="img/projekte/lichtfang-3-700.webp 700w, img/projekte/lichtfang-3.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Lichtplaner: passende Leuchten für den Raum, direkt in den Warenkorb" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/lichtfang-4.webp" srcset="img/projekte/lichtfang-4-700.webp 700w, img/projekte/lichtfang-4.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Kategorieseite mit Kacheln und Filtern" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/lichtfang-5.webp" srcset="img/projekte/lichtfang-5-700.webp 700w, img/projekte/lichtfang-5.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Produktseite mit Ausführungen und technischen Daten" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/lichtfang-6.webp" srcset="img/projekte/lichtfang-6-700.webp 700w, img/projekte/lichtfang-6.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Online-Beratung: Termin direkt buchen" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/lichtfang-7.webp" srcset="img/projekte/lichtfang-7-700.webp 700w, img/projekte/lichtfang-7.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Outlet mit Einzelstücken und Streichpreisen" loading="lazy" width="1200" height="750"></div></div>
-            <button type="button" class="pg-arrow pg-prev" aria-label="Vorheriges Bild">‹</button>
-            <button type="button" class="pg-arrow pg-next" aria-label="Nächstes Bild">›</button>
-            <div class="pg-dots"><button type="button" class="pg-dot is-active" aria-label="Bild 1" data-i="0"></button><button type="button" class="pg-dot" aria-label="Bild 2" data-i="1"></button><button type="button" class="pg-dot" aria-label="Bild 3" data-i="2"></button><button type="button" class="pg-dot" aria-label="Bild 4" data-i="3"></button><button type="button" class="pg-dot" aria-label="Bild 5" data-i="4"></button><button type="button" class="pg-dot" aria-label="Bild 6" data-i="5"></button><button type="button" class="pg-dot" aria-label="Bild 7" data-i="6"></button></div>
-          </div>
-          <figure class="video-teaser">
-            <video controls preload="none" playsinline poster="img/projekte/lichtfang-video.jpg" width="1280" height="714" aria-label="Video: So pflegt der Shop-Betreiber seinen Shop selbst">
-              <source src="video/lichtfang-admin.mp4" type="video/mp4">
-              <a href="video/lichtfang-admin.mp4">Video ansehen (MP4, 4 MB)</a>
-            </video>
-            <figcaption><b>Video, 2 Min., ohne Ton:</b> Bestellung ansehen, Rabatt anlegen, Startseite ändern – so pflegt der Betreiber seinen Shop selbst.</figcaption>
-          </figure>
-        </div>
-        <div class="project-body">
-          <div class="project-tag">Shopify-Demo · zum Ausprobieren</div>
-          <h3>Leuchten-Shop „Lichtfang“</h3>
-          <p>Kompletter Shopify-Shop für eine (fiktive) Leuchten-Manufaktur – Deutsch und Englisch, 24 Produkte, Filter, Outlet und echter Bestellablauf mit Testzahlung.</p>
-          <ul class="feat-list">
-            <li>Lichtplaner: Lumen berechnen, Lichtfarbe live testen, passende Leuchten vorschlagen</li>
-            <li>Online-Beratung mit Terminwahl</li>
-            <li>Filter nach Ausführung, Lichtstrom, Dimmbarkeit, Schutzart</li>
-            <li><b>Händler-Login</b>: eigene Preise, Kauf auf Rechnung, Bestellnummer und Preisliste – unten links im Shop ausprobieren</li>
-            <li><b>Verkauf in die Schweiz</b>: Preise in Franken ohne deutsche MwSt., eigene Versandkosten, Zoll-Hinweis und TWINT</li>
-          </ul>
-          <details class="demo-access">
-            <summary><b>Zugang zur Demo</b> (Passwort &amp; Testbestellung)</summary>
-            <span>Der Shop ist mit einem Passwort geschützt. Passwort: <code>ShopDemo</code></span>
-            <span>Testbestellung: Kartennummer <code>1</code>, Name <code>Bogus Gateway</code>, beliebiges Ablaufdatum in der Zukunft und Prüfnummer. Es wird nichts berechnet.</span>
-            <span>Händler-Login: beliebige E-Mail, Code <code>482916</code>.</span>
-            <span>Schweiz: im Shop als Land „Schweiz (CHF)“ wählen – am Computer oben rechts, am Handy ganz unten im Menü.</span>
-          </details>
-          <div class="demo-ctas"><a class="btn-demo" href="https://lichtfang-demo.myshopify.com" target="_blank" rel="noopener">Shop öffnen →</a><a class="btn-demo2" href="#kontakt" data-ask="Online-Shop" data-betreff="Webshop">So einen Shop für mein Geschäft</a></div>
-        </div>
-      </div>
-    </div>
-    <div class="proj-sub"><h3>Website-Demos für Ihre Branche</h3><p>Fiktive Betriebe, echte Funktionen – klicken Sie sich durch wie Ihre Kunden.</p></div>
-    <div class="projects-grid">
-      <div class="project-card project-wide">
-        <div class="project-gallery browser" data-gallery="weingut">
-          <div class="pg-bar" aria-hidden="true"><i></i><i></i><i></i><span>ycblischke.de/webseiten/weingut</span></div>
-          <div class="pg-track"><div class="pg-slide"><img src="img/projekte/weingut-1.webp" srcset="img/projekte/weingut-1-700.webp 700w, img/projekte/weingut-1.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Startseite mit Weinberg-Foto und großer Überschrift" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/weingut-2.webp" srcset="img/projekte/weingut-2-700.webp 700w, img/projekte/weingut-2.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Weinregal mit Filtern und Warenkorb" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/weingut-3.webp" srcset="img/projekte/weingut-3-700.webp 700w, img/projekte/weingut-3.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Wein-Finder: Empfehlung passend zum Essen" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/weingut-4.webp" srcset="img/projekte/weingut-4-700.webp 700w, img/projekte/weingut-4.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Weinprobe online buchen mit Kalender" loading="lazy" width="1200" height="750"></div></div>
-          <button type="button" class="pg-arrow pg-prev" aria-label="Vorheriges Bild">‹</button>
-          <button type="button" class="pg-arrow pg-next" aria-label="Nächstes Bild">›</button>
-          <div class="pg-dots"><button type="button" class="pg-dot is-active" aria-label="Bild 1" data-i="0"></button><button type="button" class="pg-dot" aria-label="Bild 2" data-i="1"></button><button type="button" class="pg-dot" aria-label="Bild 3" data-i="2"></button><button type="button" class="pg-dot" aria-label="Bild 4" data-i="3"></button></div>
-        </div>
-        <div class="project-body">
-          <div class="project-tag">Website-Demo · zum Ausprobieren</div>
-          <h3>Weingut am Kaiserstuhl</h3>
-          <p>Eine Webseite, die verkauft: Gäste finden den passenden Wein, bestellen ihn direkt und buchen ihre Weinprobe online – ohne Anruf.</p>
-          <ul class="feat-list">
-            <li>Wein-Finder: passende Flasche in zwei Klicks</li>
-            <li>Weinregal mit Warenkorb und Versand-Hinweis</li>
-            <li>Weinprobe buchen mit Kalender und freien Plätzen</li>
-            <li>Öffnungszeiten live, perfekt am Handy</li>
-            <li>Eigener Zugang: Hinweise, Preise, Öffnungszeiten und Wein des Monats selbst ändern</li>
-          </ul>
-          <div class="demo-ctas"><a class="btn-demo" href="/webseiten/weingut/">Live-Demo öffnen →</a><a class="btn-demo2" href="/webseiten/weingut/admin/">✎ Inhalte selbst ändern</a><a class="btn-demo2" href="#kontakt" data-ask="Weingut / Hofladen">So eine Seite für meinen Betrieb</a></div>
-        </div>
-      </div>
-      <div class="project-card project-wide rev">
-        <div class="project-gallery browser" data-gallery="schreinerei">
-          <div class="pg-bar" aria-hidden="true"><i></i><i></i><i></i><span>ycblischke.de/webseiten/schreinerei</span></div>
-          <div class="pg-track"><div class="pg-slide"><img src="img/projekte/schreinerei-1.webp" srcset="img/projekte/schreinerei-1-700.webp 700w, img/projekte/schreinerei-1.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Startseite „Holz, nach Maß.“ mit Live-Öffnungszeiten" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/schreinerei-2.webp" srcset="img/projekte/schreinerei-2-700.webp 700w, img/projekte/schreinerei-2.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Vorher/Nachher-Schieber für Parkettböden" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/schreinerei-3.webp" srcset="img/projekte/schreinerei-3-700.webp 700w, img/projekte/schreinerei-3.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Angebotsrechner mit Grundriss-Vorschau und Preisrahmen" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/schreinerei-4.webp" srcset="img/projekte/schreinerei-4-700.webp 700w, img/projekte/schreinerei-4.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Ansprechpartner mit Foto und Online-Terminbuchung" loading="lazy" width="1200" height="750"></div><div class="pg-slide"><img src="img/projekte/schreinerei-5.webp" srcset="img/projekte/schreinerei-5-700.webp 700w, img/projekte/schreinerei-5.webp 1200w" sizes="(max-width: 900px) 92vw, 640px" alt="Projekt-Galerie mit Filtern" loading="lazy" width="1200" height="750"></div></div>
-          <button type="button" class="pg-arrow pg-prev" aria-label="Vorheriges Bild">‹</button>
-          <button type="button" class="pg-arrow pg-next" aria-label="Nächstes Bild">›</button>
-          <div class="pg-dots"><button type="button" class="pg-dot is-active" aria-label="Bild 1" data-i="0"></button><button type="button" class="pg-dot" aria-label="Bild 2" data-i="1"></button><button type="button" class="pg-dot" aria-label="Bild 3" data-i="2"></button><button type="button" class="pg-dot" aria-label="Bild 4" data-i="3"></button><button type="button" class="pg-dot" aria-label="Bild 5" data-i="4"></button></div>
-        </div>
-        <div class="project-body">
-          <div class="project-tag">Website-Demo · zum Ausprobieren</div>
-          <h3>Schreinerei &amp; Parkett im Wiesental</h3>
-          <p>Eine Handwerker-Webseite, die Anfragen bringt: Kunden sehen sofort, was es kostet, und schicken ihre Anfrage mit allen Angaben – ohne Rückfragen.</p>
-          <ul class="feat-list">
-            <li>Angebotsrechner für Parkett, Küche und Einbauschrank</li>
-            <li>Vorher/Nachher-Schieber zum Selbst-Ziehen</li>
-            <li>Ansprechpartner mit Foto und Online-Terminbuchung</li>
-            <li>Anfrage mit Fotos – kommt ohne Rückfragen beim Betrieb an</li>
-            <li>Einzugsgebiet-Check, auch für die Schweiz</li>
-            <li>Eigener Zugang: Öffnungszeiten, Hinweise und Texte selbst ändern – probieren Sie es aus</li>
-            <li>Auch als WordPress-Version umgesetzt – für Betriebe, die schon WordPress nutzen</li>
-          </ul>
-          <div class="demo-ctas"><a class="btn-demo" href="/webseiten/schreinerei/">Live-Demo öffnen →</a><a class="btn-demo2" href="/webseiten/schreinerei/admin/">✎ Inhalte selbst ändern</a><a class="btn-demo2" href="/webseiten/wordpress/">Als WordPress-Version ansehen</a><a class="btn-demo2" href="#kontakt" data-ask="Handwerksbetrieb">So eine Seite für meinen Betrieb</a></div>
-        </div>
-      </div>
-      <div class="demo-next">
-        <div><div class="project-tag">Ihre Branche ist nicht dabei?</div><b>Jeder Betrieb bekommt eine eigene Lösung</b><p>Ob Praxis, Café, Laden oder Dienstleister: Ich zeige Ihnen im kostenlosen Erstgespräch, wie Ihre Seite aussehen könnte.</p></div>
-        <a href="#kontakt" data-ask="andere Branche">Erstgespräch anfragen →</a>
-      </div>
-    </div>
-    <div class="more-line"><span>Außerdem entwickle ich <b>Android-Apps und Widgets</b> – eigene Projekte aus meinem Alltag, zum Teil live ausprobierbar.</span><a href="/widgets/">Widgets &amp; Live-Demo →</a><a href="/appdesigner/#apps">Meine Apps →</a></div>
+<section id="referenzen" class="gx-dark">
+  <div class="gx-tag"><span class="gx-pill">Projekte</span></div>
+  <h2 class="gx-h2">Nicht nur ansehen – <em>selbst ausprobieren.</em></h2>
+  <p class="gx-sub2">Drei Demos mit echten Funktionen. Tippen Sie auf ein Bild – dann sehen Sie, wie Sie hineinkommen.</p>
+  <div class="gx-projs">
+    <button type="button" class="gx-proj" data-dlg="dlg-shop">
+      <span class="gx-shot"><span class="bar"><i></i><i></i><i></i><span>lichtfang-demo.myshopify.com</span></span>
+        <img src="img/projekte/lichtfang-1-700.webp" alt="Startseite des Leuchten-Shops Lichtfang" loading="lazy" width="700" height="438"><span class="play">Ansehen →</span></span>
+      <span class="gx-pb"><span class="gx-chip">Shopify-Shop</span><b>Leuchten-Shop „Lichtfang“</b><p>Kompletter Shop mit Testbestellung, Händler-Login und Verkauf in die Schweiz.</p></span>
+    </button>
+    <button type="button" class="gx-proj" data-dlg="dlg-wein">
+      <span class="gx-shot"><span class="bar"><i></i><i></i><i></i><span>ycblischke.de/webseiten/weingut</span></span>
+        <img src="img/projekte/weingut-1-700.webp" alt="Startseite des Weinguts am Kaiserstuhl" loading="lazy" width="700" height="438"><span class="play">Ansehen →</span></span>
+      <span class="gx-pb"><span class="gx-chip">Website</span><b>Weingut am Kaiserstuhl</b><p>Wein finden, bestellen und die Weinprobe online buchen.</p></span>
+    </button>
+    <button type="button" class="gx-proj" data-dlg="dlg-schreiner">
+      <span class="gx-shot"><span class="bar"><i></i><i></i><i></i><span>ycblischke.de/webseiten/schreinerei</span></span>
+        <img src="img/projekte/schreinerei-1-700.webp" alt="Startseite der Schreinerei im Wiesental" loading="lazy" width="700" height="438"><span class="play">Ansehen →</span></span>
+      <span class="gx-pb"><span class="gx-chip">Website</span><b>Schreinerei im Wiesental</b><p>Preisrechner, Vorher/Nachher und Anfrage mit Fotos.</p></span>
+    </button>
   </div>
+  <div class="gx-more"><span>Ihre Branche ist nicht dabei? <a href="#kontakt" data-ask="andere Branche">Ich zeige Ihnen, wie Ihre Seite aussehen könnte →</a></span><span>Außerdem: <a href="/widgets/">Android-Widgets</a> · <a href="/appdesigner/#apps">Apps</a></span></div>
+
+  <dialog class="gx-dlg" id="dlg-shop"><div class="in">
+    <button class="x" type="button" aria-label="Schließen" data-close>✕</button>
+    <img src="img/projekte/lichtfang-1-700.webp" alt="" width="700" height="438">
+    <h3>Leuchten-Shop „Lichtfang“</h3>
+    <p>Im Shop können Sie alles ausprobieren – bis zur Bestellung. Es wird nichts berechnet.</p>
+    <div class="gx-acc">
+      <span>Passwort für den Shop: <code>ShopDemo</code></span>
+      <span>Testbestellung: Kartennummer <code>1</code>, Name <code>Bogus Gateway</code>, Datum und Prüfnummer beliebig</span>
+      <span>Händler-Login: beliebige E-Mail, Code <code>482916</code></span>
+      <span>Schweiz: im Shop Land „Schweiz (CHF)“ wählen</span>
+    </div>
+    <div class="btns"><a class="gx-btn" href="https://lichtfang-demo.myshopify.com" target="_blank" rel="noopener">Shop öffnen →</a><a class="sec" href="#kontakt" data-ask="Online-Shop" data-betreff="Webshop" data-close>So einen Shop für mein Geschäft</a></div>
+    <video controls preload="none" playsinline poster="img/projekte/lichtfang-video.jpg" width="1280" height="714"><source src="video/lichtfang-admin.mp4" type="video/mp4"></video>
+    <p class="vcap">Video (2 Min., ohne Ton): So pflegt der Betreiber seinen Shop selbst.</p>
+  </div></dialog>
+  <dialog class="gx-dlg" id="dlg-wein"><div class="in">
+    <button class="x" type="button" aria-label="Schließen" data-close>✕</button>
+    <img src="img/projekte/weingut-1-700.webp" alt="" width="700" height="438">
+    <h3>Weingut am Kaiserstuhl</h3>
+    <p>Wein-Finder, Weinregal mit Warenkorb, Weinprobe mit Kalender. Über „Inhalte selbst ändern“ sehen Sie, wie einfach der Betrieb Preise und Öffnungszeiten pflegt.</p>
+    <div class="btns"><a class="gx-btn" href="/webseiten/weingut/">Live-Demo öffnen →</a><a class="sec" href="/webseiten/weingut/admin/">✎ Inhalte selbst ändern</a><a class="sec" href="#kontakt" data-ask="Weingut / Hofladen" data-close>So eine Seite für meinen Betrieb</a></div>
+  </div></dialog>
+  <dialog class="gx-dlg" id="dlg-schreiner"><div class="in">
+    <button class="x" type="button" aria-label="Schließen" data-close>✕</button>
+    <img src="img/projekte/schreinerei-1-700.webp" alt="" width="700" height="438">
+    <h3>Schreinerei &amp; Parkett im Wiesental</h3>
+    <p>Angebotsrechner, Vorher/Nachher-Schieber, Terminbuchung und Anfrage mit Fotos. Auch als WordPress-Version.</p>
+    <div class="btns"><a class="gx-btn" href="/webseiten/schreinerei/">Live-Demo öffnen →</a><a class="sec" href="/webseiten/schreinerei/admin/">✎ Inhalte selbst ändern</a><a class="sec" href="/webseiten/wordpress/">WordPress-Version ansehen</a><a class="sec" href="#kontakt" data-ask="Handwerksbetrieb" data-close>So eine Seite für meinen Betrieb</a></div>
+  </div></dialog>
+  <script>
+  (function(){
+    document.querySelectorAll('.gx-proj').forEach(function(b){b.addEventListener('click',function(){var d=document.getElementById(b.dataset.dlg);if(d&&d.showModal){d.showModal()}else{location.hash='kontakt'}})});
+    document.querySelectorAll('.gx-dlg').forEach(function(d){
+      d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-close]')){var v=d.querySelector('video');if(v)v.pause();d.close()}});
+    });
+  })();
+  </script>
 </section>
 
 <!-- LEISTUNGEN & PREISE -->
-<section id="leistungen">
+<section id="leistungen" class="gx-light">
   <span id="pakete" class="anchor"></span>
   <div class="container">
     <div class="section-tag">Leistungen &amp; Preise</div>
-    <h2 class="section-title">Was ich für Sie umsetze – und was es kostet</h2>
+    <h2 class="section-title">Was ich für Sie umsetze – und was es <em>kostet</em></h2>
     <p class="section-sub">Schwerpunkt Websites und Online-Shops. Festpreise für klar beschriebene Leistungen – oder flexibel nach Stunden. Alle Preise netto gem. § 19 UStG (keine Umsatzsteuer).</p>
     <p class="pk-swipe" aria-hidden="true">Zum Vergleichen seitlich wischen →</p>
     <div class="packages-grid">
@@ -835,14 +1054,16 @@
 
 
 <!-- ÜBER MICH -->
-<section id="ueber-mich">
+<section id="ueber-mich" class="gx-dark">
   <div class="container">
     <div class="about-grid">
-      <div>
-        <p class="section-tag">Qualifikationen</p>
-        <div class="about-certs">
-          <img src="img/Handelsfachwirt-746x1024.webp" alt="Zeugnis Handelsfachwirt" width="520" height="713" loading="lazy">
-          <img src="img/mpbm-741x1024.webp" alt="Zeugnis Betriebswirt IHK" width="520" height="718" loading="lazy">
+      <div class="gx-portrait">
+        <div class="frame"><img src="img/portrait-840.webp" srcset="img/portrait-480.webp 480w, img/portrait-840.webp 840w" sizes="(max-width: 900px) 86vw, 440px" alt="Yves Claudio Blischke" width="840" height="840" loading="lazy"></div>
+        <img class="sig" src="img/handschrift-cropped.png" alt="" width="898" height="77" loading="lazy">
+        <div class="gx-certs">
+          <span>Qualifikationen</span>
+          <a href="img/Handelsfachwirt-746x1024.webp" target="_blank" rel="noopener"><img src="img/Handelsfachwirt-746x1024.webp" alt="Zeugnis Handelsfachwirt (IHK)" width="520" height="713" loading="lazy"><small>Handelsfachwirt</small></a>
+          <a href="img/mpbm-741x1024.webp" target="_blank" rel="noopener"><img src="img/mpbm-741x1024.webp" alt="Zeugnis Betriebswirt (IHK)" width="520" height="718" loading="lazy"><small>Betriebswirt (IHK)</small></a>
         </div>
       </div>
       <div class="about-text">
@@ -873,10 +1094,10 @@
 </section>
 
 <!-- PROZESS -->
-<section id="prozess">
+<section id="prozess" class="gx-light">
   <div class="container" style="text-align:center;">
     <div class="section-tag">Ablauf</div>
-    <h2 class="section-title">So arbeiten wir zusammen</h2>
+    <h2 class="section-title">So arbeiten wir <em>zusammen</em></h2>
     <p class="section-sub" style="margin: 0 auto 3rem;">Von der ersten Anfrage bis zum Ergebnis – klar, strukturiert und ohne Umwege.</p>
     <div class="process-steps">
       <div class="process-step">
@@ -905,10 +1126,10 @@
 
 
 <!-- FAQ -->
-<section id="faq">
+<section id="faq" class="gx-light">
   <div class="container">
     <div class="section-tag">FAQ</div>
-    <h2 class="section-title">Häufige Fragen</h2>
+    <h2 class="section-title">Häufige <em>Fragen</em></h2>
     <div class="faq-list">
       <details><summary>Was kostet ein Webshop?</summary><p>Ein Shop in Ihrem Design startet bei 1.500 € Festpreis, eine Website bei 790 €. Dazu kommen laufende Kosten, die Sie direkt an den Anbieter zahlen: bei Shopify ca. 30–40 € im Monat, bei WooCommerce Hosting ab ca. 10 € im Monat. Größere Sortimente, Datenimporte oder ein Händlerbereich werden vorab klar kalkuliert.</p></details>
       <details><summary>Shopify, WordPress oder programmiert – was ist das Richtige?</summary><p><strong>Shopify</strong> ist ideal für Shops, die schnell starten und wenig Technik-Pflege brauchen – Zahlung, Sicherheit und Updates sind inklusive. <strong>WordPress/WooCommerce</strong> bietet volle Kontrolle und viele Erweiterungen bei niedrigen laufenden Kosten, braucht aber regelmäßige Updates. <strong>Individuell programmiert</strong> (HTML, CSS, JavaScript) ist am schnellsten und günstigsten im Betrieb – perfekt für Visitenkarten-Websites und Landingpages. Im Erstgespräch empfehle ich Ihnen, was zu Ihrem Vorhaben und Budget passt.</p></details>
@@ -924,31 +1145,31 @@
 <!-- KONTAKT -->
 <section id="kontakt">
   <div class="container">
-    <div class="section-tag" style="color:var(--gold);">Kontakt</div>
-    <h2 class="section-title">Lassen Sie uns sprechen</h2>
+    <div class="gx-tag"><span class="gx-pill">Kontakt</span></div>
+    <h2 class="gx-h2">Lassen Sie uns <em>sprechen</em></h2>
     <p class="section-sub">Das erste Gespräch ist kostenlos und unverbindlich. Ich freue mich auf Ihre Anfrage.</p>
     <div class="contact-grid">
       <div class="contact-info">
         <h3>Direktkontakt</h3>
         <div class="contact-detail">
-          <span class="icon">📍</span>
+          <span class="icon">⌖</span>
           <div><strong>Adresse</strong><span>Adolf-Senger-Straße 3<br>79618 Rheinfelden</span></div>
         </div>
         <div class="contact-detail">
-          <span class="icon">📞</span>
+          <span class="icon">☏</span>
           <div><strong>Telefon</strong><a href="tel:+4915784834080">+49 1578 4834080</a></div>
         </div>
         <div class="contact-detail">
-          <span class="icon">✉️</span>
+          <span class="icon">✉</span>
           <div><strong>E-Mail</strong><a href="mailto:info@ycblischke.de">info@ycblischke.de</a></div>
         </div>
         <div class="contact-detail">
-          <span class="icon">💼</span>
+          <span class="icon">in</span>
           <div><strong>LinkedIn</strong><a href="https://www.linkedin.com/in/yves-claudio-blischke-818b6b288" target="_blank" rel="noopener">Profil ansehen</a></div>
         </div>
-        <div style="margin-top:2rem; padding:1.2rem; background:rgba(200,150,60,.12); border-radius:8px; border:1px solid rgba(200,150,60,.25);">
-          <div style="color:#e8bb66; font-weight:700; margin-bottom:.4rem;">⏱ Antwortzeit</div>
-          <div style="font-size:.85rem; color:rgba(255,255,255,.65);">In der Regel erhalten Sie eine Rückmeldung innerhalb von 24 Stunden.</div>
+        <div class="gx-resp">
+          <div class="t">Antwortzeit</div>
+          <div class="d">In der Regel erhalten Sie eine Rückmeldung innerhalb von 24 Stunden.</div>
         </div>
       </div>
       <div class="contact-form">
