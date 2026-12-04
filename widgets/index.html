@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Widgets &amp; Live-Daten – Yves Claudio Blischke</title>
-<meta name="description" content="Android-Widgets, die Daten aus vielen Quellen live auf den Startbildschirm bringen: Wetter, Fahrpläne, Wassertemperatur, Kurse – mit Live-Demo zum Ausprobieren.">
+<title>Apps &amp; Widgets – Yves Claudio Blischke</title>
+<meta name="description" content="Android-Apps und Widgets von Yves Claudio Blischke: FoodKey, IWriteThai und Hypno im Google Play Store – dazu Widgets mit Live-Daten wie Wetter, Fahrplänen und Kursen, mit Live-Demo zum Ausprobieren.">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>
   :root {
@@ -179,6 +179,225 @@
   .modal-box strong { color: var(--text); }
 
   @media (prefers-reduced-motion: reduce) { .app.todo .ico { animation: none; outline: 2px solid var(--w-green); } }
+
+  /* ══ Neues Glas-Design wie Startseite (2026-12-04) ══ */
+  :root{--gxbase:#0e1a39}
+  .hero{background:radial-gradient(ellipse 55% 45% at 15% 30%,rgba(200,150,60,.18),transparent 70%),radial-gradient(ellipse 50% 45% at 85% 60%,rgba(70,110,200,.24),transparent 70%),var(--gxbase)!important;border-bottom:0!important;color:#e9edf7;padding:5rem 0 5rem!important}
+  .hero-badge{display:inline-flex!important;gap:.5rem;align-items:center;color:#f3d9a6!important;background:rgba(200,150,60,.14)!important;border:1px solid rgba(224,170,74,.45)!important;border-radius:99px!important;font-weight:600!important;letter-spacing:1.4px}
+  .hero-badge::before{content:"◆";color:var(--gold2);font-size:.7rem}
+  .hero h1{color:#fff!important;font-weight:600}
+  .hero h1 span{font-style:italic;background:linear-gradient(90deg,#f5d8a0,#C8963C);-webkit-background-clip:text;background-clip:text;color:transparent!important;padding-right:.06em}
+  .hero p{color:#c9d1e4!important}
+  .hero-facts{padding:1.1rem 1.3rem;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);display:inline-flex!important}
+  .hero-facts div{color:#9aa6c2!important}.hero-facts strong{color:#f3d9a6!important;font-family:'Playfair Display',serif}
+  .hero .btn-outline{color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;background:rgba(255,255,255,.06)}
+  .hero .btn-outline:hover{background:rgba(255,255,255,.14)!important}
+  .phone{box-shadow:0 30px 70px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.06)!important}
+  /* Buttons als Pillen */
+  .btn{border-radius:99px!important;padding:.85rem 1.7rem!important}
+  .btn-primary{color:#1b1406!important;background:linear-gradient(180deg,#f0c77d,#C8963C 55%,#a97a2b)!important;box-shadow:0 0 0 5px rgba(224,170,74,.13),0 12px 28px rgba(200,150,60,.32)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-dark{background:#0e1a39!important;box-shadow:0 10px 24px rgba(14,26,57,.25)}
+  .btn-outline{border-width:1px!important}
+  /* Etiketten + Überschriften */
+  .section-tag,.case-tag{display:inline-flex;gap:.5rem;align-items:center;font-weight:600;color:#8a6420;background:rgba(200,150,60,.10);border:1px solid rgba(200,150,60,.45);padding:.34rem .85rem;border-radius:99px}
+  .section-tag::before,.case-tag::before{content:"◆";color:var(--gold);font-size:.65rem}
+  .case-tag{margin-bottom:.5rem}
+  .section-title,.case h3{color:#0e1a39!important;font-weight:600}
+  .section-title em,.cta h2 em{font-style:italic;background:linear-gradient(90deg,#c8963c,#9a6c22);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.06em}
+  .cta h2 em{background:linear-gradient(90deg,#f5d8a0,#C8963C);-webkit-background-clip:text;background-clip:text}
+  /* Helle Flächen */
+  .live{background:radial-gradient(ellipse 40% 30% at 92% 20%,rgba(200,150,60,.07),transparent 70%),#f6f7fb!important}
+  .source,.privacy-note{border-radius:16px!important;border:1px solid rgba(14,26,57,.09)!important;box-shadow:0 8px 22px rgba(14,26,57,.05)}
+  .try{border-radius:99px!important;padding:.4rem .9rem!important;border:1px solid rgba(200,150,60,.35)}
+  .case li::before{color:#C8963C}
+  .steps .step{border-left:0!important;padding:1.3rem 1.3rem 1.2rem!important;border-radius:20px;background:#fff;border:1px solid rgba(14,26,57,.09);box-shadow:0 14px 34px rgba(14,26,57,.06)}
+  .step h4{color:#0e1a39!important;display:flex;align-items:center;gap:.6rem}
+  .step h4::before{content:counter(s)!important;width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:'Playfair Display',serif;color:#1b1406!important;background:linear-gradient(180deg,#f0c77d,#C8963C);box-shadow:0 0 0 4px rgba(200,150,60,.14)}
+  /* Abschluss + Fußzeile */
+  .cta{background:radial-gradient(ellipse 45% 40% at 85% 35%,rgba(200,150,60,.14),transparent 70%),radial-gradient(ellipse 45% 40% at 10% 65%,rgba(70,110,200,.2),transparent 70%),var(--gxbase)!important}
+  .cta h2{font-weight:600}
+  footer{background:var(--gxbase)!important;border-top:1px solid rgba(255,255,255,.07);color:#8f9bb8!important}
+  footer a{color:#c9d1e4!important}footer a:hover{color:#f3d9a6!important}
+  .nav-cta{border-radius:99px!important;background:#0e1a39!important;padding:.45rem 1.1rem!important}
+  /* Rechtstexte */
+  .modal-overlay{background:rgba(8,14,32,.75)!important;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  .modal-box{border-radius:22px!important;padding:2.8rem 2.6rem!important;background:linear-gradient(170deg,#fff 70%,#fbf6ec)!important;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .modal-box h2{font-size:1.9rem!important;font-weight:600;padding-bottom:.9rem;margin-bottom:1.6rem!important;position:relative;color:#0e1a39!important}
+  .modal-box h2::after{content:"";position:absolute;left:0;bottom:0;width:64px;height:3px;border-radius:3px;background:linear-gradient(90deg,#f0c77d,#C8963C)}
+  .modal-box h3{color:#0e1a39!important;margin:1.8rem 0 .55rem!important;padding-left:.8rem;border-left:3px solid #C8963C;line-height:1.3}
+  .modal-close{top:1.1rem!important;right:1.1rem!important;width:40px;height:40px;border-radius:50%!important;display:grid;place-items:center;font-size:1.4rem!important;color:#0e1a39!important;background:rgba(14,26,57,.06)!important;border:1px solid rgba(14,26,57,.12)!important}
+    .hero-facts{display:inline-grid!important;grid-template-columns:repeat(3,auto);gap:2rem!important}
+  @media(max-width:640px){.modal-overlay{padding:1rem!important}.modal-box{padding:2.2rem 1.3rem!important}.hero-facts{gap:1rem!important}}
+    .app-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 4rem;
+    }
+    .app-card-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 0;
+    }
+    .app-card:nth-child(even) .app-card-inner { direction: rtl; }
+    .app-card:nth-child(even) .app-card-inner > * { direction: ltr; }
+    .app-info {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .app-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0,0,0,.15));
+    }
+    .app-icon-placeholder {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,.15);
+    }
+    .app-name { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--navy); }
+    .app-platform-chips { display: flex; gap: .5rem; margin-top: .3rem; }
+    .platform-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+      font-size: .7rem;
+      font-weight: 700;
+      padding: .2rem .65rem;
+      border-radius: 20px;
+    }
+    .chip-android { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+    .chip-ios { background: #e3f2fd; color: #1565c0; border: 1px solid #90caf9; }
+    .app-desc { color: var(--muted); font-size: .93rem; margin-bottom: 1.4rem; line-height: 1.7; }
+    .app-features { list-style: none; margin-bottom: 1.6rem; display: flex; flex-direction: column; gap: .45rem; }
+    .app-features li { font-size: .88rem; color: var(--text); display: flex; align-items: flex-start; gap: .6rem; }
+    .app-features li::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
+    .app-actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+    .btn-store {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .55rem 1.1rem;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .2s;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      background: var(--bg);
+    }
+    .btn-store:hover { border-color: var(--navy); background: var(--bg2); box-shadow: var(--shadow); }
+    .btn-datenschutz {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .5rem .9rem;
+      border-radius: 8px;
+      font-size: .8rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-datenschutz:hover { color: var(--navy); border-color: var(--navy); }
+
+    /* Screenshots gallery */
+    .app-screenshots {
+      background: linear-gradient(135deg, var(--bg) 0%, #e8edf5 100%);
+      padding: 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      overflow: hidden;
+      min-height: 420px;
+    }
+    .screen-mock {
+      background: #0a0a0a;
+      border-radius: 28px;
+      padding: 8px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+      flex-shrink: 0;
+    }
+    .screen-mock.main { width: 150px; }
+    .screen-mock.side { width: 120px; opacity: .65; transform: translateY(15px) scale(0.93); }
+    .screen-inner {
+      border-radius: 21px;
+      overflow: hidden;
+      aspect-ratio: 9/19.5;
+      background: #111;
+    }
+    .screen-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Hypno placeholder screens */
+    .screen-placeholder {
+      border-radius: 21px;
+      overflow: hidden;
+      aspect-ratio: 9/19.5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+    }
+    .screen-placeholder .sp-emoji { font-size: 2rem; margin-bottom: .5rem; }
+    .screen-placeholder .sp-text { font-size: .6rem; color: rgba(255,255,255,.6); }
+
+    @media (max-width: 900px) {
+      .app-card-inner { grid-template-columns: 1fr; }
+      .app-card:nth-child(even) .app-card-inner { direction: ltr; }
+      .app-screenshots { min-height: 280px; }
+      .screen-mock.side { display: none; }
+    }
+    #apps{background:radial-gradient(ellipse 40% 30% at 92% 20%,rgba(200,150,60,.07),transparent 70%),#f6f7fb}
+    #apps .app-card{margin-bottom:2rem;border-radius:22px!important;border:1px solid rgba(14,26,57,.09)!important;box-shadow:0 16px 40px rgba(14,26,57,.07)!important;background:linear-gradient(165deg,#fff 60%,#fdf9f1)!important;overflow:hidden}
+    #apps .platform-chip,#apps .btn-store,#apps .btn-datenschutz{border-radius:99px!important}
+    #apps .app-name{color:#0e1a39;font-weight:600}
+    #apps .app-features li::before{color:#C8963C}
+
+  .apps-ds{font-size:.88rem;color:var(--muted);text-align:center;margin-top:.5rem}
+  .apps-ds a{color:#9a6c22;font-weight:600;text-decoration:none}.apps-ds a:hover{text-decoration:underline}
+  /* Einheitlicher heller Grund ohne harte Kanten zwischen Grau und Weiß */
+  body{background:#f6f7fb!important}
+  section:not(.cta),#apps,.live{background:transparent!important}
+  section:not(.cta)+section:not(.cta){padding-top:2.5rem!important}
+  /* Inhalte als Glas-Karten wie auf der Startseite */
+  .live-grid,.case{background:linear-gradient(165deg,#fff 55%,#fdf9f1);border:1px solid rgba(14,26,57,.11);border-radius:28px;padding:2.4rem;box-shadow:0 22px 55px rgba(14,26,57,.09),inset 0 1px 0 #fff}
+  .cases{gap:2.2rem!important}
+  .live-grid>:first-child,.case-phone{position:relative}
+  .live-grid>:first-child::before,.case-phone::before{content:"";position:absolute;inset:8% 4%;border-radius:50%;background:radial-gradient(closest-side,rgba(200,150,60,.18),rgba(70,110,200,.10) 60%,transparent);filter:blur(10px);z-index:0}
+  .live-grid>:first-child>*,.case-phone>*{position:relative;z-index:1}
+  #apps .app-card{border:1px solid rgba(14,26,57,.13)!important;border-radius:28px!important;box-shadow:0 22px 55px rgba(14,26,57,.10)!important}
+  #apps .app-screenshots{background:radial-gradient(closest-side,rgba(200,150,60,.16),transparent 75%),linear-gradient(160deg,#e9edf7,#f6efe2)!important}
+  #apps .app-card-inner{gap:0!important}
+  @media(max-width:860px){.live-grid,.case{padding:1.4rem 1.1rem;border-radius:22px}}
+  @media(max-width:1180px){.container.live-grid{margin-left:1.2rem;margin-right:1.2rem}}
+  @media(max-width:860px){.container.live-grid{margin-left:1.4rem;margin-right:1.4rem}}
+  .container.live-grid{max-width:1075px}
+  .case>*,.live-grid>*{min-width:0}
+  @media(max-width:860px){.case,.live-grid{padding:1.2rem .9rem!important}.case .phone,.live .phone{width:100%}}
 </style>
 </head>
 <body>
@@ -191,7 +410,8 @@
     </a>
     <ul class="nav-links">
       <li><a href="#live">Live-Demo</a></li>
-      <li><a href="#beispiele">Beispiele</a></li>
+      <li><a href="#beispiele">Widgets</a></li>
+      <li><a href="#apps">Apps</a></li>
       <li><a href="/#kontakt" class="nav-cta">Kontakt</a></li>
     </ul>
   </div>
@@ -201,7 +421,7 @@
 <header class="hero">
   <div class="container hero-grid">
     <div>
-      <div class="hero-badge">Android-Widgets · Live-Daten</div>
+      <div class="hero-badge">Android-Apps · Widgets · Live-Daten</div>
       <h1>Alles Wichtige.<br><span>Ein Blick</span> auf den Startbildschirm.</h1>
       <p>Ich entwickle Widgets, die Informationen aus vielen Quellen zusammenführen – Wetter, Fahrpläne, Preise, Kurse oder Ihre eigenen Daten. Ohne App öffnen, ohne Suchen. Hier sehen Sie fünf Eigenentwicklungen, die ich jeden Tag selbst nutze – zwei davon können Sie direkt hier ausprobieren.</p>
       <div class="hero-actions">
@@ -375,10 +595,149 @@
 
 
 <!-- ABLAUF -->
+<section id="apps">
+  <div class="container">
+    <div class="section-tag">Apps im Play Store</div>
+    <h2 class="section-title">Meine <em>Apps</em></h2>
+    <p class="section-sub">Drei produktive Apps im Google Play Store – entwickelt, designed und kontinuierlich weiterentwickelt.</p>
+
+    <!-- FoodKey -->
+    <div class="app-card">
+      <div class="app-card-inner">
+        <div class="app-info">
+          <div class="app-header">
+            <img src="/appdesigner/img/foodkey-icon.png" alt="FoodKey Icon" class="app-icon">
+            <div>
+              <div class="app-name">FoodKey</div>
+              <div class="app-platform-chips">
+                <span class="platform-chip chip-android">🤖 Android</span>
+              </div>
+            </div>
+          </div>
+          <p class="app-desc">FoodKey ist dein smarter Begleiter für eine bewusstere Ernährung. Scanne Barcodes, analysiere Inhaltsstoffe und behalte den Überblick über deine Lebensmittel – einfach, schnell und verständlich.</p>
+          <ul class="app-features">
+            <li>Barcode-Scanner für Lebensmittel</li>
+            <li>Detaillierte Nährwertanalyse</li>
+            <li>Persönliche Lebensmitteldatenbank</li>
+            <li>Übersichtliches Dashboard</li>
+            <li>Offline-Funktionalität</li>
+          </ul>
+          <div class="app-actions">
+            <a href="https://play.google.com/store/apps/details?id=com.foodkey.foodkey" target="_blank" rel="noopener" class="btn-store">
+              🤖 Google Play
+            </a>
+            <button class="btn-datenschutz" onclick="openModal('dsModal_foodkey')">
+              🔒 Datenschutz
+            </button>
+          </div>
+        </div>
+        <div class="app-screenshots">
+          <div class="screen-mock side">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/foodkey/fk1.jpg" alt="FoodKey Screenshot"></div>
+          </div>
+          <div class="screen-mock main">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/foodkey/fk2.jpg" alt="FoodKey Screenshot"></div>
+          </div>
+          <div class="screen-mock side">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/foodkey/fk3.jpg" alt="FoodKey Screenshot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IWriteThai -->
+    <div class="app-card">
+      <div class="app-card-inner">
+        <div class="app-screenshots">
+          <div class="screen-mock side">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/iwritethai/iwt2.jpg" alt="IWriteThai Screenshot"></div>
+          </div>
+          <div class="screen-mock main">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/iwritethai/iwt1.jpg" alt="IWriteThai Screenshot"></div>
+          </div>
+          <div class="screen-mock side">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/iwritethai/iwt3.jpg" alt="IWriteThai Screenshot"></div>
+          </div>
+        </div>
+        <div class="app-info">
+          <div class="app-header">
+            <img src="/appdesigner/img/iwritethai-icon.png" alt="IWriteThai Icon" class="app-icon">
+            <div>
+              <div class="app-name">IWriteThai</div>
+              <div class="app-platform-chips">
+                <span class="platform-chip chip-android">🤖 Android</span>
+              </div>
+            </div>
+          </div>
+          <p class="app-desc">IWriteThai macht das Erlernen der thailändischen Schrift zum Erlebnis. Schritt für Schritt lernst du, die Thai-Zeichen zu schreiben und zu erkennen – mit sofortigem Feedback und persönlichem Lernfortschritt.</p>
+          <ul class="app-features">
+            <li>Alle 44 Konsonanten & Vokale</li>
+            <li>Strich-für-Strich Schreibanimation</li>
+            <li>Interaktive Erkennungstests</li>
+            <li>Gamification mit XP & Streak</li>
+            <li>Tägliche Übungsherausforderungen</li>
+          </ul>
+          <div class="app-actions">
+            <button class="btn-datenschutz" onclick="openModal('dsModal_iwritethai')">
+              🔒 Datenschutz
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hypno -->
+    <div class="app-card">
+      <div class="app-card-inner">
+        <div class="app-info">
+          <div class="app-header">
+            <img src="/appdesigner/img/hypno-icon.png" alt="Hypno Icon" class="app-icon">
+            <div>
+              <div class="app-name">Hypno</div>
+              <div class="app-platform-chips">
+                <span class="platform-chip chip-android">🤖 Android</span>
+              </div>
+            </div>
+          </div>
+          <p class="app-desc">Hypno ist eine Lernapp für Hypnose-Skripte. Mit Teleprompter, Aufnahme-Funktion und einem stufenweisen Memorierungssystem lernst du deine Texte systematisch auswendig – von Volltext bis zur freien Rede.</p>
+          <ul class="app-features">
+            <li>Strukturierter Lernpfad mit 3 Levels</li>
+            <li>Teleprompter mit Tempo-Steuerung</li>
+            <li>Sprach-Aufnahme & Wiedergabe</li>
+            <li>4-stufiges Auswendiglern-System</li>
+            <li>Tägliche Übungen & XP-System</li>
+          </ul>
+          <div class="app-actions">
+            <button class="btn-datenschutz" onclick="openModal('dsModal_hypno')">
+              🔒 Datenschutz
+            </button>
+          </div>
+        </div>
+        <div class="app-screenshots">
+          <div class="screen-mock side">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/hypno/h4.jpg" alt="Hypno Level-Ansicht"></div>
+          </div>
+          <div class="screen-mock main">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/hypno/h2.jpg" alt="Hypno Home"></div>
+          </div>
+          <div class="screen-mock side">
+            <div class="screen-inner"><img src="/appdesigner/img/screens/hypno/h3.jpg" alt="Hypno Profil"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="apps-ds" id="datenschutz-apps">Datenschutzerklärungen der Apps:
+      <a href="#" onclick="openModal('dsModal_foodkey');return false">FoodKey</a> ·
+      <a href="#" onclick="openModal('dsModal_iwritethai');return false">IWriteThai</a> ·
+      <a href="#" onclick="openModal('dsModal_hypno');return false">Hypno</a> ·
+      <a href="/appdesigner/privacy-usageviewer.html">Claude Usage Viewer</a></p>
+  </div>
+</section>
+
 <section>
   <div class="container">
-    <div class="section-tag">So entsteht Ihr Widget</div>
-    <h2 class="section-title">Von der Idee bis aufs Smartphone</h2>
+    <div class="section-tag">So entsteht Ihr Widget oder Ihre App</div>
+    <h2 class="section-title">Von der Idee bis aufs <em>Smartphone</em></h2>
     <p class="section-sub">Viele nützliche Daten gibt es bereits kostenlos – oder sie liegen in Ihrem System, Ihrer Excel-Liste oder Ihrem Shop.</p>
     <div class="steps">
       <div class="step"><h4>Daten finden</h4><p>Welche Informationen brauchen Ihre Kunden oder Ihr Team täglich? Ich prüfe, woher sie kommen und ob sie genutzt werden dürfen.</p></div>
@@ -391,11 +750,11 @@
 
 <section class="cta">
   <div class="container">
-    <h2>Eine Idee für ein eigenes Widget oder eine App?</h2>
+    <h2>Eine Idee für ein eigenes <em>Widget</em> oder eine <em>App?</em></h2>
     <p>Ob Tagesangebot für Ihre Kunden, Kennzahlen für Ihr Team oder etwas ganz Eigenes – im kostenlosen Erstgespräch prüfen wir, welche Daten es gibt und was die Umsetzung kosten würde.</p>
     <p class="cta-price"><b>Preis:</b> nach Aufwand · 65 € / Stunde – vorab eine verbindliche Aufwandsschätzung, kein Pauschalpreis. Ein einfaches Widget mit einer Datenquelle ist oft in wenigen Tagen umgesetzt. Design passend zu Ihrem Auftritt, Test auf echten Geräten, Google Play oder interne Verteilung.</p>
     <a href="/#kontakt" class="btn btn-primary">Kostenloses Erstgespräch</a>
-    <p class="cta-price" style="margin-top:1.2rem"><a href="/appdesigner/#apps" style="color:#e9c27a;font-weight:700;text-decoration:none">Meine Apps im Play Store →</a></p>
+    <p class="cta-price" style="margin-top:1.2rem"><a href="#apps" style="color:#e9c27a;font-weight:700;text-decoration:none">Meine Apps im Play Store →</a></p>
   </div>
 </section>
 
@@ -453,6 +812,80 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="dsModal_foodkey">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('dsModal_foodkey')">&times;</button>
+    <h2>Datenschutzerklärung – FoodKey</h2>
+    <h3>Verantwortlicher</h3>
+    <p>Yves Claudio Blischke · Adolf-Senger-Straße 3 · 79618 Rheinfelden<br>E-Mail: info@ycblischke.de</p>
+    <h3>Erhobene Daten</h3>
+    <p>FoodKey speichert alle Daten ausschließlich lokal auf Ihrem Gerät. Es werden keine personenbezogenen Daten an externe Server übertragen.</p>
+    <ul>
+      <li>Lebensmitteldaten (lokal gespeichert)</li>
+      <li>Nutzungsstatistiken (nur lokal, kein Tracking)</li>
+    </ul>
+    <h3>Berechtigungen</h3>
+    <p><strong>Kamera:</strong> Für den Barcode-Scanner zur Erfassung von Lebensmitteln. Die Kamera wird ausschließlich für diese Funktion verwendet.</p>
+    <h3>Drittanbieter</h3>
+    <p>FoodKey verwendet die Open Food Facts API zur Produktdatenabfrage. Dabei werden gescannte Barcodes zur Datenbankabfrage übermittelt. Keine personenbezogenen Daten.</p>
+    <h3>Datenlöschung</h3>
+    <p>Alle lokal gespeicherten Daten können jederzeit durch Deinstallation der App gelöscht werden.</p>
+    <h3>Kontakt</h3>
+    <p>Bei Fragen: info@ycblischke.de</p>
+  </div>
+</div>
+
+<!-- DATENSCHUTZ IWRITETHAI MODAL -->
+<div class="modal-overlay" id="dsModal_iwritethai">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('dsModal_iwritethai')">&times;</button>
+    <h2>Datenschutzerklärung – IWriteThai</h2>
+    <h3>Verantwortlicher</h3>
+    <p>Yves Claudio Blischke · Adolf-Senger-Straße 3 · 79618 Rheinfelden<br>E-Mail: info@ycblischke.de</p>
+    <h3>Erhobene Daten</h3>
+    <p>IWriteThai speichert alle Lernfortschrittsdaten ausschließlich lokal auf Ihrem Gerät. Es werden keine personenbezogenen Daten erhoben oder übertragen.</p>
+    <ul>
+      <li>Lernfortschritt und Übungsergebnisse (lokal)</li>
+      <li>Streak und XP-Punkte (lokal)</li>
+    </ul>
+    <h3>Berechtigungen</h3>
+    <p>IWriteThai benötigt keine besonderen Gerätezugriffe. Die App funktioniert vollständig offline.</p>
+    <h3>Drittanbieter</h3>
+    <p>Es werden keine Drittanbieter-Dienste oder externe APIs verwendet.</p>
+    <h3>Datenlöschung</h3>
+    <p>Alle lokal gespeicherten Daten können durch Löschen der App-Daten in den Geräteeinstellungen oder durch Deinstallation entfernt werden.</p>
+    <h3>Kontakt</h3>
+    <p>Bei Fragen: info@ycblischke.de</p>
+  </div>
+</div>
+
+<!-- DATENSCHUTZ HYPNO MODAL -->
+<div class="modal-overlay" id="dsModal_hypno">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('dsModal_hypno')">&times;</button>
+    <h2>Datenschutzerklärung – Hypno</h2>
+    <h3>Verantwortlicher</h3>
+    <p>Yves Claudio Blischke · Adolf-Senger-Straße 3 · 79618 Rheinfelden<br>E-Mail: info@ycblischke.de</p>
+    <h3>Erhobene Daten</h3>
+    <p>Hypno speichert alle Daten ausschließlich lokal auf Ihrem Gerät. Es werden keine personenbezogenen Daten an externe Server übertragen.</p>
+    <ul>
+      <li>Lernfortschritt und Übungsstände (lokal)</li>
+      <li>Sprachaufnahmen (lokal, nur auf Ihrem Gerät)</li>
+      <li>XP-Punkte und Streak (lokal)</li>
+    </ul>
+    <h3>Berechtigungen</h3>
+    <p><strong>Mikrofon:</strong> Für die Sprachaufnahme- und Übungsfunktion. Aufnahmen werden ausschließlich lokal auf Ihrem Gerät gespeichert und nicht übertragen.</p>
+    <p><strong>Spracherkennung:</strong> Hypno verwendet die systemeigene Spracherkennungs-API (Speech-to-Text) Ihres Gerätes zur Bewertung Ihrer Aussprache.</p>
+    <h3>Drittanbieter</h3>
+    <p>Die Spracherkennungsfunktion nutzt die vom Android-Betriebssystem bereitgestellte API (Google Speech-to-Text). Hierbei können Audiodaten temporär an die Server von Google übertragen werden. Weitere Informationen finden Sie in der Datenschutzerklärung von Google.</p>
+    <h3>Datenlöschung</h3>
+    <p>Aufnahmen können direkt in der App gelöscht werden. Alle weiteren Daten werden bei Deinstallation entfernt.</p>
+    <h3>Kontakt</h3>
+    <p>Bei Fragen: info@ycblischke.de</p>
+  </div>
+</div>
+
+<!-- WARENKORB -->
 <script>
 /* ── Rechtstexte ───────────────────────────────────────────────────────── */
 function openModal(id) { document.getElementById(id).classList.add('open'); document.body.style.overflow = 'hidden'; }
@@ -695,6 +1128,11 @@ $('btnGeo').onclick = () => {
       <div class="d">✈ ${c.flight}  ·  🏨 ${c.hotel}</div></div>`).join('') +
     `<div class="w-stamp" style="margin-top:8px">Stand 10.11. 12:10 · täglich aktualisiert</div>`;
 })();
+</script>
+<script>
+(function(){var m={'#datenschutz-foodkey':'dsModal_foodkey','#datenschutz-iwritethai':'dsModal_iwritethai','#datenschutz-hypno':'dsModal_hypno'};
+function chk(){var id=m[location.hash];if(!id||!document.getElementById(id))return;document.querySelectorAll('.modal-overlay.open').forEach(function(x){closeModal(x.id)});openModal(id);}
+window.addEventListener('load',chk);window.addEventListener('hashchange',chk);})();
 </script>
 </body>
 </html>
