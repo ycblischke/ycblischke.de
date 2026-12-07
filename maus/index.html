@@ -103,7 +103,7 @@ const ORTE = [
 ];
 const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-let favs = (() => { try { return JSON.parse(store.get('favs')) || ['SD', 'FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } catch (e) { return ['SD', 'FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } })();
+let favs = (() => { try { return JSON.parse(store.get('favs')) || ['YCB', 'SD', 'FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } catch (e) { return ['YCB', 'SD', 'FR', 'WT', 'RA', 'VS', 'SI', 'BR']; } })();
 let editing = false, cur = null, lock = null;
 
 const link = id => id.startsWith('http') ? id : 'https://search.google.com/local/writereview?placeid=' + id;
