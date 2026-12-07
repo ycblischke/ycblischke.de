@@ -1060,7 +1060,7 @@ drop.addEventListener('drop',e=>addFiles(e.dataTransfer.files));$('#files').onch
 function addFiles(fs){[...fs].filter(f=>f.type.startsWith('image/')).slice(0,6-files.length).forEach(f=>{files.push(f);const u=URL.createObjectURL(f);$('#thumbs').insertAdjacentHTML('beforeend',`<img src="${u}" alt="">`)})}
 $('#askForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const nm=(f.get('name')||'').trim();
   if(!nm){e.target.name.focus();e.target.name.style.borderColor='#C0392B';return}
-  $('#mailTop').innerHTML=`<b>Von:</b> Website-Formular &lt;anfrage@holzwerkstatt-sonnhalde.de&gt;<br><b>Betreff:</b> Neue Anfrage: ${last.title}<br><b>Eingang:</b> ${new Date().toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}`;
+  $('#mailTop').innerHTML=`<b>Von:</b> Webseiten-Formular &lt;anfrage@holzwerkstatt-sonnhalde.de&gt;<br><b>Betreff:</b> Neue Anfrage: ${last.title}<br><b>Eingang:</b> ${new Date().toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'})}`;
   const esc=s=>String(s||'–').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   $('#mailBody').innerHTML=`<p>Neue Anfrage über den Angebotsrechner:</p><table>
    <tr><td>Kunde</td><td><b>${esc(nm)}</b></td></tr><tr><td>Telefon</td><td>${esc(f.get('tel'))}</td></tr><tr><td>E-Mail</td><td>${esc(f.get('mail'))}</td></tr><tr><td>Ort</td><td>${esc(f.get('ort'))}</td></tr>
@@ -1100,7 +1100,7 @@ $('#bkForm').onsubmit=e=>{e.preventDefault();const f=e.target;
   const nm=f.name.value.trim();if(!nm){f.name.focus();f.name.style.borderColor='#E07A5F';return}
   const esc=x=>String(x||'–').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   $('#mailTop').innerHTML=`<b>An:</b> ${TEAM[BK.p]} &lt;${TEAM[BK.p].split(' ')[0].toLowerCase()}@holzwerkstatt-sonnhalde.de&gt;<br><b>Betreff:</b> Neuer Beratungstermin: ${fmtD(bkDays[BK.day])}, ${BK.time} Uhr<br><b>Kalender:</b> automatisch eingetragen ✓`;
-  $('#mailBody').innerHTML=`<p>Neuer Termin über die Website:</p><table><tr><td>Kunde</td><td><b>${esc(nm)}</b></td></tr><tr><td>Telefon</td><td>${esc(f.tel.value)}</td></tr><tr><td>Art</td><td>${BK.art}</td></tr><tr><td>Termin</td><td><b>${bkDays[BK.day].toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}, ${BK.time} Uhr</b></td></tr><tr><td>Berater/in</td><td>${TEAM[BK.p]}</td></tr></table><p style="color:var(--mute);font-size:.82rem">Der Kunde erhält automatisch eine Bestätigung per SMS und eine Erinnerung am Vortag.</p>`;
+  $('#mailBody').innerHTML=`<p>Neuer Termin über die Webseite:</p><table><tr><td>Kunde</td><td><b>${esc(nm)}</b></td></tr><tr><td>Telefon</td><td>${esc(f.tel.value)}</td></tr><tr><td>Art</td><td>${BK.art}</td></tr><tr><td>Termin</td><td><b>${bkDays[BK.day].toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}, ${BK.time} Uhr</b></td></tr><tr><td>Berater/in</td><td>${TEAM[BK.p]}</td></tr></table><p style="color:var(--mute);font-size:.82rem">Der Kunde erhält automatisch eine Bestätigung per SMS und eine Erinnerung am Vortag.</p>`;
   $('#modal').classList.add('on')};
 bkRender();
 
