@@ -809,7 +809,63 @@ footer{background:var(--gxbase)!important;color:#8f9bb8;border-top:1px solid rgb
 @media(max-width:640px){.gx-btn{white-space:normal!important;text-align:center;line-height:1.3}.gx-pill{display:inline-flex!important;align-items:center;flex-wrap:nowrap!important;gap:.7rem;max-width:100%;white-space:normal;text-align:left;letter-spacing:1px;line-height:1.5;padding:.45rem 1rem!important;border-radius:18px!important}.gx-pill::before{flex:none}}
 html,body{overflow-x:clip}
 @media(max-width:400px){.mobile-cta a{min-width:0;padding:.8rem .4rem!important;font-size:.88rem!important}}
-  </style>
+  
+/* === Hook: Vorher/Nachher mit Schieberegler (07.12.) === */
+.gx-lead{color:#fff;font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem,2vw,1.3rem);line-height:1.35;margin:0 0 .7rem}
+.gx-side{display:flex;flex-direction:column;gap:1.4rem;align-items:stretch}
+.gx-grid.gx-hook{grid-template-columns:1.05fr .95fr}
+@media(min-width:861px){.gx-hook .gx-side .gx-me{display:flex;align-items:center;gap:1rem;text-align:left}.gx-hook .gx-side .gx-me>img{width:76px!important;max-width:76px!important;height:76px;border-radius:16px}.gx-hook .gx-side .gx-me b{margin:0}.gx-hook .gx-side .gx-me img.gx-sig{margin:.35rem 0 0;width:170px;max-width:170px}}
+.gx-vn{margin:0;border-radius:16px;overflow:hidden;background:#0b1227;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.03)}
+.gx-vn-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,255,255,.06);font-size:.72rem;color:#aeb8cf}
+.gx-vn-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22)}
+.gx-vn-bar span{margin-left:8px;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.07)}
+.gx-vn-win{--p:14%;position:relative;aspect-ratio:16/10;overflow:hidden;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.gx-vn-win.anim{transition:--p .9s}
+.gx-vn-alt{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.gx-vn-alt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.gx-vn-t{position:absolute;bottom:10px;padding:3px 10px;border-radius:99px;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;z-index:2;pointer-events:none}
+.gx-vn-t1{left:10px;background:rgba(120,30,20,.9);color:#fff}
+.gx-vn-t2{right:10px;background:linear-gradient(180deg,#f0c77d,#C8963C);color:#1b1406}
+.gx-vn-h{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:linear-gradient(#f0c77d,#C8963C);box-shadow:0 0 14px 3px rgba(240,199,125,.55);z-index:3;pointer-events:none}
+.gx-vn-h b{position:absolute;top:50%;left:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:linear-gradient(180deg,#f5d8a0,#C8963C);box-shadow:0 6px 18px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;color:#1b1406;font-size:1rem;font-weight:800;letter-spacing:-2px}
+.gx-vn-r{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.gx-vn-win:focus-within .gx-vn-h b{outline:3px solid #fff;outline-offset:2px}
+.gx-vn figcaption{padding:8px 12px;font-size:.78rem;color:#c9d1e4;text-align:center}
+@property --p{syntax:'<percentage>';inherits:true;initial-value:14%}
+@media(max-width:860px){
+ .gx-grid.gx-hook{display:flex;flex-direction:column;gap:0}
+ .gx-grid.gx-hook>div:first-child,.gx-hook .gx-side{display:contents}
+ .gx-hook .gx-me{order:0;margin-bottom:1rem}.gx-hook .gx-pill{order:1}.gx-hook .gx-h1{order:2}
+ .gx-hook .gx-vn{order:3;margin:0 0 1.3rem;align-self:stretch}.gx-hook .gx-lead{order:4}.gx-hook .gx-sub{order:5}
+ .gx-hook .gx-btn{order:6;align-self:flex-start}.gx-hook .gx-trust{order:7}
+}
+/* Nachher-Szene live (goldener Schnitt: Text 38,2 % | Bild 61,8 %) */
+.gx-vn-win{container-type:inline-size}
+.nn{position:absolute;inset:0;background:#F4EFE6;color:#1D1B18;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.nn-nav{position:absolute;left:4cqw;right:4cqw;top:2.6cqw;display:flex;align-items:center;justify-content:space-between;font-size:1.55cqw}
+.nn-logo{display:flex;align-items:center;gap:.8cqw;font-weight:700}.nn-logo i{width:3.2cqw;height:3.2cqw;border-radius:.8cqw;background:#1D1B18;box-shadow:inset 0 0 0 .7cqw #1D1B18,inset 0 -1.2cqw 0 .3cqw #C0843A}
+.nn-links{color:#5b5650}.nn-cta{background:#1D1B18;color:#fff;padding:.9cqw 1.8cqw;border-radius:99px;font-weight:600}
+.nn-txt{position:absolute;left:4cqw;width:34.2cqw;top:14cqw}
+.nn-txt small{display:block;font:500 1.25cqw ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#7a746b}
+.nn-txt strong{display:block;margin:2cqw 0 3cqw;font-weight:800;font-size:8.2cqw;line-height:.95;letter-spacing:-.05em}
+.nn-txt em{font-style:normal;color:#C0843A}
+.nn-btn{display:inline-block;background:#1D1B18;color:#fff;font-size:1.6cqw;font-weight:600;padding:1.4cqw 2.4cqw;border-radius:99px}
+.nn-pic{position:absolute;left:44.2cqw;right:4cqw;top:10.5cqw;bottom:6cqw}
+.nn-ph{position:absolute;inset:0;border-radius:2cqw;overflow:hidden}
+.nn-ph img{width:100%;height:100%;object-fit:cover;animation:nnzoom 7s ease-in-out infinite}
+.nn-rv{position:absolute;left:-2.2cqw;top:0;bottom:0;width:1.2cqw;background:repeating-linear-gradient(180deg,#1D1B18 0 1px,transparent 1px .9cqw);opacity:.45}
+.nn-rx{position:absolute;left:0;right:0;bottom:-2.2cqw;height:1.2cqw;background:repeating-linear-gradient(90deg,#1D1B18 0 1px,transparent 1px .9cqw);opacity:.45;clip-path:inset(0 100% 0 0);animation:nnruler 7s cubic-bezier(.6,0,.2,1) infinite}
+.nn-dim{position:absolute;left:-5.6cqw;top:50%;transform:translate(-50%,-50%) rotate(-90deg) translateY(50%);font:500 1.05cqw ui-monospace,Menlo,monospace;color:#7a746b;white-space:nowrap;margin-left:2.4cqw}
+.nn-badge{position:absolute;left:1.6cqw;top:1.6cqw;display:flex;align-items:center;gap:.9cqw;background:rgba(250,247,241,.92);padding:1.1cqw 1.6cqw;border-radius:1.2cqw;font-size:1.3cqw;box-shadow:0 1cqw 3cqw rgba(29,27,24,.2)}
+.nn-badge i{width:1.1cqw;height:1.1cqw;border-radius:50%;background:#3FA35B;animation:nnpulse 2s infinite}
+/* Sägeblatt sitzt auf der goldenen Linie des Bildes (61,8 % von oben) */
+.nn-saw{position:absolute;left:-6.5cqw;top:61.8%;width:13cqw;height:13cqw;margin-top:-6.5cqw;filter:drop-shadow(0 1cqw 1.6cqw rgba(29,27,24,.3));animation:nnspin 6s linear infinite}
+@keyframes nnspin{to{transform:rotate(360deg)}}
+@keyframes nnruler{0%,30%{clip-path:inset(0 100% 0 0)}62%,92%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+@keyframes nnzoom{0%,30%{transform:scale(1.12)}70%,100%{transform:scale(1)}}
+@keyframes nnpulse{0%{box-shadow:0 0 0 0 rgba(63,163,91,.55)}70%{box-shadow:0 0 0 1.2cqw rgba(63,163,91,0)}100%{box-shadow:0 0 0 0 rgba(63,163,91,0)}}
+@media(prefers-reduced-motion:reduce){.nn-saw,.nn-rx,.nn-ph img,.nn-badge i{animation:none;clip-path:none;transform:none}}
+</style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Yves Claudio Blischke – Webdesign","url":"https://ycblischke.de/","telephone":"+49 15679 659717","email":"info@ycblischke.de","address":{"@type":"PostalAddress","streetAddress":"Adolf-Senger-Straße 3","postalCode":"79618","addressLocality":"Rheinfelden (Baden)","addressCountry":"DE"},"sameAs":["https://www.facebook.com/1481191261741921","https://www.instagram.com/ycblischke/","https://www.linkedin.com/company/yves-claudio-blischke","https://www.linkedin.com/in/yves-claudio-blischke-818b6b288"]}
 </script>
@@ -847,18 +903,40 @@ html,body{overflow-x:clip}
 <!-- HERO -->
 <section id="start" class="gx">
   <div class="gx-card">
-    <div class="gx-grid">
+    <div class="gx-grid gx-hook">
       <div>
         <div class="gx-pill">Websites &amp; Online-Shops · Rheinfelden · Lörrach · Basel</div>
-        <h1 class="gx-h1">Ihre Webseite wird besucht –<em>aber das Telefon bleibt still?</em></h1>
+        <h1 class="gx-h1">Sehen Sie Ihre neue Website,<em>bevor Sie bezahlen.</em></h1>
+        <p class="gx-lead">Ihre Website wird besucht – aber das Telefon bleibt still?</p>
         <p class="gx-sub">Meist liegt es nicht an Ihrem Angebot, sondern daran, wie Ihre Seite wirkt. Ich baue Websites und Online-Shops, die aus Besuchern Anfragen und Bestellungen machen – mit dem kaufmännischen Blick eines Betriebswirts (IHK).</p>
         <a href="/termin/" class="gx-btn">Kostenloses Erstgespräch vereinbaren&nbsp;→</a>
-        <div class="gx-trust"><span>Festpreis vorab</span><span>Antwort in 24 Stunden</span><span>Entwurf vor Bezahlung</span></div>
+        <div class="gx-trust"><span>Festpreis vorab</span><span>Antwort in 24 Stunden</span><span>Entwurf in ca. 1 Woche</span><span>Nur 5 Entwürfe pro Monat</span></div>
       </div>
-      <div class="gx-me">
-        <img src="img/portrait-480.webp" alt="Yves Claudio Blischke" width="480" height="480" fetchpriority="high">
-        <div><b>Yves Claudio Blischke</b><small>Betriebswirt (IHK) · Webentwickler</small>
-        <img class="gx-sig" src="img/handschrift-cropped.png" alt="" width="898" height="77"></div>
+      <div class="gx-side">
+        <div class="gx-me">
+          <img src="img/portrait-480.webp" alt="Yves Claudio Blischke" width="480" height="480" fetchpriority="high">
+          <div><b>Yves Claudio Blischke</b><small>Betriebswirt (IHK) · Webentwickler</small>
+          <img class="gx-sig" src="img/handschrift-cropped.png" alt="" width="898" height="77"></div>
+        </div>
+        <figure class="gx-vn" aria-label="Beispiel: alte Website wird zur neuen">
+          <div class="gx-vn-bar"><i></i><i></i><i></i><span>holzwerkstatt-sonnhalde.de</span></div>
+          <div class="gx-vn-win" data-vn>
+          <div class="nn" role="img" aria-label="Neue Website einer Schreinerei">
+            <div class="nn-nav"><span class="nn-logo"><i></i>Holzwerkstatt Sonnhalde</span><span class="nn-links">Leistungen · Projekte · Team</span><span class="nn-cta">Preis berechnen →</span></div>
+            <div class="nn-txt"><small>— Meisterbetrieb · Schopfheim</small><strong>Holz,<br>nach <em>Maß.</em></strong><span class="nn-btn">Preis in 1 Minute →</span></div>
+            <div class="nn-pic"><div class="nn-rv"></div><div class="nn-rx"></div>
+              <div class="nn-ph"><img src="img/hook-hobel.webp" alt="" width="640" height="462"></div>
+              <div class="nn-badge"><i></i><b>Werkstatt geöffnet</b></div>
+              <svg class="nn-saw" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gxsteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9ECEE"/><stop offset=".45" stop-color="#B9C0C5"/><stop offset=".55" stop-color="#D5DADD"/><stop offset="1" stop-color="#8E979E"/></linearGradient><path id="gxcirc" d="M60,60 m-41,0 a41,41 0 1,1 82,0 a41,41 0 1,1 -82,0"/></defs><polygon points="111.5,60.0 118.8,68.9 112.3,68.8 110.4,70.7 115.7,81.0 109.3,79.5 107.0,80.9 110.1,92.1 104.1,89.3 101.7,90.3 102.3,101.8 97.1,97.9 94.5,98.3 92.7,109.7 88.4,104.7 85.8,104.6 81.7,115.4 78.5,109.7 75.9,109.0 69.7,118.7 67.7,112.4 65.4,111.2 57.3,119.4 56.7,112.9 54.6,111.2 45.0,117.6 45.7,111.0 44.1,109.0 33.3,113.2 35.4,107.0 34.3,104.6 22.8,106.5 26.2,100.8 25.5,98.3 14.0,97.7 18.5,92.9 18.3,90.3 7.2,87.3 12.5,83.6 13.0,80.9 2.6,75.8 8.7,73.2 9.6,70.7 0.6,63.5 7.0,62.2 8.5,60.0 1.2,51.1 7.7,51.2 9.6,49.3 4.3,39.0 10.7,40.5 13.0,39.1 9.9,27.9 15.9,30.7 18.3,29.7 17.7,18.2 22.9,22.1 25.5,21.7 27.3,10.3 31.6,15.3 34.2,15.4 38.3,4.6 41.5,10.3 44.1,11.0 50.3,1.3 52.3,7.6 54.6,8.8 62.7,0.6 63.3,7.1 65.4,8.8 75.0,2.4 74.3,9.0 75.9,11.0 86.7,6.8 84.6,13.0 85.8,15.4 97.2,13.5 93.8,19.2 94.5,21.7 106.0,22.3 101.5,27.1 101.7,29.7 112.8,32.7 107.5,36.4 107.0,39.1 117.4,44.2 111.3,46.8 110.4,49.3 119.4,56.5 113.0,57.8" fill="url(#gxsteel)" stroke="#6F777D" stroke-width=".8" stroke-linejoin="round"/><circle cx="60" cy="60" r="49" fill="none" stroke="#7E868C" stroke-width=".6" opacity=".6"/><text font-family="ui-monospace,Menlo,monospace" font-size="7.8" font-weight="700" letter-spacing="1.25" fill="#1D1B18"><textPath href="#gxcirc">MEISTERBETRIEB · HANDGEMACHT · SEIT 1987 · </textPath></text><circle cx="60" cy="60" r="27" fill="none" stroke="#8E979E" stroke-width=".8"/><circle cx="60" cy="60" r="13" fill="#C0843A"/><circle cx="60" cy="60" r="5.5" fill="#1D1B18"/></svg>
+            </div>
+          </div>
+            <div class="gx-vn-alt"><img src="img/hook-alt.webp" alt="Alte Website von 2013" width="720" height="450"><b class="gx-vn-t gx-vn-t1">Vorher</b></div>
+            <b class="gx-vn-t gx-vn-t2">Nachher</b>
+            <div class="gx-vn-h"><b aria-hidden="true">‹›</b></div>
+            <input class="gx-vn-r" type="range" min="0" max="100" value="14" aria-label="Vorher-Nachher-Vergleich verschieben">
+          </div>
+          <figcaption>Regler ziehen: vorher&nbsp;↔&nbsp;nachher · Beispiel-Entwurf</figcaption>
+        </figure>
       </div>
     </div>
   </div>
@@ -869,7 +947,7 @@ html,body{overflow-x:clip}
 <!-- NUTZEN -->
 <section id="nutzen" class="gx-dark">
   <div class="gx-tag"><span class="gx-pill">Ihr Nutzen</span></div>
-  <h2 class="gx-h2">Was Ihre neue Webseite <em>anders macht</em></h2>
+  <h2 class="gx-h2">Was Ihre neue Website <em>anders macht</em></h2>
   <div class="gx-ben">
     <div class="gx-b">
       <p class="was"><span>✕</span>Heute: am Handy schwer lesbar – Kunden klicken zum Nächsten.</p>
@@ -1112,7 +1190,7 @@ html,body{overflow-x:clip}
         <li><b>Verkauf in die Schweiz</b><span class="ms-price">nach Aufwand</span><span>Preise in Euro und Franken, passende Versandregeln, klare Hinweise zu Zoll und Mehrwertsteuer.</span></li>
         <li><b>Technik-Paket: Hosting &amp; Domain</b><span class="ms-price">15 € / Monat</span><span>Ich kümmere mich um Hosting, Domain, SSL-Zertifikat, Backups und technische Updates – Ihre Seite läuft einfach. Die Domain bleibt auf Ihren Namen, monatlich kündbar.</span></li>
         <li><b>Betreuung &amp; Pflege</b><span class="ms-price">ab 50 € / Monat</span><span>Produkte &amp; Inhalte pflegen, Aktionen, Updates, kleine Anpassungen – im Monatspaket oder nach Bedarf, monatlich kündbar.</span></li>
-        <li><b>Google-Profil &amp; Bewertungen</b><span class="ms-price">149 € einmalig</span><span>Ich bringe Ihr Google-Unternehmensprofil auf Stand (Öffnungszeiten, Fotos, Link zur Webseite), erstelle ein QR-Kärtchen als Druckvorlage (PDF zum Selbstausdrucken) für die Theke, damit zufriedene Kunden leicht bewerten, und gebe Ihnen Vorlagen für freundliche Antworten – auch auf Kritik.</span></li>
+        <li><b>Google-Profil &amp; Bewertungen</b><span class="ms-price">149 € einmalig</span><span>Ich bringe Ihr Google-Unternehmensprofil auf Stand (Öffnungszeiten, Fotos, Link zur Website), erstelle ein QR-Kärtchen als Druckvorlage (PDF zum Selbstausdrucken) für die Theke, damit zufriedene Kunden leicht bewerten, und gebe Ihnen Vorlagen für freundliche Antworten – auch auf Kritik.</span></li>
         <li><b>App oder Widget (Android)</b><span class="ms-price">65 € / Stunde</span><span>Tagesangebot, Kennzahlen oder Terminstatus direkt auf dem Startbildschirm – vorab verbindliche Aufwandsschätzung. <a href="/widgets/">Beispiele ansehen →</a></span></li>
       </ul>
       <p class="ms-note"><b>Nach Aufwand:</b> 45 € / Stunde · Apps &amp; Widgets 65 € / Stunde · Shop-Umzüge 70 € / Stunde. Rechnung per E-Mail nach Leistung, zahlbar innerhalb von 14 Tagen; bei Projekten 50 % Anzahlung. Laufende Kosten (Hosting, Shopify-Tarif, Domain) zahlen Sie direkt an den Anbieter – oder über mein Technik-Paket.</p>
@@ -1152,7 +1230,7 @@ html,body{overflow-x:clip}
     <div style="max-width:820px;margin:0 auto">
     <details class="fitcheck" id="fitcheck">
       <summary>
-        <span class="fc-sum"><span class="fc-badge">Selbst-Check · 1 Minute</span><b>Ist Ihre Webseite noch fit?</b></span>
+        <span class="fc-sum"><span class="fc-badge">Selbst-Check · 1 Minute</span><b>Ist Ihre Website noch fit?</b></span>
         <span class="fc-score" aria-live="polite"><b data-fc-n>0</b>/6</span><span class="fc-chev" aria-hidden="true"></span>
       </summary>
       <div class="fc-body">
@@ -1166,8 +1244,8 @@ html,body{overflow-x:clip}
         <label><input type="checkbox" data-fc> Am Handy ruft man mich mit einem Fingertipp an.</label>
       </div>
         <div class="fc-pro">
-          <p class="fc-pro-t"><b>Lieber prüfen lassen?</b> Ich schaue mir Ihre Seite persönlich an und schicke Ihnen in 2 Werktagen Ihre <b>Webseiten-Ampel als PDF</b> – Handy, Sicherheit, Kontakt, Google-Eintrag und Technik. Kostenlos und unverbindlich – auf Wunsch besprechen wir das Ergebnis kurz am Telefon.</p>
-          <label class="fc-url"><span>Ihre Webseite</span><input type="url" inputmode="url" placeholder="www.ihr-betrieb.de" data-fc-url autocomplete="url"></label>
+          <p class="fc-pro-t"><b>Lieber prüfen lassen?</b> Ich schaue mir Ihre Seite persönlich an und schicke Ihnen in 2 Werktagen Ihre <b>Website-Ampel als PDF</b> – Handy, Sicherheit, Kontakt, Google-Eintrag und Technik. Kostenlos und unverbindlich – auf Wunsch besprechen wir das Ergebnis kurz am Telefon.</p>
+          <label class="fc-url"><span>Ihre Website</span><input type="url" inputmode="url" placeholder="www.ihr-betrieb.de" data-fc-url autocomplete="url"></label>
         </div>
         <div class="fc-foot">
         <p class="fc-msg" data-fc-msg>Jeder fehlende Haken kostet Sie Kunden – meist, ohne dass Sie es merken.</p>
@@ -1427,7 +1505,7 @@ html,body{overflow-x:clip}
     if (t && !t.value && b === 'Webseiten-Check') {
       const ok = [...document.querySelectorAll('[data-fc]')].map((c, i) => (c.checked ? '✓ ' : '✗ ') + c.parentElement.textContent.trim());
       const u = (document.querySelector('[data-fc-url]') || {}).value || '';
-      t.value = 'Hallo Herr Blischke,\n\nbitte schicken Sie mir die kostenlose Webseiten-Ampel für: ' + u.trim() + '\n\nMein Selbst-Check:\n' + ok.join('\n') + '\n\n';
+      t.value = 'Hallo Herr Blischke,\n\nbitte schicken Sie mir die kostenlose Website-Ampel für: ' + u.trim() + '\n\nMein Selbst-Check:\n' + ok.join('\n') + '\n\n';
       zeigeNachricht(t); return;
     }
     if (t && !t.value) t.value = b === 'Online-Shop'
@@ -1459,8 +1537,8 @@ html,body{overflow-x:clip}
 /* ── Shop-Ratgeber ── */
 (function(){
   const O={
-    anfrage:{n:'Webseite mit Bestellanfrage',k:'Warenkorb auf Ihrer Webseite – statt einer Kasse kommt die Bestellung als E-Mail bei Ihnen an. Sie schicken eine Rechnung oder der Kunde holt ab und zahlt vor Ort.',lauf:'nur Hosting der Webseite',geb:'keine',pak:'Website (ab 790 €) + Bestellfunktion',plus:'Am günstigsten, kein Shop-System zu pflegen',minus:'Bezahlung und Versand organisieren Sie selbst',fall:'Weingut, Hofladen, Manufaktur mit wenigen Produkten'},
-    knopf:{n:'Webseite mit Bezahl-Knopf',k:'Ihre Webseite bleibt, wie sie ist – nur die Kasse kommt von einem Bezahldienst wie PayPal oder Stripe. Kunden zahlen direkt online.',lauf:'kein Shop-Abo',geb:'ca. 1,5–3 % pro Verkauf',pak:'Website (ab 790 €) + Kasse nach Aufwand',plus:'Echte Online-Zahlung ohne monatliches Abo',minus:'Für größere Sortimente zu einfach',fall:'Kleines Sortiment, Gutscheine, Kurse, Tickets'},
+    anfrage:{n:'Website mit Bestellanfrage',k:'Warenkorb auf Ihrer Website – statt einer Kasse kommt die Bestellung als E-Mail bei Ihnen an. Sie schicken eine Rechnung oder der Kunde holt ab und zahlt vor Ort.',lauf:'nur Hosting der Website',geb:'keine',pak:'Website (ab 790 €) + Bestellfunktion',plus:'Am günstigsten, kein Shop-System zu pflegen',minus:'Bezahlung und Versand organisieren Sie selbst',fall:'Weingut, Hofladen, Manufaktur mit wenigen Produkten'},
+    knopf:{n:'Website mit Bezahl-Knopf',k:'Ihre Website bleibt, wie sie ist – nur die Kasse kommt von einem Bezahldienst wie PayPal oder Stripe. Kunden zahlen direkt online.',lauf:'kein Shop-Abo',geb:'ca. 1,5–3 % pro Verkauf',pak:'Website (ab 790 €) + Kasse nach Aufwand',plus:'Echte Online-Zahlung ohne monatliches Abo',minus:'Für größere Sortimente zu einfach',fall:'Kleines Sortiment, Gutscheine, Kurse, Tickets'},
     woo:{n:'WooCommerce (WordPress)',k:'Ein vollwertiger Shop auf Basis von WordPress. Sie pflegen Produkte, Texte und Bilder selbst – mit deutschen Rechtstexten per Erweiterung.',lauf:'Hosting ca. 10–25 € / Monat',geb:'je nach Zahlungsart',pak:'Webshop (ab 1.500 €)',plus:'Keine Lizenzkosten, alles selbst pflegbar',minus:'Braucht regelmäßige Updates – gern über meine Betreuung',fall:'Shop mit Blog und vielen Inhalten'},
     shopify:{n:'Shopify',k:'Der bequemste Weg zum vollwertigen Shop: Hosting, Sicherheit, Updates und Kasse sind schon dabei. Ideal, wenn Sie sich nicht um Technik kümmern möchten.',lauf:'Tarif ca. 30–40 € / Monat',geb:'je nach Zahlungsart',pak:'Webshop (ab 1.500 €), B2B ab 790 €',plus:'Läuft einfach, starke Apps, Euro und Franken',minus:'Monatliche Gebühr, an einen Anbieter gebunden',fall:'Händler und Hersteller, auch mit B2B und Schweiz'},
     shopware:{n:'Shopware 6',k:'Das große deutsche Shop-System für umfangreiche Sortimente, viele Varianten und eigene Händler-Preise. Die Grundversion ist kostenlos, die Einrichtung aufwendiger.',lauf:'leistungsstarkes Hosting ca. 20–60 € / Monat',geb:'je nach Zahlungsart',pak:'Individuelles Angebot',plus:'Sehr mächtig, deutsche Lösung, keine Abo-Pflicht',minus:'Mehr Aufwand bei Einrichtung und Pflege',fall:'Großes Sortiment, Großhandel, Umzug von Shopware 5'}
@@ -1524,8 +1602,28 @@ html,body{overflow-x:clip}
   })();
 </script>
 <script>
-  // Knopf „Kostenlose Webseiten-Ampel“ öffnet den Selbst-Check
+  // Knopf „Kostenlose Website-Ampel“ öffnet den Selbst-Check
   document.querySelectorAll('[data-open-fitcheck]').forEach(a => a.addEventListener('click', () => { const d = document.getElementById('fitcheck'); if (d) d.open = true; }));
+</script>
+<script>
+/* Vorher/Nachher-Schieberegler im Hero */
+(function(){
+  var w=document.querySelector('[data-vn]'); if(!w) return;
+  var r=w.querySelector('.gx-vn-r'), drag=false;
+  function set(v){v=Math.max(0,Math.min(100,v));w.style.setProperty('--p',v+'%');r.value=Math.round(v);}
+  function fromX(x){var b=w.getBoundingClientRect();set((x-b.left)/b.width*100);}
+  w.addEventListener('pointerdown',function(e){drag=true;w.classList.remove('anim');try{w.setPointerCapture(e.pointerId)}catch(_){}fromX(e.clientX);});
+  w.addEventListener('pointermove',function(e){if(drag)fromX(e.clientX);});
+  ['pointerup','pointercancel'].forEach(function(t){w.addEventListener(t,function(){drag=false;});});
+  r.addEventListener('input',function(){w.classList.remove('anim');set(+r.value);});
+  /* einmaliger Hinweis: Regler kurz aufziehen und zurück, sobald sichtbar */
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
+  var done=false,io=new IntersectionObserver(function(es){
+    if(done||!es[0].isIntersecting) return; done=true; io.disconnect();
+    setTimeout(function(){if(drag)return;w.classList.add('anim');set(50);
+      setTimeout(function(){if(drag)return;set(14);setTimeout(function(){w.classList.remove('anim')},950);},1500);},900);
+  },{threshold:.6}); io.observe(w);
+})();
 </script>
 </body>
 </html>
