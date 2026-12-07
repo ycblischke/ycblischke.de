@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erstgespräch buchen – Yves Claudio Blischke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1B2F5E;--gold:#C8963C;--gold-lt:#f0c77d;--glass:rgba(255,255,255,.08);--glass-b:rgba(255,255,255,.14);--txt:#e8edf8;--txt2:#a8b4cc}
+html,body{min-height:100vh;font-family:Inter,sans-serif;background:var(--navy);color:var(--txt)}
+body{display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 4rem}
+
+/* header */
+.hd{text-align:center;margin-bottom:2.5rem}
+.hd .pill{display:inline-block;background:rgba(200,150,60,.18);color:var(--gold-lt);font-size:.75rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:.35rem .9rem;border-radius:99px;margin-bottom:1rem}
+.hd h1{font-family:'Playfair Display',serif;font-size:1.9rem;line-height:1.2;color:#fff;margin-bottom:.5rem}
+.hd p{color:var(--txt2);font-size:.95rem;max-width:420px;margin:0 auto}
+
+/* card */
+.card{width:100%;max-width:520px;background:var(--glass);border:1px solid var(--glass-b);border-radius:20px;padding:2rem;backdrop-filter:blur(12px)}
+
+/* steps */
+.step{display:none}.step.active{display:block}
+.step-label{font-size:.72rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);margin-bottom:1.2rem}
+
+/* calendar */
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.month-nav button{background:none;border:none;color:var(--txt);font-size:1.3rem;cursor:pointer;padding:.2rem .5rem;border-radius:6px;transition:background .15s}
+.month-nav button:hover{background:var(--glass-b)}
+.month-nav span{font-weight:600;font-size:1rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-grid .dow{text-align:center;font-size:.7rem;font-weight:600;color:var(--txt2);padding:.3rem 0;text-transform:uppercase}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:10px;font-size:.88rem;cursor:pointer;transition:background .15s,color .15s;border:1px solid transparent;user-select:none}
+.cal-day.empty{cursor:default}
+.cal-day.past,.cal-day.weekend{color:rgba(168,180,204,.35);cursor:default}
+.cal-day.available:hover{background:rgba(200,150,60,.18);border-color:rgba(200,150,60,.4)}
+.cal-day.selected{background:var(--gold);color:#1b1406;font-weight:700;border-color:var(--gold)}
+.cal-day.booked-out{color:rgba(168,180,204,.35);cursor:default;text-decoration:line-through}
+
+/* slots */
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:.5rem}
+.slot{padding:.6rem;text-align:center;border-radius:10px;border:1px solid var(--glass-b);font-size:.88rem;cursor:pointer;transition:background .15s,border-color .15s}
+.slot:hover{background:rgba(200,150,60,.18);border-color:rgba(200,150,60,.4)}
+.slot.selected{background:var(--gold);color:#1b1406;font-weight:700;border-color:var(--gold)}
+.slot.taken{color:rgba(168,180,204,.35);cursor:default;text-decoration:line-through}
+.selected-day{font-size:.88rem;color:var(--txt2);margin-bottom:.8rem}
+
+/* form */
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:.8rem;font-weight:600;color:var(--txt2);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.6px}
+.field input{width:100%;padding:.7rem 1rem;background:rgba(255,255,255,.07);border:1px solid var(--glass-b);border-radius:10px;color:var(--txt);font-size:.95rem;font-family:Inter,sans-serif;outline:none;transition:border-color .2s}
+.field input:focus{border-color:var(--gold)}
+.field input::placeholder{color:rgba(168,180,204,.5)}
+.field input.err{border-color:#f87171}
+
+/* summary box */
+.summary{background:rgba(200,150,60,.1);border:1px solid rgba(200,150,60,.3);border-radius:12px;padding:1rem 1.2rem;margin-bottom:1.5rem;font-size:.9rem;line-height:1.6}
+.summary strong{color:var(--gold-lt)}
+
+/* button */
+.btn{display:block;width:100%;padding:.85rem;background:linear-gradient(135deg,var(--gold-lt),var(--gold));color:#1b1406;font-weight:700;font-size:1rem;border:none;border-radius:12px;cursor:pointer;transition:opacity .15s;margin-top:.5rem}
+.btn:hover{opacity:.88}
+.btn:disabled{opacity:.4;cursor:default}
+.btn-back{background:none;border:1px solid var(--glass-b);color:var(--txt2);font-size:.85rem;padding:.5rem 1rem;border-radius:8px;cursor:pointer;margin-bottom:1rem;display:inline-block;transition:border-color .15s}
+.btn-back:hover{border-color:var(--txt2)}
+
+/* confirmation */
+.confetti{font-size:2.5rem;margin-bottom:.8rem}
+.conf-h{font-family:'Playfair Display',serif;font-size:1.4rem;color:#fff;margin-bottom:.5rem}
+.conf-p{color:var(--txt2);font-size:.9rem;line-height:1.6}
+
+/* progress dots */
+.dots{display:flex;gap:.5rem;justify-content:center;margin-bottom:2rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--glass-b);transition:background .2s}
+.dot.active{background:var(--gold)}
+.dot.done{background:rgba(200,150,60,.5)}
+
+/* spinner */
+.spin{display:inline-block;width:18px;height:18px;border:2px solid rgba(27,20,6,.3);border-top-color:#1b1406;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:.5rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.err-msg{color:#f87171;font-size:.8rem;margin-top:.3rem}
+
+@media(max-width:420px){.slots{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="pill">Kostenloses Erstgespräch</div>
+  <h1>Termin vereinbaren</h1>
+  <p>20 Minuten, unverbindlich – per Telefon oder Video.</p>
+</div>
+
+<div class="dots">
+  <div class="dot active" id="d1"></div>
+  <div class="dot" id="d2"></div>
+  <div class="dot" id="d3"></div>
+</div>
+
+<div class="card">
+
+  <!-- SCHRITT 1: TAG -->
+  <div class="step active" id="step1">
+    <div class="step-label">Schritt 1 · Tag wählen</div>
+    <div class="month-nav">
+      <button id="prevMonth">‹</button>
+      <span id="monthLabel"></span>
+      <button id="nextMonth">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
+
+  <!-- SCHRITT 2: UHRZEIT -->
+  <div class="step" id="step2">
+    <button class="btn-back" id="backToStep1">← Anderer Tag</button>
+    <div class="step-label">Schritt 2 · Uhrzeit wählen</div>
+    <div class="selected-day" id="selectedDayLabel"></div>
+    <div class="slots" id="slotGrid"></div>
+  </div>
+
+  <!-- SCHRITT 3: KONTAKT -->
+  <div class="step" id="step3">
+    <button class="btn-back" id="backToStep2">← Andere Uhrzeit</button>
+    <div class="step-label">Schritt 3 · Ihre Daten</div>
+    <div class="summary" id="bookingSummary"></div>
+    <div class="field">
+      <label>Vorname &amp; Nachname</label>
+      <input type="text" id="inpName" placeholder="Maria Mustermann" autocomplete="name">
+      <div class="err-msg" id="errName"></div>
+    </div>
+    <div class="field">
+      <label>E-Mail-Adresse</label>
+      <input type="email" id="inpEmail" placeholder="maria@beispiel.de" autocomplete="email">
+      <div class="err-msg" id="errEmail"></div>
+    </div>
+    <div class="field">
+      <label>Telefon <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <input type="tel" id="inpPhone" placeholder="+49 …" autocomplete="tel">
+    </div>
+    <button class="btn" id="btnBook">Termin verbindlich buchen →</button>
+    <div class="err-msg" id="errGeneral" style="margin-top:.6rem;text-align:center"></div>
+  </div>
+
+  <!-- BESTÄTIGUNG -->
+  <div class="step" id="stepDone">
+    <div style="text-align:center;padding:1rem 0">
+      <div class="confetti">✅</div>
+      <div class="conf-h">Termin bestätigt!</div>
+      <div class="conf-p" id="confText"></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-functions.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyBrvD3hMdXtiaEhqZ4V4ryj5Ta4MDIQ8sQ',
+  authDomain: 'ycblischke-webseite.firebaseapp.com',
+  projectId: 'ycblischke-webseite',
+  appId: '1:821455311424:web:7176ca52e714d391b2c5a5'
+});
+const fns = getFunctions(app, 'europe-west3');
+const getSlots   = httpsCallable(fns, 'getAvailableSlots');
+const bookSlot   = httpsCallable(fns, 'bookSlot');
+
+// ── State ────────────────────────────────────────────────────────────────────
+let curYear, curMonth, selectedDate = null, selectedSlot = null;
+
+function today() { return new Date(); }
+
+// ── Navigation ───────────────────────────────────────────────────────────────
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById(n === 'done' ? 'stepDone' : `step${n}`).classList.add('active');
+  ['d1','d2','d3'].forEach((id,i) => {
+    const d = document.getElementById(id);
+    d.classList.toggle('done',   i < (n === 'done' ? 3 : n) - 1);
+    d.classList.toggle('active', i === (n === 'done' ? 3 : n) - 1);
+  });
+}
+
+document.getElementById('backToStep1').onclick = () => { selectedDate = null; showStep(1); };
+document.getElementById('backToStep2').onclick = () => { selectedSlot = null; showStep(2); };
+
+// ── Calendar ─────────────────────────────────────────────────────────────────
+const MONTHS = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const DAYS   = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+
+function initCalendar() {
+  const t = today();
+  curYear = t.getFullYear();
+  curMonth = t.getMonth();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  document.getElementById('monthLabel').textContent = `${MONTHS[curMonth]} ${curYear}`;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  DAYS.forEach(d => { const e = document.createElement('div'); e.className='cal-grid'; const h = document.createElement('div'); h.className='dow'; h.textContent=d; grid.appendChild(h); });
+
+  // first weekday of month (Mon=0)
+  const first = new Date(curYear, curMonth, 1);
+  let startDow = first.getDay(); // 0=Sun
+  startDow = startDow === 0 ? 6 : startDow - 1; // Mon=0
+
+  for (let i = 0; i < startDow; i++) {
+    const e = document.createElement('div'); e.className='cal-day empty'; grid.appendChild(e);
+  }
+
+  const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
+  const t2 = today(); t2.setHours(0,0,0,0);
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dt = new Date(curYear, curMonth, d);
+    const dow = dt.getDay(); // 0=Sun, 6=Sat
+    const isPast = dt < t2;
+    const isWeekend = dow === 0 || dow === 6;
+    const e = document.createElement('div');
+    e.className = 'cal-day';
+    e.textContent = d;
+    if (isPast || isWeekend) {
+      e.classList.add(isPast ? 'past' : 'weekend');
+    } else {
+      e.classList.add('available');
+      const iso = `${curYear}-${String(curMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if (selectedDate === iso) e.classList.add('selected');
+      e.onclick = () => selectDate(iso, dt);
+    }
+    grid.appendChild(e);
+  }
+}
+
+function selectDate(iso, dt) {
+  selectedDate = iso;
+  renderCalendar();
+  loadSlots(iso, dt);
+}
+
+document.getElementById('prevMonth').onclick = () => {
+  curMonth--; if (curMonth < 0) { curMonth = 11; curYear--; } renderCalendar();
+};
+document.getElementById('nextMonth').onclick = () => {
+  curMonth++; if (curMonth > 11) { curMonth = 0; curYear++; } renderCalendar();
+};
+
+// ── Slots ────────────────────────────────────────────────────────────────────
+const SLOT_TIMES = ['14:00','14:20','14:40','15:00','15:20','15:40'];
+const WEEKDAYS = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+
+async function loadSlots(iso, dt) {
+  const grid = document.getElementById('slotGrid');
+  grid.innerHTML = '<div style="color:var(--txt2);font-size:.85rem">Lade…</div>';
+  document.getElementById('selectedDayLabel').textContent =
+    `${WEEKDAYS[dt.getDay()]}, ${dt.getDate()}. ${MONTHS[dt.getMonth()]} ${dt.getFullYear()}`;
+  showStep(2);
+
+  let taken = [];
+  try {
+    const r = await getSlots({ date: iso });
+    taken = r.data.taken || [];
+  } catch(e) { /* zeige alle als frei */ }
+
+  grid.innerHTML = '';
+  SLOT_TIMES.forEach(t => {
+    const btn = document.createElement('div');
+    btn.className = 'slot' + (taken.includes(t) ? ' taken' : '');
+    btn.textContent = t;
+    if (!taken.includes(t)) {
+      if (selectedSlot === t) btn.classList.add('selected');
+      btn.onclick = () => { selectedSlot = t; selectSlot(iso, dt, t); };
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function selectSlot(iso, dt, time) {
+  selectedSlot = time;
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+  event.target.classList.add('selected');
+  document.getElementById('bookingSummary').innerHTML =
+    `<strong>${WEEKDAYS[dt.getDay()]}, ${dt.getDate()}. ${MONTHS[dt.getMonth()]} ${dt.getFullYear()}</strong>` +
+    ` um <strong>${time} Uhr</strong> · 20 Min. · kostenlos`;
+  showStep(3);
+}
+
+// ── Booking ───────────────────────────────────────────────────────────────────
+document.getElementById('btnBook').onclick = async () => {
+  const name  = document.getElementById('inpName').value.trim();
+  const email = document.getElementById('inpEmail').value.trim();
+  const phone = document.getElementById('inpPhone').value.trim();
+
+  let ok = true;
+  document.getElementById('errName').textContent  = '';
+  document.getElementById('errEmail').textContent = '';
+  document.getElementById('errGeneral').textContent = '';
+  document.getElementById('inpName').classList.remove('err');
+  document.getElementById('inpEmail').classList.remove('err');
+
+  if (name.length < 2) {
+    document.getElementById('errName').textContent = 'Bitte Namen eingeben.';
+    document.getElementById('inpName').classList.add('err');
+    ok = false;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    document.getElementById('errEmail').textContent = 'Bitte gültige E-Mail eingeben.';
+    document.getElementById('inpEmail').classList.add('err');
+    ok = false;
+  }
+  if (!ok) return;
+
+  const btn = document.getElementById('btnBook');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Buche…';
+
+  try {
+    await bookSlot({ date: selectedDate, time: selectedSlot, name, email, phone });
+
+    const dt = new Date(selectedDate + 'T12:00:00');
+    document.getElementById('confText').innerHTML =
+      `<b style="color:#fff">${WEEKDAYS[dt.getDay()]}, ${dt.getDate()}. ${MONTHS[dt.getMonth()]} ${dt.getFullYear()} um ${selectedSlot} Uhr</b><br><br>` +
+      `Eine Bestätigungsmail geht an <b style="color:#fff">${email}</b>.<br><br>` +
+      `Ich melde mich kurz davor mit dem Link oder der Telefonnummer. Bis dann!`;
+    showStep('done');
+  } catch(e) {
+    const msg = e?.message || 'Fehler beim Buchen. Bitte nochmals versuchen.';
+    document.getElementById('errGeneral').textContent = msg;
+    btn.disabled = false;
+    btn.textContent = 'Termin verbindlich buchen →';
+  }
+};
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+initCalendar();
+</script>
+</body>
+</html>

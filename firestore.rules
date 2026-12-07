@@ -18,7 +18,12 @@ service cloud.firestore {
       allow read, delete: if request.auth != null
                     && resource.data.uid == request.auth.uid;
     }
-    // Spiel „4 in einer Reihe“ (ycblischke.de/4) – live spielen ohne Konto.
+    // Terminbuchungen: nur Cloud Functions schreiben, niemand liest direkt
+    match /bookings/{bookingId} {
+      allow read, write: if false;
+    }
+
+    // Spiel „4 in einer Reihe” (ycblischke.de/4) – live spielen ohne Konto.
     // Nur wer die lange, zufällige Spiel-ID kennt, kann lesen; Auflisten ist verboten.
     // Züge dürfen nur angehängt werden (genau ein Stein) oder bei Revanche zurückgesetzt werden.
     function g4ok(d) {

@@ -1,13 +1,3 @@
-// PayPal-Zahlung für die Webshop-Demo auf ycblischke.de/appdesigner/
-//
-// Der Preis wird ausschließlich hier auf dem Server berechnet - der Browser
-// schickt nur die Produkt-IDs. So kann niemand den Betrag manipulieren.
-//
-// Einrichtung:
-//   PAYPAL_CLIENT_ID  -> functions/.env  (öffentlich, steht auch im Browser)
-//   PAYPAL_SECRET     -> firebase functions:secrets:set PAYPAL_SECRET
-//   PAYPAL_API        -> Sandbox (Test) oder https://api-m.paypal.com (Live)
-
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const { defineSecret, defineString } = require('firebase-functions/params');
@@ -18,11 +8,98 @@ const db = admin.firestore();
 
 setGlobalOptions({ region: 'europe-west3', maxInstances: 3 });
 
+// ── Terminbuchung ─────────────────────────────────────────────────────────────
+// Slots Mo–Fr 14:00–15:40 (20 Min.), Buchungen in Firestore.
+// getAvailableSlots({ date: "YYYY-MM-DD" }) → { taken: ["14:00", ...] }
+// bookSlot({ date, time, name, email, phone }) → {} | throws
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SLOTS = ['14:00','14:20','14:40','15:00','15:20','15:40'];
+const OWNER_EMAIL = 'ycblischke@gmail.com';
+const GMAIL_SECRET = defineSecret('GMAIL_APP_PASSWORD');
+const GMAIL_USER_SECRET = defineSecret('GMAIL_USER');
+
+exports.getAvailableSlots = onCall(async (req) => {
+  const date = req.data && req.data.date;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+  }
+  const snap = await db.collection('bookings')
+    .where('date', '==', date)
+    .where('status', '==', 'confirmed')
+    .get();
+  const taken = snap.docs.map(d => d.data().time);
+  return { taken };
+});
+
+exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async (req) => {
+  const { date, time, name, email, phone } = req.data || {};
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+    throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+  if (!SLOTS.includes(time))
+    throw new HttpsError('invalid-argument', 'Ungültige Uhrzeit.');
+  if (!name || name.length < 2)
+    throw new HttpsError('invalid-argument', 'Bitte Namen angeben.');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    throw new HttpsError('invalid-argument', 'Ungültige E-Mail.');
+
+  // Doppelbuchung prüfen (atomisch via Transaction)
+  const ref = db.collection('bookings').doc(`${date}_${time.replace(':','')}`);
+  await db.runTransaction(async t => {
+    const snap = await t.get(ref);
+    if (snap.exists && snap.data().status === 'confirmed')
+      throw new HttpsError('already-exists', 'Dieser Slot ist leider schon vergeben. Bitte wählen Sie eine andere Zeit.');
+    t.set(ref, {
+      date, time,
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
+      phone: (phone || '').trim(),
+      status: 'confirmed',
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    });
+  });
+
+  // Bestätigungsmail an Kunden + Info an Yves
+  const [y, m, d2] = date.split('-');
+  const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const dateDE = `${parseInt(d2)}. ${months[parseInt(m)-1]} ${y}`;
+
+  const mailText = `Hallo ${name.split(' ')[0]},\n\nIhr Erstgespräch am ${dateDE} um ${time} Uhr ist bestätigt.\n\nDauer: 20 Minuten · kostenlos · per Telefon oder Video.\n\nIch melde mich kurz vorher mit dem genauen Link oder meiner Nummer.\n\nBis dann!\nYves Claudio Blischke\nhttps://ycblischke.de`;
+  const ownerText = `Neuer Termin: ${name} · ${dateDE} · ${time} Uhr\nE-Mail: ${email}${phone ? '\nTel: ' + phone : ''}\n\nhttps://console.firebase.google.com/project/ycblischke-webseite/firestore`;
+
+  try {
+    const nodemailer = require('nodemailer');
+    const GMAIL_USER = GMAIL_USER_SECRET.value();
+    const GMAIL_PASS = GMAIL_SECRET.value();
+    const t2 = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
+    await Promise.all([
+      t2.sendMail({ from: `"Yves Blischke" <${GMAIL_USER}>`, to: email, subject: `Termin bestätigt – ${dateDE} ${time} Uhr`, text: mailText }),
+      t2.sendMail({ from: `"Terminbuchung" <${GMAIL_USER}>`, to: OWNER_EMAIL, subject: `📅 Neuer Termin: ${name} · ${dateDE} ${time}`, text: ownerText }),
+    ]);
+  } catch(mailErr) {
+    console.error('Mail-Fehler (Buchung trotzdem gespeichert):', mailErr.message);
+  }
+
+  return {};
+});
+
+// ── PayPal-Zahlung für die Webshop-Demo auf ycblischke.de/appdesigner/ ────────
+//
+// Der Preis wird ausschließlich hier auf dem Server berechnet - der Browser
+// schickt nur die Produkt-IDs. So kann niemand den Betrag manipulieren.
+//
+// Einrichtung:
+//   PAYPAL_CLIENT_ID  -> functions/.env  (öffentlich, steht auch im Browser)
+//   PAYPAL_SECRET     -> firebase functions:secrets:set PAYPAL_SECRET
+//   PAYPAL_API        -> Sandbox (Test) oder https://api-m.paypal.com (Live)
+
+// PayPal-Funktionen werden erst deployed wenn PAYPAL_SECRET gesetzt ist.
+// firebase functions:secrets:set PAYPAL_SECRET → dann diesen Block aktivieren.
+/*
 const PAYPAL_CLIENT_ID = defineString('PAYPAL_CLIENT_ID');
 const PAYPAL_API = defineString('PAYPAL_API', { default: 'https://api-m.sandbox.paypal.com' });
 const PAYPAL_SECRET = defineSecret('PAYPAL_SECRET');
 
-// Muss zu PRODUCTS in appdesigner/index.html passen (dort nur zur Anzeige)
 const PRODUCTS = {
   'website-basic': { name: 'Website Basic', price: 490 },
   'webshop-setup': { name: 'Online-Shop Setup', price: 1490 },
@@ -57,7 +134,6 @@ async function paypal(path, body) {
 
 const eur = n => n.toFixed(2);
 
-// Schritt 1: Zahlung bei PayPal anlegen und als offene Bestellung speichern
 exports.createPaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Bitte zuerst anmelden.');
   const ids = req.data && req.data.items;
@@ -106,7 +182,6 @@ exports.createPaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) => 
   return { paypalOrderId: order.id };
 });
 
-// Schritt 2: Nach Freigabe durch den Kunden Geld einziehen und prüfen
 exports.capturePaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) => {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Bitte zuerst anmelden.');
   const id = req.data && req.data.paypalOrderId;
@@ -140,3 +215,4 @@ exports.capturePaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) =>
   });
   return { status: 'paid' };
 });
+*/
