@@ -1,7 +1,9 @@
-const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const { defineSecret, defineString } = require('firebase-functions/params');
 const admin = require('firebase-admin');
+const { google } = require('googleapis');
+const crypto = require('crypto');
 
 admin.initializeApp();
 const db = admin.firestore();
@@ -9,7 +11,7 @@ const db = admin.firestore();
 setGlobalOptions({ region: 'europe-west3', maxInstances: 3 });
 
 // ── Terminbuchung ─────────────────────────────────────────────────────────────
-// Slots Mo–Fr 14:00–15:40 (20 Min.), Buchungen in Firestore.
+// Slots Mo–Fr 14:00–15:40 (20 Min.), Buchungen in Firestore + Google Calendar.
 // getAvailableSlots({ date: "YYYY-MM-DD" }) → { taken: ["14:00", ...] }
 // bookSlot({ date, time, name, email, phone }) → {} | throws
 // ─────────────────────────────────────────────────────────────────────────────
@@ -18,24 +20,114 @@ const SLOTS = ['14:00','14:20','14:40','15:00','15:20','15:40'];
 const OWNER_EMAIL = 'ycblischke@gmail.com';
 const GMAIL_SECRET = defineSecret('GMAIL_APP_PASSWORD');
 const GMAIL_USER_SECRET = defineSecret('GMAIL_USER');
+const GOOGLE_SA_SECRET = defineSecret('GOOGLE_SA_KEY');
+const CALENDAR_ID = defineString('CALENDAR_ID', { default: 'primary' });
 
-exports.getAvailableSlots = onCall(async (req) => {
+function berlinToUTC(dateStr, timeStr) {
+  // Ermittelt UTC-Offset für Berlin dynamisch (berücksichtigt Sommer-/Winterzeit)
+  const noon = new Date(`${dateStr}T12:00:00Z`);
+  const berlinHour = parseInt(noon.toLocaleString('en-US', { timeZone: 'Europe/Berlin', hour: 'numeric', hour12: false }));
+  const utcOffset = berlinHour - 12;
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  const [h, m] = timeStr.split(':').map(Number);
+  return new Date(Date.UTC(y, mo - 1, d, h - utcOffset, m));
+}
+
+exports.getAvailableSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const date = req.data && req.data.date;
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
   }
+
+  // 1. Bereits gebuchte Slots aus Firestore
   const snap = await db.collection('bookings')
     .where('date', '==', date)
     .where('status', '==', 'confirmed')
     .get();
-  const taken = snap.docs.map(d => d.data().time);
-  return { taken };
+  const taken = new Set(snap.docs.map(d => d.data().time));
+
+  // 2. Google Kalender prüfen – Slots die mit eigenen Terminen kollidieren blockieren
+  try {
+    const saKey = GOOGLE_SA_SECRET.value();
+    if (saKey && saKey !== 'not-set') {
+      const auth = calendarAuth(saKey);
+      const calendar = google.calendar({ version: 'v3', auth });
+      const dayStart = new Date(`${date}T00:00:00Z`);
+      const dayEnd   = new Date(`${date}T23:59:59Z`);
+      const res = await calendar.events.list({
+        calendarId: CALENDAR_ID.value() || 'primary',
+        timeMin: dayStart.toISOString(),
+        timeMax: dayEnd.toISOString(),
+        singleEvents: true,
+      });
+      for (const ev of (res.data.items || [])) {
+        if (ev.summary && ev.summary.startsWith('Erstgespräch:')) continue; // eigene Buchungen überspringen
+        if (!ev.start.dateTime) continue; // Ganztags-Einträge ignorieren
+        const evStart = new Date(ev.start.dateTime).getTime();
+        const evEnd   = new Date(ev.end.dateTime).getTime();
+        for (const slot of SLOTS) {
+          const slotStart = berlinToUTC(date, slot).getTime();
+          const slotEnd   = slotStart + 20 * 60 * 1000;
+          if (evStart < slotEnd && evEnd > slotStart) taken.add(slot);
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Kalender-Check-Fehler (ignoriert):', err.message);
+  }
+
+  return { taken: [...taken] };
 });
 
-exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async (req) => {
+function calendarAuth(saKeyJson) {
+  const sa = JSON.parse(saKeyJson);
+  return new google.auth.GoogleAuth({ credentials: sa, scopes: ['https://www.googleapis.com/auth/calendar.events'] });
+}
+
+async function addCalendarEvent(saKeyJson, calendarId, date, time, name, phone) {
+  try {
+    const auth = calendarAuth(saKeyJson);
+    const calendar = google.calendar({ version: 'v3', auth });
+    const [h, min] = time.split(':').map(Number);
+    const startISO = `${date}T${time}:00+01:00`;
+    const endH = Math.floor((h * 60 + min + 20) / 60);
+    const endMin = (h * 60 + min + 20) % 60;
+    const endISO = `${date}T${String(endH).padStart(2,'0')}:${String(endMin).padStart(2,'0')}:00+01:00`;
+    const res = await calendar.events.insert({
+      calendarId: calendarId || 'primary',
+      requestBody: {
+        summary: `Erstgespräch: ${name}`,
+        description: `Telefon-Erstgespräch über ycblischke.de/termin/\n${phone ? 'Tel: ' + phone : 'Keine Telefonnummer angegeben'}`,
+        start: { dateTime: startISO, timeZone: 'Europe/Berlin' },
+        end:   { dateTime: endISO,   timeZone: 'Europe/Berlin' },
+        reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
+      },
+    });
+    return res.data.id; // Google Calendar Event-ID zurückgeben
+  } catch (err) {
+    console.error('Calendar-Fehler (Buchung trotzdem gespeichert):', err.message);
+    return null;
+  }
+}
+
+async function deleteCalendarEvent(saKeyJson, calendarId, eventId) {
+  try {
+    const auth = calendarAuth(saKeyJson);
+    const calendar = google.calendar({ version: 'v3', auth });
+    await calendar.events.delete({ calendarId: calendarId || 'primary', eventId });
+  } catch (err) {
+    console.error('Calendar-Löschen-Fehler:', err.message);
+  }
+}
+
+exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE_SA_SECRET] }, async (req) => {
   const { date, time, name, email, phone } = req.data || {};
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date))
     throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+  // Frühestens morgen buchbar (Vergleich in Europe/Berlin)
+  const todayBerlin = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  if (date <= todayBerlin)
+    throw new HttpsError('invalid-argument', 'Bitte wählen Sie einen Termin ab morgen.');
   if (!SLOTS.includes(time))
     throw new HttpsError('invalid-argument', 'Ungültige Uhrzeit.');
   if (!name || name.length < 2)
@@ -44,6 +136,7 @@ exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async 
     throw new HttpsError('invalid-argument', 'Ungültige E-Mail.');
 
   // Doppelbuchung prüfen (atomisch via Transaction)
+  const cancelToken = crypto.randomBytes(24).toString('hex');
   const ref = db.collection('bookings').doc(`${date}_${time.replace(':','')}`);
   await db.runTransaction(async t => {
     const snap = await t.get(ref);
@@ -55,6 +148,7 @@ exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async 
       email: email.trim().toLowerCase(),
       phone: (phone || '').trim(),
       status: 'confirmed',
+      cancelToken,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
   });
@@ -64,8 +158,9 @@ exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async 
   const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   const dateDE = `${parseInt(d2)}. ${months[parseInt(m)-1]} ${y}`;
 
+  const cancelUrl = `https://europe-west3-ycblischke-webseite.cloudfunctions.net/cancelBooking?token=${cancelToken}`;
   const mailText = `Hallo ${name.split(' ')[0]},\n\nIhr Erstgespräch am ${dateDE} um ${time} Uhr ist bestätigt.\n\nDauer: 20 Minuten · kostenlos · per Telefon.\n\nIch rufe Sie zum vereinbarten Termin an.\n\nBis dann!\nYves Claudio Blischke\nhttps://ycblischke.de`;
-  const ownerText = `Neuer Termin: ${name} · ${dateDE} · ${time} Uhr\nE-Mail: ${email}${phone ? '\nTel: ' + phone : ''}\n\nhttps://console.firebase.google.com/project/ycblischke-webseite/firestore`;
+  const ownerText = `Neuer Termin: ${name} · ${dateDE} · ${time} Uhr\nE-Mail: ${email}${phone ? '\nTel: ' + phone : ''}\n\n❌ Stornieren: ${cancelUrl}`;
 
   try {
     const nodemailer = require('nodemailer');
@@ -80,8 +175,60 @@ exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async 
     console.error('Mail-Fehler (Buchung trotzdem gespeichert):', mailErr.message);
   }
 
+  // Google Calendar – Event-ID für späteres Löschen speichern
+  const saKey = GOOGLE_SA_SECRET.value();
+  if (saKey && saKey !== 'not-set') {
+    const eventId = await addCalendarEvent(saKey, CALENDAR_ID.value(), date, time, name, phone);
+    if (eventId) await ref.update({ calEventId: eventId });
+  }
+
   return {};
 });
+
+// ── Termin stornieren (per Link in der Owner-Mail) ─────────────────────────────
+exports.cancelBooking = onRequest({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE_SA_SECRET] }, async (req, res) => {
+  const token = req.query.token;
+  if (!token || typeof token !== 'string' || !/^[a-f0-9]{48}$/.test(token)) {
+    return res.status(400).send(cancelPage('Ungültiger Link.', false));
+  }
+
+  const snap = await db.collection('bookings').where('cancelToken', '==', token).limit(1).get();
+  if (snap.empty) return res.status(404).send(cancelPage('Termin nicht gefunden oder bereits storniert.', false));
+
+  const doc = snap.docs[0];
+  const b = doc.data();
+  if (b.status === 'cancelled') return res.status(200).send(cancelPage('Dieser Termin wurde bereits storniert.', false));
+
+  const [y, m, d2] = b.date.split('-');
+  const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const dateDE = `${parseInt(d2)}. ${months[parseInt(m)-1]} ${y}`;
+
+  await doc.ref.update({ status: 'cancelled', cancelledAt: admin.firestore.FieldValue.serverTimestamp() });
+
+  // Kalender-Eintrag löschen
+  const saKey = GOOGLE_SA_SECRET.value();
+  if (saKey && b.calEventId) await deleteCalendarEvent(saKey, CALENDAR_ID.value(), b.calEventId);
+
+  // Storno-Mail an Kunden
+  try {
+    const nodemailer = require('nodemailer');
+    const t2 = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER_SECRET.value(), pass: GMAIL_SECRET.value() } });
+    await t2.sendMail({
+      from: '"Yves Claudio Blischke" <info@ycblischke.de>',
+      to: b.email,
+      subject: `Termin storniert – ${dateDE} ${b.time} Uhr`,
+      text: `Hallo ${b.name.split(' ')[0]},\n\nIhr Erstgespräch am ${dateDE} um ${b.time} Uhr wurde leider storniert.\n\nSie können jederzeit einen neuen Termin buchen:\nhttps://ycblischke.de/termin/\n\nBis bald!\nYves Claudio Blischke`,
+    });
+  } catch(e) { console.error('Storno-Mail-Fehler:', e.message); }
+
+  res.status(200).send(cancelPage(`Termin am ${dateDE} um ${b.time} Uhr wurde storniert. Der Kunde wurde per E-Mail informiert.`, true));
+});
+
+function cancelPage(msg, ok) {
+  const color = ok ? '#2e7d32' : '#b71c1c';
+  const icon = ok ? '✅' : 'ℹ️';
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Terminbuchung</title><style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Inter,sans-serif;background:#1B2F5E;color:#e8edf8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:2.5rem;max-width:420px;text-align:center}.icon{font-size:3rem;margin-bottom:1rem}.msg{font-size:1.1rem;line-height:1.6;margin-bottom:1.5rem}a{color:#C8963C;text-decoration:none}</style></head><body><div class="card"><div class="icon">${icon}</div><p class="msg">${msg}</p><a href="https://ycblischke.de/termin/">→ Neue Buchung</a></div></body></html>`;
+}
 
 // ── PayPal-Zahlung für die Webshop-Demo auf ycblischke.de/appdesigner/ ────────
 //
