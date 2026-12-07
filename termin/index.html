@@ -91,7 +91,7 @@ body{display:flex;flex-direction:column;align-items:center;padding:2rem 1rem 4re
 <div class="hd">
   <div class="pill">Kostenloses Erstgespräch</div>
   <h1>Termin vereinbaren</h1>
-  <p>20 Minuten, unverbindlich – per Telefon oder Video.</p>
+  <p>20 Minuten, unverbindlich – per Telefon.</p>
 </div>
 
 <div class="dots">
@@ -326,7 +326,7 @@ document.getElementById('btnBook').onclick = async () => {
     document.getElementById('confText').innerHTML =
       `<b style="color:#fff">${WEEKDAYS[dt.getDay()]}, ${dt.getDate()}. ${MONTHS[dt.getMonth()]} ${dt.getFullYear()} um ${selectedSlot} Uhr</b><br><br>` +
       `Eine Bestätigungsmail geht an <b style="color:#fff">${email}</b>.<br><br>` +
-      `Ich melde mich kurz davor mit dem Link oder der Telefonnummer. Bis dann!`;
+      `Ich rufe Sie zum vereinbarten Termin an. Bis dann!`;
     showStep('done');
   } catch(e) {
     const msg = e?.message || 'Fehler beim Buchen. Bitte nochmals versuchen.';

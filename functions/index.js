@@ -64,7 +64,7 @@ exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async 
   const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
   const dateDE = `${parseInt(d2)}. ${months[parseInt(m)-1]} ${y}`;
 
-  const mailText = `Hallo ${name.split(' ')[0]},\n\nIhr Erstgespräch am ${dateDE} um ${time} Uhr ist bestätigt.\n\nDauer: 20 Minuten · kostenlos · per Telefon oder Video.\n\nIch melde mich kurz vorher mit dem genauen Link oder meiner Nummer.\n\nBis dann!\nYves Claudio Blischke\nhttps://ycblischke.de`;
+  const mailText = `Hallo ${name.split(' ')[0]},\n\nIhr Erstgespräch am ${dateDE} um ${time} Uhr ist bestätigt.\n\nDauer: 20 Minuten · kostenlos · per Telefon.\n\nIch rufe Sie zum vereinbarten Termin an.\n\nBis dann!\nYves Claudio Blischke\nhttps://ycblischke.de`;
   const ownerText = `Neuer Termin: ${name} · ${dateDE} · ${time} Uhr\nE-Mail: ${email}${phone ? '\nTel: ' + phone : ''}\n\nhttps://console.firebase.google.com/project/ycblischke-webseite/firestore`;
 
   try {
@@ -73,8 +73,8 @@ exports.bookSlot = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async 
     const GMAIL_PASS = GMAIL_SECRET.value();
     const t2 = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER, pass: GMAIL_PASS } });
     await Promise.all([
-      t2.sendMail({ from: `"Yves Blischke" <${GMAIL_USER}>`, to: email, subject: `Termin bestätigt – ${dateDE} ${time} Uhr`, text: mailText }),
-      t2.sendMail({ from: `"Terminbuchung" <${GMAIL_USER}>`, to: OWNER_EMAIL, subject: `📅 Neuer Termin: ${name} · ${dateDE} ${time}`, text: ownerText }),
+      t2.sendMail({ from: '"Yves Claudio Blischke" <info@ycblischke.de>', to: email, subject: `Termin bestätigt – ${dateDE} ${time} Uhr`, text: mailText }),
+      t2.sendMail({ from: '"Terminbuchung" <info@ycblischke.de>', to: OWNER_EMAIL, subject: `📅 Neuer Termin: ${name} · ${dateDE} ${time}`, text: ownerText }),
     ]);
   } catch(mailErr) {
     console.error('Mail-Fehler (Buchung trotzdem gespeichert):', mailErr.message);
