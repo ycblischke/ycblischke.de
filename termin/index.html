@@ -215,7 +215,7 @@ function renderCalendar() {
   }
 
   const daysInMonth = new Date(curYear, curMonth + 1, 0).getDate();
-  const t2 = today(); t2.setHours(0,0,0,0);
+  const t2 = today(); t2.setHours(0,0,0,0); t2.setDate(t2.getDate() + 1); // frühestens morgen
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dt = new Date(curYear, curMonth, d);
