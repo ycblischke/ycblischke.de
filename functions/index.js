@@ -445,7 +445,7 @@ exports.partnerClaim = onCall({}, async (req) => {
   return {};
 });
 
-exports.partnerResult = onCall({}, async (req) => {
+exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const me = partnerCheck(req);
   const { leadId, ergebnis } = req.data || {};
   const id = str(leadId, 80);
@@ -455,13 +455,16 @@ exports.partnerResult = onCall({}, async (req) => {
   const ansprech = str(req.data.ansprechpartner, 120);
   const telefon = str(req.data.telefon, 60);
   const rueckruf = /^\d{4}-\d{2}-\d{2}$/.test(String(req.data.rueckrufDatum || '')) ? req.data.rueckrufDatum : null;
+  const rzeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(req.data.rueckrufZeit || '')) ? req.data.rueckrufZeit : '10:00';
   const ref = db.collection('partnerLeads').doc(id);
+  const info = {};
   await db.runTransaction(async t => {
     const s = await t.get(ref);
     if (!s.exists || (!s.data().freigegeben && !me.isAdmin) || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = s.data();
     if (d.reservedBy !== me.uid && !me.isAdmin)
       throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
+    Object.assign(info, { firma: d.firma || '', tel: telefon || d.telefon || '', ap: ansprech || d.ansprechpartner || '', oldEv: d.rueckrufEventId || null });
     const upd = { status: ergebnis === 'nicht_mehr_anrufen' ? 'gesperrt' : ergebnis, ergebnisText: ERGEBNISSE[ergebnis], rueckrufDatum: ergebnis === 'rueckruf' ? rueckruf : null, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
     if (ansprech) upd.ansprechpartner = ansprech;
     if (telefon) upd.telefon = telefon;
@@ -471,10 +474,32 @@ exports.partnerResult = onCall({}, async (req) => {
     }
     const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
     if (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) { upd.sperre = true; upd.freigegeben = false; }   // echtes Gespräch beim Inhaber -> aus Tonis Liste (nicht bei Anrufversuchen)   // vom Inhaber bearbeitet -> aus Tonis Liste
+    if (ergebnis === 'rueckruf') upd.rueckrufZeit = rzeit;
     t.update(ref, upd);
     t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: ERGEBNISSE[ergebnis], notiz, rueckrufDatum: upd.rueckrufDatum });
-    logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
+    logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum + ' ' + rzeit : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
   });
+
+  // Rückruf in Yves' Google-Kalender eintragen (alter Eintrag wird ersetzt/entfernt)
+  const saKey = GOOGLE_SA_SECRET.value();
+  if (saKey && saKey !== 'not-set') {
+    try {
+      const calendar = google.calendar({ version: 'v3', auth: calendarAuth(saKey) });
+      const calId = CALENDAR_ID.value() || 'primary';
+      if (info.oldEv) { try { await calendar.events.delete({ calendarId: calId, eventId: info.oldEv }); } catch (e) { /* schon weg */ } await ref.update({ rueckrufEventId: null }); }
+      if (ergebnis === 'rueckruf' && rueckruf) {
+        const [h, mi] = rzeit.split(':').map(Number); const endMin = h * 60 + mi + 15;
+        const res = await calendar.events.insert({ calendarId: calId, requestBody: {
+          summary: `📞 Rückruf: ${info.firma}${info.ap ? ' (' + info.ap + ')' : ''}`,
+          description: `Rückruf gewünscht\nFirma: ${info.firma}\nAnsprechpartner: ${info.ap || '–'}\nTel: ${info.tel || '–'}${notiz ? '\n\nNotiz: ' + notiz : ''}\nEingetragen von: ${me.email}\n\nPartner-Bereich: https://ycblischke.de/partner/`,
+          start: { dateTime: `${rueckruf}T${rzeit}:00`, timeZone: 'Europe/Berlin' },
+          end:   { dateTime: `${rueckruf}T${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}:00`, timeZone: 'Europe/Berlin' },
+          reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
+        } });
+        if (res.data.id) await ref.update({ rueckrufEventId: res.data.id });
+      }
+    } catch (e) { console.error('Kalender-Fehler (Ergebnis gespeichert):', e.message); }
+  }
   return {};
 });
 
@@ -549,8 +574,8 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
         requestBody: {
           summary: `Erstgespräch: ${firma} (${ansprech})`,
           description: `Termin über Toni / SIT Telemarketing\nFirma: ${firma}\nAnsprechpartner: ${ansprech}\nTel: ${telefon}${email ? '\nE-Mail: ' + email : ''}${notiz ? '\n\nNotiz: ' + notiz : ''}\nVereinbart von: ${me.email}`,
-          start: { dateTime: `${date}T${time}:00+01:00`, timeZone: 'Europe/Berlin' },
-          end:   { dateTime: `${date}T${String(Math.floor(endMin/60)).padStart(2,'0')}:${String(endMin%60).padStart(2,'0')}:00+01:00`, timeZone: 'Europe/Berlin' },
+          start: { dateTime: `${date}T${time}:00`, timeZone: 'Europe/Berlin' },
+          end:   { dateTime: `${date}T${String(Math.floor(endMin/60)).padStart(2,'0')}:${String(endMin%60).padStart(2,'0')}:00`, timeZone: 'Europe/Berlin' },
           reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
         },
       });

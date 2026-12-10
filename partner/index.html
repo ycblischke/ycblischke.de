@@ -238,8 +238,8 @@ function openLead(id){
       <button class="btn ghost" data-r="nicht_erreicht">Nicht erreicht</button>
       <button class="btn ghost" data-r="kein_interesse">Kein Interesse</button>
     </div>
-    <div class="field" style="margin-top:.7rem"><label>Rückruf am</label><input type="date" id="d_rr"></div>
-    <button class="btn ghost" data-r="rueckruf" style="margin-top:0">Rückruf wünscht Kunde</button>
+    <div class="row" style="margin-top:.7rem"><div class="field"><label>Rückruf am</label><input type="date" id="d_rr"></div><div class="field"><label>Uhrzeit</label><input type="time" id="d_rrt" value="10:00"></div></div>
+    <button class="btn ghost" data-r="rueckruf" style="margin-top:0">Rückruf gewünscht – in den Kalender eintragen</button>
     <button class="btn ghost" data-r="nicht_mehr_anrufen" style="margin-top:.7rem;border-color:rgba(248,113,113,.5);color:#fecaca">Nicht mehr anrufen (Sperrliste)</button>
     <div id="rMsg" class="msg"></div>
   </div>
@@ -291,7 +291,7 @@ async function result(r){
   if (r === 'nicht_mehr_anrufen' && !confirm('Diese Firma dauerhaft auf die Sperrliste setzen?')) return;
   if (r === 'rueckruf' && !$('d_rr').value) return msg($('rMsg'), 'Bitte das Rückruf-Datum wählen.');
   try {
-    await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null });
+    await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00' });
     await load(); view('app'); renderTabs(); renderList();
   } catch(e){ msg($('rMsg'), fehler(e)); }
 }
