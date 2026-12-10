@@ -445,6 +445,25 @@ exports.partnerClaim = onCall({}, async (req) => {
   return {};
 });
 
+
+// Prüft, ob im Kalender zur gewünschten Zeit schon etwas liegt. Liefert Liste der Kollisionen.
+async function kalenderKonflikte(date, time, minuten, ignoreEventId) {
+  const out = [];
+  const start = berlinToUTC(date, time).getTime(), end = start + minuten * 60000;
+  const saKey = GOOGLE_SA_SECRET.value();
+  if (saKey && saKey !== 'not-set') {
+    const calendar = google.calendar({ version: 'v3', auth: calendarAuth(saKey) });
+    const res = await calendar.events.list({ calendarId: CALENDAR_ID.value() || 'primary', timeMin: new Date(start - 6 * 3600000).toISOString(), timeMax: new Date(end + 6 * 3600000).toISOString(), singleEvents: true });
+    const hm = ms => new Date(ms).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
+    for (const ev of (res.data.items || [])) {
+      if (ev.id === ignoreEventId || ev.status === 'cancelled' || !ev.start || !ev.start.dateTime) continue;
+      const a = new Date(ev.start.dateTime).getTime(), b = new Date(ev.end.dateTime).getTime();
+      if (a < end && b > start) out.push((ev.summary || 'Termin') + ' (' + hm(a) + '–' + hm(b) + ')');
+    }
+  }
+  return out;
+}
+
 exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const me = partnerCheck(req);
   const { leadId, ergebnis } = req.data || {};
@@ -458,6 +477,12 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const rzeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(req.data.rueckrufZeit || '')) ? req.data.rueckrufZeit : '10:00';
   const ref = db.collection('partnerLeads').doc(id);
   const info = {};
+  if (ergebnis === 'rueckruf' && rueckruf && !req.data.ueberschreiben) {
+    let k = [];
+    try { k = await kalenderKonflikte(rueckruf, rzeit, 15, (await ref.get()).data().rueckrufEventId); }
+    catch (e) { console.error('Konflikt-Check-Fehler:', e.message); }
+    if (k.length) throw new HttpsError('failed-precondition', 'KONFLIKT: Zu dieser Zeit ist bei dir schon etwas eingetragen: ' + k.join('; '));
+  }
   await db.runTransaction(async t => {
     const s = await t.get(ref);
     if (!s.exists || (!s.data().freigegeben && !me.isAdmin) || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
@@ -481,7 +506,9 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   });
 
   // Rückruf in Yves' Google-Kalender eintragen (alter Eintrag wird ersetzt/entfernt)
+  let kalender = 'kein Rückruf';
   const saKey = GOOGLE_SA_SECRET.value();
+  if (ergebnis === 'rueckruf' && (!saKey || saKey === 'not-set')) kalender = 'FEHLER: Kalender nicht verbunden';
   if (saKey && saKey !== 'not-set') {
     try {
       const calendar = google.calendar({ version: 'v3', auth: calendarAuth(saKey) });
@@ -496,11 +523,11 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
           end:   { dateTime: `${rueckruf}T${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}:00`, timeZone: 'Europe/Berlin' },
           reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
         } });
-        if (res.data.id) await ref.update({ rueckrufEventId: res.data.id });
+        if (res.data.id) { await ref.update({ rueckrufEventId: res.data.id }); kalender = 'ok'; }
       }
-    } catch (e) { console.error('Kalender-Fehler (Ergebnis gespeichert):', e.message); }
+    } catch (e) { console.error('Kalender-Fehler (Ergebnis gespeichert):', e.message); kalender = 'FEHLER: ' + e.message; }
   }
-  return {};
+  return { kalender };
 });
 
 exports.partnerSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {

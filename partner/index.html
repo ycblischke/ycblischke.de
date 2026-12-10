@@ -287,13 +287,19 @@ async function loadLog(id){
     el.innerHTML = r.data.log.length ? r.data.log.map(x => `<div style="padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="font-size:.78rem;color:var(--txt2)">${esc(new Date(x.ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))} · ${esc(x.by)}</div><div><b>${esc(x.aktion)}</b>${x.text?' – '+esc(x.text):''}</div></div>`).join('') : 'Noch keine Einträge.';
   } catch(e){ const el=$('logList'); if (el) el.textContent = 'Verlauf nicht verfügbar: ' + fehler(e); }
 }
-async function result(r){
+async function result(r, ueberschreiben){
   if (r === 'nicht_mehr_anrufen' && !confirm('Diese Firma dauerhaft auf die Sperrliste setzen?')) return;
   if (r === 'rueckruf' && !$('d_rr').value) return msg($('rMsg'), 'Bitte das Rückruf-Datum wählen.');
   try {
-    await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00' });
+    const res = await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00', ueberschreiben: !!ueberschreiben });
+    const k = res.data && res.data.kalender;
+    if (r === 'rueckruf') alert(k === 'ok' ? '✓ Rückruf gespeichert und in deinen Google-Kalender eingetragen.' : '⚠ Rückruf gespeichert, aber NICHT im Kalender: ' + k);
     await load(); view('app'); renderTabs(); renderList();
-  } catch(e){ msg($('rMsg'), fehler(e)); }
+  } catch(e){
+    const t = (e && e.message) || '';
+    if (t.indexOf('KONFLIKT') >= 0) { if (confirm(t.replace(/^.*KONFLIKT: /, '') + '\n\nTrotzdem eintragen?')) return result(r, true); return; }
+    msg($('rMsg'), fehler(e));
+  }
 }
 
 /* ---------- Termin ---------- */
