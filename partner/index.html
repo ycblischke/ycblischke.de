@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Partner-Bereich – Yves Claudio Blischke</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#1B2F5E;--gold:#C8963C;--gold-lt:#f0c77d;--glass:rgba(255,255,255,.08);--glass-b:rgba(255,255,255,.16);--txt:#e8edf8;--txt2:#a8b4cc;--ok:#4ade80;--bad:#f87171}
+html,body{min-height:100vh;font-family:Inter,sans-serif;background:var(--navy);color:var(--txt)}
+body{padding:1.2rem 1rem 4rem;max-width:640px;margin:0 auto}
+h1{font-family:'Playfair Display',serif;font-size:1.6rem;color:#fff;margin:.4rem 0 .2rem}
+.sub{color:var(--txt2);font-size:.9rem;margin-bottom:1.2rem}
+.card{background:var(--glass);border:1px solid var(--glass-b);border-radius:18px;padding:1.2rem;margin-bottom:.9rem}
+.field{margin-bottom:.9rem}
+.field label{display:block;font-size:.72rem;font-weight:700;color:var(--txt2);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.6px}
+input,textarea,select{width:100%;padding:.7rem .9rem;background:rgba(255,255,255,.08);border:1px solid var(--glass-b);border-radius:10px;color:var(--txt);font:inherit;font-size:.95rem;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+select option{color:#111}
+textarea{min-height:76px;resize:vertical}
+button{font:inherit;cursor:pointer;border:0}
+.btn{display:block;width:100%;padding:.8rem 1rem;border-radius:12px;font-weight:700;font-size:.95rem;background:var(--gold);color:#1b1406;margin-top:.4rem}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--txt);border:1px solid var(--glass-b);font-weight:600}
+.btn.small{display:inline-block;width:auto;padding:.5rem .9rem;font-size:.82rem}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;color:var(--gold-lt);text-decoration:underline;font-size:.85rem;padding:.4rem 0}
+.msg{font-size:.88rem;margin:.6rem 0;padding:.6rem .8rem;border-radius:10px;display:none}
+.msg.err{display:block;background:rgba(248,113,113,.14);color:#fecaca}
+.msg.ok{display:block;background:rgba(74,222,128,.14);color:#bbf7d0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:.6rem}
+.tabs{display:flex;gap:.4rem;margin:.6rem 0 .9rem;flex-wrap:wrap}
+.tab{padding:.5rem .9rem;border-radius:99px;background:rgba(255,255,255,.07);color:var(--txt2);font-size:.85rem;font-weight:600;border:1px solid var(--glass-b)}
+.tab.on{background:var(--gold);color:#1b1406;border-color:var(--gold)}
+.lead{cursor:pointer}
+.lead h3{font-size:1rem;color:#fff;margin-bottom:.15rem}
+.lead .meta{font-size:.82rem;color:var(--txt2)}
+.lead .mangel{font-size:.85rem;margin-top:.45rem}
+.chip{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:.15rem .55rem;border-radius:99px;background:rgba(255,255,255,.12);color:var(--txt);margin-left:.4rem;vertical-align:middle}
+.chip.gold{background:rgba(200,150,60,.25);color:var(--gold-lt)}.chip.ok{background:rgba(74,222,128,.2);color:#bbf7d0}.chip.bad{background:rgba(248,113,113,.2);color:#fecaca}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin:.4rem 0 .8rem}
+.slot{padding:.6rem;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--glass-b);color:var(--txt);font-size:.9rem;text-align:center}
+.slot.on{background:var(--gold);color:#1b1406;border-color:var(--gold);font-weight:700}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.hide{display:none!important}
+a{color:var(--gold-lt)}
+.big{font-size:1.05rem;font-weight:700}
+.empty{color:var(--txt2);text-align:center;padding:1.5rem 0;font-size:.92rem}
+.note{font-size:.78rem;color:var(--txt2);margin-top:.6rem}
+</style>
+</head>
+<body>
+<h1>Partner-Bereich</h1>
+<p class="sub">Adressen, Anrufe und Termine für Yves Claudio Blischke</p>
+
+<!-- Login -->
+<div id="login" class="card hide">
+  <div class="field"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" inputmode="email"></div>
+  <div class="field"><label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <button class="btn" id="btnLogin">Anmelden</button>
+  <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+    <button class="link" id="btnReg">Erstmals hier? Konto anlegen</button>
+    <button class="link" id="btnReset">Passwort vergessen</button>
+  </div>
+  <div id="loginMsg" class="msg"></div>
+</div>
+
+<!-- E-Mail bestätigen -->
+<div id="verify" class="card hide">
+  <p class="big">Bitte E-Mail bestätigen</p>
+  <p class="sub" style="margin-top:.4rem">Wir haben dir einen Link geschickt. Nach dem Klick auf den Link hier „Weiter“ tippen.</p>
+  <button class="btn" id="btnVerified">Weiter</button>
+  <button class="btn ghost" id="btnResend">Link erneut senden</button>
+  <div id="verMsg" class="msg"></div>
+</div>
+
+<!-- Kein Zugang -->
+<div id="noaccess" class="card hide">
+  <p class="big">Kein Zugang</p>
+  <p class="sub" style="margin-top:.4rem">Dieses Konto ist für den Partner-Bereich nicht freigeschaltet. Bitte bei Yves melden.</p>
+  <button class="btn ghost" id="btnOut2">Abmelden</button>
+</div>
+
+<!-- Hauptbereich -->
+<div id="app" class="hide">
+  <div class="top"><span class="sub" id="who" style="margin:0"></span><button class="btn ghost small" id="btnOut">Abmelden</button></div>
+  <div class="tabs" id="tabs"></div>
+  <input id="q" type="search" placeholder="Suchen (Firma, Ort)…" style="margin-bottom:.8rem">
+  <div id="list"></div>
+  <div id="admin" class="card hide">
+    <p class="big">Adressen importieren</p>
+    <p class="note" style="margin:.3rem 0 .6rem">Eine Firma pro Zeile, getrennt mit Semikolon: Firma; Ort; Telefon; Webseite; Branche; Mangel; Ansprechpartner</p>
+    <textarea id="imp" style="min-height:110px"></textarea>
+    <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-size:.88rem"><input id="impFrei" type="checkbox" style="width:auto"> gleich für Toni freigeben</label>
+    <button class="btn" id="btnImp">Importieren</button>
+    <div id="impMsg" class="msg"></div>
+  </div>
+</div>
+
+<!-- Detail -->
+<div id="detail" class="hide"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-functions.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
+
+const app = initializeApp({ apiKey:'AIzaSyBrvD3hMdXtiaEhqZ4V4ryj5Ta4MDIQ8sQ', authDomain:'ycblischke-webseite.firebaseapp.com', projectId:'ycblischke-webseite' });
+const auth = getAuth(app);
+const fns = getFunctions(app, 'europe-west3');
+const call = n => httpsCallable(fns, n);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function view(v){ ['login','verify','noaccess','app','detail'].forEach(x=>$(x).classList.add('hide')); $(v).classList.remove('hide'); }
+function msg(el, text, ok){ el.className = 'msg ' + (ok ? 'ok' : 'err'); el.textContent = text; }
+function fehler(e){ return (e && e.message) ? e.message.replace(/^.*?: /,'') : 'Fehler'; }
+function authFehler(e){
+  const c = e && e.code || '';
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return 'E-Mail oder Passwort stimmt nicht.';
+  if (c.includes('email-already-in-use')) return 'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden oder „Passwort vergessen“ nutzen.';
+  if (c.includes('weak-password')) return 'Das Passwort ist zu kurz (mindestens 6 Zeichen).';
+  if (c.includes('invalid-email')) return 'Bitte eine gültige E-Mail eingeben.';
+  if (c.includes('too-many')) return 'Zu viele Versuche. Bitte kurz warten.';
+  return 'Das hat nicht geklappt. Bitte nochmal versuchen.';
+}
+
+let ME = null, LEADS = [], TAB = 'neu', CUR = null;
+
+/* ---------- Login ---------- */
+$('btnLogin').onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+  catch(e){ msg($('loginMsg'), authFehler(e)); }
+};
+$('btnReg').onclick = async () => {
+  try {
+    const u = await createUserWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value);
+    await sendEmailVerification(u.user);
+  } catch(e){ msg($('loginMsg'), authFehler(e)); }
+};
+$('btnReset').onclick = async () => {
+  const e = $('em').value.trim();
+  if (!e) return msg($('loginMsg'), 'Bitte oben die E-Mail eintragen.');
+  try { await sendPasswordResetEmail(auth, e); msg($('loginMsg'), 'Wir haben dir einen Link zum Neusetzen des Passworts geschickt.', true); }
+  catch(er){ msg($('loginMsg'), authFehler(er)); }
+};
+$('btnResend').onclick = async () => { try { await sendEmailVerification(auth.currentUser); msg($('verMsg'), 'Link wurde erneut gesendet.', true); } catch(e){ msg($('verMsg'), authFehler(e)); } };
+$('btnVerified').onclick = async () => { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); load(); };
+const out = () => signOut(auth);
+$('btnOut').onclick = out; $('btnOut2').onclick = out;
+
+onAuthStateChanged(auth, u => { if (!u) { ME = null; view('login'); } else load(); });
+
+/* ---------- Laden ---------- */
+async function load(){
+  try {
+    const r = await call('partnerLeads')({ all: true });
+    ME = r.data.me; LEADS = r.data.leads;
+    $('who').textContent = ME.email + (ME.isAdmin ? ' · Inhaber' : '');
+    $('admin').classList.toggle('hide', !ME.isAdmin);
+    view('app'); renderTabs(); renderList();
+  } catch(e){
+    const m = fehler(e);
+    if (m.includes('bestätigt')) { view('verify'); }
+    else if (m.includes('Zugang')) { view('noaccess'); }
+    else { view('app'); $('list').innerHTML = '<div class="empty">Laden hat nicht geklappt: ' + esc(m) + '</div>'; }
+  }
+}
+
+/* ---------- Liste ---------- */
+const STAT = { neu:'neu', in_arbeit:'in Arbeit', nicht_erreicht:'nicht erreicht', rueckruf:'Rückruf', kein_interesse:'kein Interesse', termin:'Termin', gesperrt:'gesperrt' };
+function mine(l){ return l.reservedByEmail && l.reservedByEmail === ME.email; }
+const TABS = [
+  ['neu','Offen', l => l.freigegeben && !l.reservedByEmail && ['neu','nicht_erreicht'].includes(l.status)],
+  ['mine','Meine', l => mine(l) && !['termin','kein_interesse','gesperrt'].includes(l.status)],
+  ['rueck','Rückrufe', l => l.status === 'rueckruf'],
+  ['termin','Termine', l => l.status === 'termin'],
+  ['alle','Alle', l => true],
+];
+function renderTabs(){
+  $('tabs').innerHTML = TABS.map(([k,t,f]) => `<button class="tab ${TAB===k?'on':''}" data-k="${k}">${t} (${LEADS.filter(f).length})</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { TAB = b.dataset.k; renderTabs(); renderList(); });
+}
+$('q').oninput = renderList;
+function renderList(){
+  const f = TABS.find(t => t[0] === TAB)[2];
+  const q = $('q').value.trim().toLowerCase();
+  const rows = LEADS.filter(f).filter(l => !q || (l.firma+' '+l.ort+' '+(l.branche||'')).toLowerCase().includes(q))
+    .sort((a,b) => (a.terminDate||'').localeCompare(b.terminDate||'') || (a.firma||'').localeCompare(b.firma||''));
+  if (!rows.length) { $('list').innerHTML = '<div class="empty">Keine Einträge.</div>'; return; }
+  $('list').innerHTML = rows.map(l => `<div class="card lead" data-id="${esc(l.id)}">
+    <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>'}</h3>
+    <div class="meta">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}${l.terminDate?` · Termin ${esc(l.terminDate)} ${esc(l.terminTime||'')}`:''}${l.rueckrufDatum?` · Rückruf ${esc(l.rueckrufDatum)}`:''}</div>
+    ${l.mangel?`<div class="mangel">${esc(l.mangel)}</div>`:''}
+    ${l.reservedByEmail && !mine(l)?`<div class="meta" style="margin-top:.3rem">bearbeitet: ${esc(l.reservedByEmail)}</div>`:''}</div>`).join('');
+  $('list').querySelectorAll('.lead').forEach(c => c.onclick = () => openLead(c.dataset.id));
+}
+
+/* ---------- Detail ---------- */
+function openLead(id){
+  CUR = LEADS.find(l => l.id === id); if (!CUR) return;
+  const l = CUR, isMine = mine(l), taken = l.reservedByEmail && !isMine, can = isMine || ME.isAdmin;
+  $('detail').innerHTML = `
+  <button class="btn ghost small" id="back" style="margin-bottom:.8rem">← Zurück</button>
+  <div class="card">
+    <h3 class="big">${esc(l.firma)}</h3>
+    <div class="meta" style="color:var(--txt2);font-size:.88rem">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}</div>
+    ${l.telefon?`<p style="margin-top:.7rem"><a href="tel:${esc(l.telefon.replace(/[^+\d]/g,''))}" class="big">📞 ${esc(l.telefon)}</a></p>`:''}
+    ${l.webseite?`<p style="margin-top:.4rem"><a href="${/^https?:/.test(l.webseite)?esc(l.webseite):'https://'+esc(l.webseite)}" target="_blank" rel="noopener">${esc(l.webseite)}</a></p>`:''}
+    ${l.mangel?`<p style="margin-top:.7rem"><b>Befund:</b> ${esc(l.mangel)}</p>`:''}
+    ${l.notiz?`<p style="margin-top:.5rem;color:var(--txt2)">${esc(l.notiz)}</p>`:''}
+    ${l.ergebnisText?`<p style="margin-top:.5rem"><span class="chip gold">${esc(l.ergebnisText)}</span></p>`:''}
+  </div>
+  ${!l.freigegeben ? (ME.isAdmin ? '<button class="btn" id="frei">Für Toni freigeben</button>' : '') :
+    taken ? `<div class="msg err">Wird gerade von ${esc(l.reservedByEmail)} bearbeitet.</div>` :
+    !isMine ? '<button class="btn" id="claim">Übernehmen – jetzt anrufen</button>' : ''}
+  ${l.freigegeben && can ? `
+  <div class="card">
+    <p class="big" style="margin-bottom:.7rem">Ergebnis des Anrufs</p>
+    <div class="row">
+      <div class="field"><label>Ansprechpartner</label><input id="d_ap" value="${esc(l.ansprechpartner||'')}"></div>
+      <div class="field"><label>Telefon</label><input id="d_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
+    </div>
+    <div class="field"><label>Notiz</label><textarea id="d_note" placeholder="Was wurde besprochen?"></textarea></div>
+    <div class="row">
+      <button class="btn ghost" data-r="nicht_erreicht">Nicht erreicht</button>
+      <button class="btn ghost" data-r="kein_interesse">Kein Interesse</button>
+    </div>
+    <div class="field" style="margin-top:.7rem"><label>Rückruf am</label><input type="date" id="d_rr"></div>
+    <button class="btn ghost" data-r="rueckruf" style="margin-top:0">Rückruf wünscht Kunde</button>
+    <button class="btn ghost" data-r="nicht_mehr_anrufen" style="margin-top:.7rem;border-color:rgba(248,113,113,.5);color:#fecaca">Nicht mehr anrufen (Sperrliste)</button>
+    <div id="rMsg" class="msg"></div>
+  </div>
+  <div class="card">
+    <p class="big" style="margin-bottom:.7rem">Termin vereinbaren</p>
+    <div class="field"><label>Tag (Mo–Fr)</label><select id="t_day"></select></div>
+    <div class="slots" id="t_slots"></div>
+    <div class="field"><label>E-Mail des Kunden (optional, für Bestätigung)</label><input id="t_mail" type="email" inputmode="email"></div>
+    <button class="btn" id="t_book" disabled>Termin eintragen</button>
+    <div id="tMsg" class="msg"></div>
+    <p class="note">Der Termin landet direkt in Yves' Kalender (20 Min., Telefon).</p>
+  </div>
+  ${isMine ? '<button class="btn ghost" id="rel">Adresse wieder freigeben</button>' : ''}` : ''}`;
+  view('detail');
+  $('back').onclick = () => { view('app'); renderTabs(); renderList(); };
+  if ($('frei')) $('frei').onclick = async () => { await call('adminFreigabe')({ ids:[l.id], freigegeben:true }); await load(); openLead(l.id); };
+  if ($('claim')) $('claim').onclick = async () => { try { await call('partnerClaim')({ leadId:l.id }); await load(); openLead(l.id); } catch(e){ alert(fehler(e)); await load(); } };
+  if ($('rel')) $('rel').onclick = async () => { await call('partnerClaim')({ leadId:l.id, release:true }); await load(); view('app'); renderTabs(); renderList(); };
+  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => result(b.dataset.r));
+  if ($('t_day')) initTermin();
+}
+
+async function result(r){
+  if (r === 'nicht_mehr_anrufen' && !confirm('Diese Firma dauerhaft auf die Sperrliste setzen?')) return;
+  if (r === 'rueckruf' && !$('d_rr').value) return msg($('rMsg'), 'Bitte das Rückruf-Datum wählen.');
+  try {
+    await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null });
+    await load(); view('app'); renderTabs(); renderList();
+  } catch(e){ msg($('rMsg'), fehler(e)); }
+}
+
+/* ---------- Termin ---------- */
+let SEL = null;
+function workdays(n){
+  const out = []; const d = new Date(); d.setDate(d.getDate()+1);
+  while (out.length < n){ if (d.getDay() !== 0 && d.getDay() !== 6) out.push(new Date(d)); d.setDate(d.getDate()+1); }
+  return out;
+}
+const iso = d => d.toLocaleDateString('sv-SE');
+const SLOTS = ['14:00','14:20','14:40','15:00','15:20','15:40'];
+function initTermin(){
+  SEL = null;
+  const days = workdays(15);
+  $('t_day').innerHTML = days.map(d => `<option value="${iso(d)}">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</option>`).join('');
+  $('t_day').onchange = loadSlots; loadSlots();
+  $('t_book').onclick = book;
+}
+async function loadSlots(){
+  SEL = null; $('t_book').disabled = true;
+  $('t_slots').innerHTML = '<div class="note">Lade freie Zeiten…</div>';
+  try {
+    const r = await call('partnerSlots')({ date: $('t_day').value });
+    const taken = new Set(r.data.taken);
+    $('t_slots').innerHTML = SLOTS.map(s => `<button class="slot" data-s="${s}" ${taken.has(s)?'disabled':''}>${s}</button>`).join('');
+    $('t_slots').querySelectorAll('.slot:not(:disabled)').forEach(b => b.onclick = () => {
+      SEL = b.dataset.s; $('t_book').disabled = false;
+      $('t_slots').querySelectorAll('.slot').forEach(x => x.classList.toggle('on', x === b));
+    });
+  } catch(e){ $('t_slots').innerHTML = '<div class="note">Fehler: ' + esc(fehler(e)) + '</div>'; }
+}
+async function book(){
+  if (!SEL) return;
+  if (($('d_ap').value||'').trim().length < 2) return msg($('tMsg'), 'Bitte oben den Ansprechpartner eintragen.');
+  $('t_book').disabled = true;
+  try {
+    await call('partnerBook')({ leadId:CUR.id, date:$('t_day').value, time:SEL, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, email:$('t_mail').value, notiz:$('d_note').value });
+    msg($('tMsg'), 'Termin eingetragen ✓', true);
+    await load(); setTimeout(() => { view('app'); renderTabs(); renderList(); }, 1200);
+  } catch(e){ msg($('tMsg'), fehler(e)); $('t_book').disabled = false; loadSlots(); }
+}
+
+/* ---------- Import (nur Inhaber) ---------- */
+$('btnImp').onclick = async () => {
+  const leads = $('imp').value.split('\n').map(z => z.split(';').map(x => x.trim())).filter(c => c[0])
+    .map(c => ({ firma:c[0], ort:c[1], telefon:c[2], webseite:c[3], branche:c[4], mangel:c[5], ansprechpartner:c[6] }));
+  if (!leads.length) return msg($('impMsg'), 'Nichts zum Importieren.');
+  try { const r = await call('adminImportLeads')({ leads, freigegeben: $('impFrei').checked }); msg($('impMsg'), r.data.importiert + ' Adressen importiert.', true); $('imp').value=''; await load(); }
+  catch(e){ msg($('impMsg'), fehler(e)); }
+};
+</script>
+</body>
+</html>

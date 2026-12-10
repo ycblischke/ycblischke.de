@@ -33,11 +33,7 @@ function berlinToUTC(dateStr, timeStr) {
   return new Date(Date.UTC(y, mo - 1, d, h - utcOffset, m));
 }
 
-exports.getAvailableSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
-  const date = req.data && req.data.date;
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
-  }
+async function computeTaken(date) {
 
   // 1. Bereits gebuchte Slots aus Firestore
   const snap = await db.collection('bookings')
@@ -76,7 +72,15 @@ exports.getAvailableSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) 
     console.error('Kalender-Check-Fehler (ignoriert):', err.message);
   }
 
-  return { taken: [...taken] };
+  return [...taken];
+}
+
+exports.getAvailableSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
+  const date = req.data && req.data.date;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+  }
+  return { taken: await computeTaken(date) };
 });
 
 function calendarAuth(saKeyJson) {
@@ -363,3 +367,211 @@ exports.capturePaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) =>
   return { status: 'paid' };
 });
 */
+
+// ── Partner-Bereich (Toni / SIT Telemarketing) ───────────────────────────────
+// Login per Firebase Auth (E-Mail + Passwort). Zugriff nur für E-Mails in
+// PARTNER_EMAILS (.env, kommagetrennt) oder Admin – und nur mit bestätigter E-Mail.
+// Daten liegen in Firestore (partnerLeads, dnc); Zugriff ausschließlich über diese Funktionen.
+// ─────────────────────────────────────────────────────────────────────────────
+const PARTNER_EMAILS = defineString('PARTNER_EMAILS', { default: 'nobody@invalid.example' });
+const ADMIN_EMAILS = ['ycblischke@gmail.com'];
+const ERGEBNISSE = {
+  nicht_erreicht:     'nicht erreicht',
+  rueckruf:           'Rückruf gewünscht',
+  kein_interesse:     'kein Interesse',
+  nicht_mehr_anrufen: 'nicht mehr anrufen',
+  termin:             'Termin vereinbart',
+};
+
+function partnerCheck(req) {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Bitte anmelden.');
+  const email = String(req.auth.token.email || '').toLowerCase();
+  if (!req.auth.token.email_verified)
+    throw new HttpsError('permission-denied', 'E-Mail-Adresse noch nicht bestätigt.');
+  const partners = PARTNER_EMAILS.value().split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  const isAdmin = ADMIN_EMAILS.includes(email);
+  if (!isAdmin && !partners.includes(email))
+    throw new HttpsError('permission-denied', 'Kein Zugang.');
+  return { uid: req.auth.uid, email, isAdmin };
+}
+
+function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText'];
+function leadOut(doc) {
+  const d = doc.data(); const o = { id: doc.id };
+  for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
+  return o;
+}
+
+exports.partnerLeads = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  const all = me.isAdmin && req.data && req.data.all;
+  const q = all ? db.collection('partnerLeads') : db.collection('partnerLeads').where('freigegeben', '==', true);
+  const snap = await q.limit(500).get();
+  const leads = snap.docs.filter(d => all || d.data().status !== 'gesperrt').map(leadOut);
+  return { me: { email: me.email, isAdmin: me.isAdmin }, leads };
+});
+
+exports.partnerClaim = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  const id = str(req.data && req.data.leadId, 80);
+  const release = !!(req.data && req.data.release);
+  if (!id) throw new HttpsError('invalid-argument', 'Adresse fehlt.');
+  const ref = db.collection('partnerLeads').doc(id);
+  await db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (!s.exists || !s.data().freigegeben || s.data().status === 'gesperrt')
+      throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    const d = s.data();
+    if (release) {
+      if (d.reservedBy === me.uid || me.isAdmin) t.update(ref, { reservedBy: null, reservedByEmail: null, status: d.status === 'in_arbeit' ? 'neu' : d.status });
+      return;
+    }
+    if (d.reservedBy && d.reservedBy !== me.uid)
+      throw new HttpsError('already-exists', 'Diese Adresse bearbeitet gerade jemand anderes.');
+    t.update(ref, { reservedBy: me.uid, reservedByEmail: me.email, reservedAt: admin.firestore.FieldValue.serverTimestamp(), status: d.status === 'neu' ? 'in_arbeit' : d.status });
+  });
+  return {};
+});
+
+exports.partnerResult = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  const { leadId, ergebnis } = req.data || {};
+  const id = str(leadId, 80);
+  if (!id || !ERGEBNISSE[ergebnis] || ergebnis === 'termin')
+    throw new HttpsError('invalid-argument', 'Ungültige Angaben (Termine bitte über „Termin vereinbaren“).');
+  const notiz = str(req.data.notiz, 1000);
+  const ansprech = str(req.data.ansprechpartner, 120);
+  const telefon = str(req.data.telefon, 60);
+  const rueckruf = /^\d{4}-\d{2}-\d{2}$/.test(String(req.data.rueckrufDatum || '')) ? req.data.rueckrufDatum : null;
+  const ref = db.collection('partnerLeads').doc(id);
+  await db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (!s.exists || !s.data().freigegeben) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    const d = s.data();
+    if (d.reservedBy !== me.uid && !me.isAdmin)
+      throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
+    const upd = { status: ergebnis === 'nicht_mehr_anrufen' ? 'gesperrt' : ergebnis, ergebnisText: ERGEBNISSE[ergebnis], rueckrufDatum: ergebnis === 'rueckruf' ? rueckruf : null, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
+    if (ansprech) upd.ansprechpartner = ansprech;
+    if (telefon) upd.telefon = telefon;
+    if (ergebnis === 'nicht_mehr_anrufen') {
+      upd.reservedBy = null; upd.reservedByEmail = null;
+      t.set(db.collection('dnc').doc(id), { firma: d.firma || '', telefon: telefon || d.telefon || '', createdAt: admin.firestore.FieldValue.serverTimestamp(), by: me.email });
+    }
+    t.update(ref, upd);
+    t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: ERGEBNISSE[ergebnis], notiz, rueckrufDatum: upd.rueckrufDatum });
+  });
+  return {};
+});
+
+exports.partnerSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
+  partnerCheck(req);
+  const date = req.data && req.data.date;
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+  return { taken: await computeTaken(date) };
+});
+
+exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE_SA_SECRET] }, async (req) => {
+  const me = partnerCheck(req);
+  const { leadId, date, time } = req.data || {};
+  const id = str(leadId, 80);
+  if (!id) throw new HttpsError('invalid-argument', 'Adresse fehlt.');
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+  const todayBerlin = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  if (date <= todayBerlin) throw new HttpsError('invalid-argument', 'Bitte einen Termin ab morgen wählen.');
+  const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
+  if (dow === 0 || dow === 6) throw new HttpsError('invalid-argument', 'Nur Montag bis Freitag.');
+  if (!SLOTS.includes(time)) throw new HttpsError('invalid-argument', 'Ungültige Uhrzeit.');
+  const ansprech = str(req.data.ansprechpartner, 120);
+  const telefon = str(req.data.telefon, 60);
+  const email = str(req.data.email, 160).toLowerCase();
+  const notiz = str(req.data.notiz, 1000);
+  if (ansprech.length < 2) throw new HttpsError('invalid-argument', 'Bitte Ansprechpartner angeben.');
+  if (telefon.length < 5) throw new HttpsError('invalid-argument', 'Bitte Telefonnummer angeben.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError('invalid-argument', 'Ungültige E-Mail.');
+
+  // Slot muss auch im Google-Kalender frei sein
+  if ((await computeTaken(date)).includes(time)) throw new HttpsError('already-exists', 'Dieser Termin ist leider schon belegt.');
+
+  const leadRef = db.collection('partnerLeads').doc(id);
+  const bRef = db.collection('bookings').doc(`${date}_${time.replace(':','')}`);
+  const cancelToken = crypto.randomBytes(24).toString('hex');
+  let firma = '';
+  await db.runTransaction(async t => {
+    const [ls, bs] = await Promise.all([t.get(leadRef), t.get(bRef)]);
+    if (!ls.exists || !ls.data().freigegeben || ls.data().status === 'gesperrt') throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    const d = ls.data();
+    if (d.reservedBy !== me.uid && !me.isAdmin) throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
+    if (bs.exists && bs.data().status === 'confirmed') throw new HttpsError('already-exists', 'Dieser Termin ist leider schon vergeben.');
+    firma = d.firma || '';
+    t.set(bRef, { date, time, name: `${firma} – ${ansprech}`, email: email || '', phone: telefon, status: 'confirmed', cancelToken, source: 'partner', leadId: id, bookedBy: me.email, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    t.update(leadRef, { status: 'termin', ergebnisText: 'Termin vereinbart', terminDate: date, terminTime: time, ansprechpartner: ansprech, telefon, bookingId: bRef.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+    t.set(leadRef.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis: 'termin', ergebnisText: `Termin ${date} ${time}`, notiz, rueckrufDatum: null });
+  });
+
+  const [y, m, d2] = date.split('-');
+  const months = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  const dateDE = `${parseInt(d2)}. ${months[parseInt(m)-1]} ${y}`;
+  const cancelUrl = `https://europe-west3-ycblischke-webseite.cloudfunctions.net/cancelBooking?token=${cancelToken}`;
+  try {
+    const nodemailer = require('nodemailer');
+    const t2 = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER_SECRET.value(), pass: GMAIL_SECRET.value() } });
+    const jobs = [t2.sendMail({ from: '"Terminbuchung" <info@ycblischke.de>', to: OWNER_EMAIL, subject: `📅 Neuer Termin (über Toni): ${firma} · ${dateDE} ${time}`,
+      text: `Termin über den Partner-Bereich:\n${firma} · ${ansprech}\n${dateDE} · ${time} Uhr\nTel: ${telefon}${email ? '\nE-Mail: ' + email : ''}${notiz ? '\n\nNotiz: ' + notiz : ''}\nVereinbart von: ${me.email}\n\n❌ Stornieren: ${cancelUrl}` })];
+    if (email) jobs.push(t2.sendMail({ from: '"Yves Claudio Blischke" <info@ycblischke.de>', to: email, subject: `Termin bestätigt – ${dateDE} ${time} Uhr`,
+      text: `Hallo ${ansprech.split(' ')[0]},\n\nwie telefonisch besprochen: Ihr kostenloses Erstgespräch am ${dateDE} um ${time} Uhr ist eingetragen.\n\nDauer: 20 Minuten · per Telefon. Ich rufe Sie zum vereinbarten Termin an.\n\nBis dann!\nYves Claudio Blischke\nhttps://ycblischke.de` }));
+    await Promise.all(jobs);
+  } catch (e) { console.error('Mail-Fehler (Buchung gespeichert):', e.message); }
+
+  const saKey = GOOGLE_SA_SECRET.value();
+  if (saKey && saKey !== 'not-set') {
+    const [h, mi] = time.split(':').map(Number);
+    try {
+      const calendar = google.calendar({ version: 'v3', auth: calendarAuth(saKey) });
+      const endMin = h * 60 + mi + 20;
+      const res = await calendar.events.insert({
+        calendarId: CALENDAR_ID.value() || 'primary',
+        requestBody: {
+          summary: `Erstgespräch: ${firma} (${ansprech})`,
+          description: `Termin über Toni / SIT Telemarketing\nFirma: ${firma}\nAnsprechpartner: ${ansprech}\nTel: ${telefon}${email ? '\nE-Mail: ' + email : ''}${notiz ? '\n\nNotiz: ' + notiz : ''}\nVereinbart von: ${me.email}`,
+          start: { dateTime: `${date}T${time}:00+01:00`, timeZone: 'Europe/Berlin' },
+          end:   { dateTime: `${date}T${String(Math.floor(endMin/60)).padStart(2,'0')}:${String(endMin%60).padStart(2,'0')}:00+01:00`, timeZone: 'Europe/Berlin' },
+          reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
+        },
+      });
+      if (res.data.id) await bRef.update({ calEventId: res.data.id });
+    } catch (e) { console.error('Calendar-Fehler (Buchung gespeichert):', e.message); }
+  }
+  return {};
+});
+
+// Nur Admin: Adressen importieren / freigeben
+exports.adminImportLeads = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const list = Array.isArray(req.data && req.data.leads) ? req.data.leads.slice(0, 500) : [];
+  const freigeben = !!(req.data && req.data.freigegeben);
+  let n = 0;
+  for (const l of list) {
+    const firma = str(l.firma, 160); if (!firma) continue;
+    const key = crypto.createHash('sha1').update(firma.toLowerCase() + '|' + str(l.ort, 80).toLowerCase()).digest('hex').slice(0, 20);
+    const dnc = await db.collection('dnc').doc(key).get();
+    if (dnc.exists) continue;
+    await db.collection('partnerLeads').doc(key).set({
+      firma, ort: str(l.ort, 80), telefon: str(l.telefon, 60), webseite: str(l.webseite, 200), branche: str(l.branche, 80),
+      mangel: str(l.mangel, 600), ansprechpartner: str(l.ansprechpartner, 120), notiz: str(l.notiz, 600),
+      freigegeben: freigeben, status: 'neu', reservedBy: null, reservedByEmail: null, createdAt: admin.firestore.FieldValue.serverTimestamp(),
+    }, { merge: true });
+    n++;
+  }
+  return { importiert: n };
+});
+
+exports.adminFreigabe = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const ids = Array.isArray(req.data && req.data.ids) ? req.data.ids.slice(0, 500) : [];
+  const frei = !!(req.data && req.data.freigegeben);
+  for (const id of ids) await db.collection('partnerLeads').doc(str(id, 80)).update({ freigegeben: frei });
+  return { geaendert: ids.length };
+});
