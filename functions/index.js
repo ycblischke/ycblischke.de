@@ -396,12 +396,17 @@ function partnerCheck(req) {
 }
 
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
-const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText'];
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy'];
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
   return o;
 }
+
+const TS = () => admin.firestore.FieldValue.serverTimestamp();
+// Änderungsverlauf: nur Server schreibt, nie gelöscht/überschrieben (Firestore-Regeln sperren Clients komplett)
+function logTx(t, ref, me, aktion, text) { t.set(ref.collection('log').doc(), { ts: TS(), by: me.email, aktion, text: str(text, 1500) }); }
+function diffText(d, neu) { return Object.keys(neu).filter(k => String(d[k] || '') !== String(neu[k] || '')).map(k => `${k}: „${str(d[k], 80)}“ → „${str(neu[k], 80)}“`).join(' · '); }
 
 exports.partnerLeads = onCall({}, async (req) => {
   const me = partnerCheck(req);
@@ -420,16 +425,19 @@ exports.partnerClaim = onCall({}, async (req) => {
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
     const s = await t.get(ref);
-    if (!s.exists || !s.data().freigegeben || s.data().status === 'gesperrt')
+    if (!s.exists || !s.data().freigegeben || s.data().status === 'gesperrt' || (s.data().sperre && !me.isAdmin))
       throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = s.data();
     if (release) {
-      if (d.reservedBy === me.uid || me.isAdmin) t.update(ref, { reservedBy: null, reservedByEmail: null, status: d.status === 'in_arbeit' ? 'neu' : d.status });
+      if (d.reservedBy === me.uid || me.isAdmin) { t.update(ref, { reservedBy: null, reservedByEmail: null, status: d.status === 'in_arbeit' ? 'neu' : d.status }); logTx(t, ref, me, 'zurückgegeben', 'Adresse wieder freigegeben'); }
       return;
     }
     if (d.reservedBy && d.reservedBy !== me.uid)
       throw new HttpsError('already-exists', 'Diese Adresse bearbeitet gerade jemand anderes.');
-    t.update(ref, { reservedBy: me.uid, reservedByEmail: me.email, reservedAt: admin.firestore.FieldValue.serverTimestamp(), status: d.status === 'neu' ? 'in_arbeit' : d.status });
+    const upd = { reservedBy: me.uid, reservedByEmail: me.email, reservedAt: TS(), status: d.status === 'neu' ? 'in_arbeit' : d.status };
+    if (!d.erstKontaktBy) { upd.erstKontaktBy = me.email; upd.erstKontaktAt = TS(); }
+    t.update(ref, upd);
+    logTx(t, ref, me, 'übernommen', 'Adresse zur Bearbeitung übernommen');
   });
   return {};
 });
@@ -447,7 +455,7 @@ exports.partnerResult = onCall({}, async (req) => {
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
     const s = await t.get(ref);
-    if (!s.exists || !s.data().freigegeben) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    if (!s.exists || !s.data().freigegeben || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = s.data();
     if (d.reservedBy !== me.uid && !me.isAdmin)
       throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
@@ -458,8 +466,11 @@ exports.partnerResult = onCall({}, async (req) => {
       upd.reservedBy = null; upd.reservedByEmail = null;
       t.set(db.collection('dnc').doc(id), { firma: d.firma || '', telefon: telefon || d.telefon || '', createdAt: admin.firestore.FieldValue.serverTimestamp(), by: me.email });
     }
+    const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
+    if (me.isAdmin) { upd.sperre = true; upd.freigegeben = false; }   // vom Inhaber bearbeitet -> aus Tonis Liste
     t.update(ref, upd);
     t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: ERGEBNISSE[ergebnis], notiz, rueckrufDatum: upd.rueckrufDatum });
+    logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum : '', aend, me.isAdmin ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
   });
   return {};
 });
@@ -499,12 +510,13 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
   let firma = '';
   await db.runTransaction(async t => {
     const [ls, bs] = await Promise.all([t.get(leadRef), t.get(bRef)]);
-    if (!ls.exists || !ls.data().freigegeben || ls.data().status === 'gesperrt') throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    if (!ls.exists || !ls.data().freigegeben || ls.data().status === 'gesperrt' || (ls.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = ls.data();
     if (d.reservedBy !== me.uid && !me.isAdmin) throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
     if (bs.exists && bs.data().status === 'confirmed') throw new HttpsError('already-exists', 'Dieser Termin ist leider schon vergeben.');
     firma = d.firma || '';
     t.set(bRef, { date, time, name: `${firma} – ${ansprech}`, email: email || '', phone: telefon, status: 'confirmed', cancelToken, source: 'partner', leadId: id, bookedBy: me.email, createdAt: admin.firestore.FieldValue.serverTimestamp() });
+    logTx(t, leadRef, me, 'Termin vereinbart', `${date} ${time} · Ansprechpartner ${ansprech} · Tel ${telefon}${notiz ? ' · ' + notiz : ''}`);
     t.update(leadRef, { status: 'termin', ergebnisText: 'Termin vereinbart', terminDate: date, terminTime: time, ansprechpartner: ansprech, telefon, bookingId: bRef.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
     t.set(leadRef.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis: 'termin', ergebnisText: `Termin ${date} ${time}`, notiz, rueckrufDatum: null });
   });
@@ -557,11 +569,14 @@ exports.adminImportLeads = onCall({}, async (req) => {
     const key = crypto.createHash('sha1').update(firma.toLowerCase() + '|' + str(l.ort, 80).toLowerCase()).digest('hex').slice(0, 20);
     const dnc = await db.collection('dnc').doc(key).get();
     if (dnc.exists) continue;
+    const exist = await db.collection('partnerLeads').doc(key).get();
+    if (exist.exists) continue;   // bestehende Adressen nie überschreiben/zurücksetzen
     await db.collection('partnerLeads').doc(key).set({
       firma, ort: str(l.ort, 80), telefon: str(l.telefon, 60), webseite: str(l.webseite, 200), branche: str(l.branche, 80),
       mangel: str(l.mangel, 600), ansprechpartner: str(l.ansprechpartner, 120), notiz: str(l.notiz, 600),
       freigegeben: freigeben, status: 'neu', reservedBy: null, reservedByEmail: null, createdAt: admin.firestore.FieldValue.serverTimestamp(),
-    }, { merge: true });
+    });
+    await db.collection('partnerLeads').doc(key).collection('log').add({ ts: TS(), by: me.email, aktion: 'importiert', text: freigeben ? 'Import (freigegeben)' : 'Import (nicht freigegeben)' });
     n++;
   }
   return { importiert: n };
@@ -572,6 +587,65 @@ exports.adminFreigabe = onCall({}, async (req) => {
   if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
   const ids = Array.isArray(req.data && req.data.ids) ? req.data.ids.slice(0, 500) : [];
   const frei = !!(req.data && req.data.freigegeben);
-  for (const id of ids) await db.collection('partnerLeads').doc(str(id, 80)).update({ freigegeben: frei });
+  for (const id of ids) { const r = db.collection('partnerLeads').doc(str(id, 80)); await r.update(frei ? { freigegeben: true, sperre: false } : { freigegeben: false }); await r.collection('log').add({ ts: TS(), by: me.email, aktion: frei ? 'für Toni freigegeben' : 'Freigabe entzogen', text: '' }); }
   return { geaendert: ids.length };
+});
+
+
+// ---- Notiz (anhängen, nie überschreiben) / Verlauf / Inhaber-Werkzeuge ----
+exports.partnerNote = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  const id = str(req.data && req.data.leadId, 80), notiz = str(req.data && req.data.notiz, 1000);
+  if (!id || !notiz) throw new HttpsError('invalid-argument', 'Bitte eine Notiz eingeben.');
+  const ref = db.collection('partnerLeads').doc(id);
+  await db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (!s.exists || !s.data().freigegeben && !me.isAdmin || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    if (s.data().reservedBy !== me.uid && !me.isAdmin) throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
+    logTx(t, ref, me, 'Notiz', notiz);
+  });
+  return {};
+});
+
+exports.partnerLog = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  const id = str(req.data && req.data.leadId, 80);
+  const ref = db.collection('partnerLeads').doc(id);
+  const s = await ref.get();
+  if (!s.exists || (!me.isAdmin && (!s.data().freigegeben || s.data().sperre))) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+  const snap = await ref.collection('log').orderBy('ts', 'desc').limit(100).get();
+  return { log: snap.docs.map(d => { const x = d.data(); return { ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : 0, by: x.by || '', aktion: x.aktion || '', text: x.text || '' }; }) };
+});
+
+exports.adminEditLead = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const id = str(req.data && req.data.leadId, 80);
+  const neu = {};
+  for (const [k, n] of [['mangel',600],['ansprechpartner',120],['telefon',60],['branche',80],['webseite',200],['ort',80],['notiz',600]])
+    if (req.data && req.data[k] !== undefined) neu[k] = str(req.data[k], n);
+  const ref = db.collection('partnerLeads').doc(id);
+  await db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (!s.exists) throw new HttpsError('not-found', 'Adresse nicht gefunden.');
+    const diff = diffText(s.data(), neu);
+    if (!diff) return;
+    t.update(ref, { ...neu, updatedAt: TS() });
+    logTx(t, ref, me, 'Inhaber geändert', diff);
+  });
+  return {};
+});
+
+exports.adminSperre = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const id = str(req.data && req.data.leadId, 80), sperre = !!(req.data && req.data.sperre);
+  const ref = db.collection('partnerLeads').doc(id);
+  await db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (!s.exists) throw new HttpsError('not-found', 'Adresse nicht gefunden.');
+    t.update(ref, sperre ? { sperre: true, freigegeben: false, reservedBy: null, reservedByEmail: null } : { sperre: false });
+    logTx(t, ref, me, sperre ? 'Nur Inhaber (für Toni gesperrt)' : 'Sperre aufgehoben', '');
+  });
+  return {};
 });

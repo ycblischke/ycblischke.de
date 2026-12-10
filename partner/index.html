@@ -191,7 +191,7 @@ function renderList(){
     .sort((a,b) => (a.terminDate||'').localeCompare(b.terminDate||'') || (a.firma||'').localeCompare(b.firma||''));
   if (!rows.length) { $('list').innerHTML = '<div class="empty">Keine Einträge.</div>'; return; }
   $('list').innerHTML = rows.map(l => `<div class="card lead" data-id="${esc(l.id)}">
-    <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>'}</h3>
+    <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.sperre?'<span class="chip bad">nur Inhaber</span>':(l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>')}</h3>
     <div class="meta">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}${l.terminDate?` · Termin ${esc(l.terminDate)} ${esc(l.terminTime||'')}`:''}${l.rueckrufDatum?` · Rückruf ${esc(l.rueckrufDatum)}`:''}</div>
     ${l.mangel?`<div class="mangel">${esc(l.mangel)}</div>`:''}
     ${l.reservedByEmail && !mine(l)?`<div class="meta" style="margin-top:.3rem">bearbeitet: ${esc(l.reservedByEmail)}</div>`:''}</div>`).join('');
@@ -224,6 +224,7 @@ function openLead(id){
       <div class="field"><label>Telefon</label><input id="d_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
     </div>
     <div class="field"><label>Notiz</label><textarea id="d_note" placeholder="Was wurde besprochen?"></textarea></div>
+    <button class="btn ghost small" id="d_notebtn" style="margin-bottom:.8rem">Nur Notiz speichern</button>
     <div class="row">
       <button class="btn ghost" data-r="nicht_erreicht">Nicht erreicht</button>
       <button class="btn ghost" data-r="kein_interesse">Kein Interesse</button>
@@ -242,8 +243,25 @@ function openLead(id){
     <div id="tMsg" class="msg"></div>
     <p class="note">Der Termin landet direkt in Yves' Kalender (20 Min., Telefon).</p>
   </div>
-  ${isMine ? '<button class="btn ghost" id="rel">Adresse wieder freigeben</button>' : ''}` : ''}`;
+  ${isMine ? '<button class="btn ghost" id="rel">Adresse wieder freigeben</button>' : ''}` : ''}
+  ${ME.isAdmin ? `<div class="card">
+    <p class="big" style="margin-bottom:.7rem">Inhaber: Adresse bearbeiten</p>
+    <div class="field"><label>Befund / Argument</label><textarea id="a_mangel" rows="5">${esc(l.mangel||'')}</textarea></div>
+    <div class="row">
+      <div class="field"><label>Ansprechpartner</label><input id="a_ap" value="${esc(l.ansprechpartner||'')}"></div>
+      <div class="field"><label>Telefon</label><input id="a_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
+    </div>
+    <button class="btn" id="a_save">Änderungen speichern</button>
+    ${l.sperre ? '<button class="btn ghost" id="a_unlock" style="margin-top:.6rem">Sperre aufheben (wieder für Toni möglich)</button>' : '<button class="btn ghost" id="a_lock" style="margin-top:.6rem">Nur für mich – für Toni sperren</button>'}
+    <div id="aMsg" class="msg"></div>
+  </div>` : ''}
+  <div class="card"><p class="big" style="margin-bottom:.6rem">Verlauf (wer hat was wann gemacht)</p><div id="logList" class="note">Lade…</div></div>`;
   view('detail');
+  loadLog(l.id);
+  if ($('d_notebtn')) $('d_notebtn').onclick = async () => { const n = $('d_note').value.trim(); if (!n) return; try { await call('partnerNote')({ leadId:l.id, notiz:n }); $('d_note').value=''; loadLog(l.id); } catch(e){ alert(fehler(e)); } };
+  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
+  if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
+  if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
   $('back').onclick = () => { view('app'); renderTabs(); renderList(); };
   if ($('frei')) $('frei').onclick = async () => { await call('adminFreigabe')({ ids:[l.id], freigegeben:true }); await load(); openLead(l.id); };
   if ($('claim')) $('claim').onclick = async () => { try { await call('partnerClaim')({ leadId:l.id }); await load(); openLead(l.id); } catch(e){ alert(fehler(e)); await load(); } };
@@ -252,6 +270,13 @@ function openLead(id){
   if ($('t_day')) initTermin();
 }
 
+async function loadLog(id){
+  try {
+    const r = await call('partnerLog')({ leadId:id });
+    const el = $('logList'); if (!el) return;
+    el.innerHTML = r.data.log.length ? r.data.log.map(x => `<div style="padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="font-size:.78rem;color:var(--txt2)">${esc(new Date(x.ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))} · ${esc(x.by)}</div><div><b>${esc(x.aktion)}</b>${x.text?' – '+esc(x.text):''}</div></div>`).join('') : 'Noch keine Einträge.';
+  } catch(e){ const el=$('logList'); if (el) el.textContent = 'Verlauf nicht verfügbar: ' + fehler(e); }
+}
 async function result(r){
   if (r === 'nicht_mehr_anrufen' && !confirm('Diese Firma dauerhaft auf die Sperrliste setzen?')) return;
   if (r === 'rueckruf' && !$('d_rr').value) return msg($('rMsg'), 'Bitte das Rückruf-Datum wählen.');
