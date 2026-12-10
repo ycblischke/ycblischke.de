@@ -814,7 +814,7 @@ html,body{overflow-x:clip}
 .gx-lead{color:#fff;font-family:'Playfair Display',serif;font-weight:600;font-size:clamp(1.2rem,2.3vw,1.55rem);line-height:1.25;margin:.2rem 0 .8rem}.gx-lead em{font-style:italic;background:linear-gradient(90deg,#f5d8a0,#C8963C 60%,#e9b866);-webkit-background-clip:text;background-clip:text;color:transparent}
 .gx-side{display:flex;flex-direction:column;gap:1.4rem;align-items:stretch}
 .gx-grid.gx-hook{grid-template-columns:1.05fr .95fr}
-@media(min-width:861px){.gx-hook .gx-side .gx-me{display:flex;align-items:center;gap:1rem;text-align:left}.gx-hook .gx-side .gx-me>img{width:76px!important;max-width:76px!important;height:76px;border-radius:16px}.gx-hook .gx-side .gx-me b{margin:0}.gx-hook .gx-side .gx-me img.gx-sig{margin:.35rem 0 0;width:170px;max-width:170px}}
+@media(min-width:861px){.gx-hook .gx-side .gx-me{display:flex;align-items:center;gap:1rem;text-align:left}.gx-hook .gx-side .gx-me>picture>img{width:76px!important;max-width:76px!important;height:76px;border-radius:16px}.gx-hook .gx-side .gx-me b{margin:0}.gx-hook .gx-side .gx-me img.gx-sig{margin:.35rem 0 0;width:170px;max-width:170px}}
 .gx-vn{margin:0;border-radius:16px;overflow:hidden;background:#0b1227;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 0 0 6px rgba(255,255,255,.03)}
 .gx-vn-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:rgba(255,255,255,.06);font-size:.72rem;color:#aeb8cf}
 .gx-vn-bar i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.22)}
@@ -918,7 +918,7 @@ html,body{overflow-x:clip}
       </div>
       <div class="gx-side">
         <div class="gx-me">
-          <img src="img/portrait-480.webp" alt="Yves Claudio Blischke" width="480" height="480" fetchpriority="high">
+          <picture><source srcset="img/portrait-480.webp" type="image/webp"><img src="img/portrait-480.jpg" alt="Yves Claudio Blischke" width="480" height="480" fetchpriority="high"></picture>
           <div><b>Yves Claudio Blischke</b><small>Betriebswirt (IHK) · Webentwickler</small>
           <picture><source srcset="img/handschrift-cropped.webp" type="image/webp"><img class="gx-sig" src="img/handschrift-cropped.png" alt="" width="898" height="77"></picture></div>
         </div>
@@ -983,7 +983,7 @@ html,body{overflow-x:clip}
   <div class="container">
     <div class="about-grid">
       <div class="gx-portrait">
-        <div class="frame"><img src="img/portrait-840.webp" srcset="img/portrait-480.webp 480w, img/portrait-840.webp 840w" sizes="(max-width: 900px) 86vw, 440px" alt="Yves Claudio Blischke" width="840" height="840" loading="lazy"></div>
+        <div class="frame"><picture><source srcset="img/portrait-480.webp 480w, img/portrait-840.webp 840w" sizes="(max-width: 900px) 86vw, 440px" type="image/webp"><img src="img/portrait-840.jpg" srcset="img/portrait-480.jpg 480w, img/portrait-840.jpg 840w" sizes="(max-width: 900px) 86vw, 440px" alt="Yves Claudio Blischke" width="840" height="840" loading="lazy"></picture></div>
         <picture><source srcset="img/handschrift-cropped.webp" type="image/webp"><img class="sig" src="img/handschrift-cropped.png" alt="" width="898" height="77" loading="lazy"></picture>
         <div class="gx-certs">
           <span>Qualifikationen</span>
