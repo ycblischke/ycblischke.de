@@ -376,6 +376,9 @@ exports.capturePaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) =>
 const PARTNER_EMAILS = defineString('PARTNER_EMAILS', { default: 'nobody@invalid.example' });
 const ADMIN_EMAILS = ['ycblischke@gmail.com'];
 const ERGEBNISSE = {
+  anruf_1:            '1. Anruf erledigt',
+  anruf_2:            '2. Anruf erledigt',
+  anruf_3:            '3. Anruf erledigt',
   nicht_erreicht:     'nicht erreicht',
   rueckruf:           'Rückruf gewünscht',
   kein_interesse:     'kein Interesse',
@@ -396,7 +399,7 @@ function partnerCheck(req) {
 }
 
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
-const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy'];
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument'];
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
@@ -455,7 +458,7 @@ exports.partnerResult = onCall({}, async (req) => {
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
     const s = await t.get(ref);
-    if (!s.exists || !s.data().freigegeben || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    if (!s.exists || (!s.data().freigegeben && !me.isAdmin) || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = s.data();
     if (d.reservedBy !== me.uid && !me.isAdmin)
       throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
@@ -510,7 +513,7 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
   let firma = '';
   await db.runTransaction(async t => {
     const [ls, bs] = await Promise.all([t.get(leadRef), t.get(bRef)]);
-    if (!ls.exists || !ls.data().freigegeben || ls.data().status === 'gesperrt' || (ls.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
+    if (!ls.exists || (!ls.data().freigegeben && !me.isAdmin) || ls.data().status === 'gesperrt' || (ls.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = ls.data();
     if (d.reservedBy !== me.uid && !me.isAdmin) throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
     if (bs.exists && bs.data().status === 'confirmed') throw new HttpsError('already-exists', 'Dieser Termin ist leider schon vergeben.');
@@ -573,7 +576,7 @@ exports.adminImportLeads = onCall({}, async (req) => {
     if (exist.exists) continue;   // bestehende Adressen nie überschreiben/zurücksetzen
     await db.collection('partnerLeads').doc(key).set({
       firma, ort: str(l.ort, 80), telefon: str(l.telefon, 60), webseite: str(l.webseite, 200), branche: str(l.branche, 80),
-      mangel: str(l.mangel, 600), ansprechpartner: str(l.ansprechpartner, 120), notiz: str(l.notiz, 600),
+      mangel: str(String(l.mangel || '').split(/\s*Argument:\s*/)[0], 600), argument: str(String(l.mangel || '').split(/\s*Argument:\s*/).slice(1).join(' '), 600), ansprechpartner: str(l.ansprechpartner, 120), notiz: str(l.notiz, 600),
       freigegeben: freigeben, status: 'neu', reservedBy: null, reservedByEmail: null, createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
     await db.collection('partnerLeads').doc(key).collection('log').add({ ts: TS(), by: me.email, aktion: 'importiert', text: freigeben ? 'Import (freigegeben)' : 'Import (nicht freigegeben)' });
@@ -622,7 +625,7 @@ exports.adminEditLead = onCall({}, async (req) => {
   if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
   const id = str(req.data && req.data.leadId, 80);
   const neu = {};
-  for (const [k, n] of [['mangel',600],['ansprechpartner',120],['telefon',60],['branche',80],['webseite',200],['ort',80],['notiz',600]])
+  for (const [k, n] of [['mangel',600],['argument',600],['ansprechpartner',120],['telefon',60],['branche',80],['webseite',200],['ort',80],['notiz',600]])
     if (req.data && req.data[k] !== undefined) neu[k] = str(req.data[k], n);
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
