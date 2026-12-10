@@ -174,7 +174,7 @@ const STAT = { anruf_1:'1. Anruf', anruf_2:'2. Anruf', anruf_3:'3. Anruf', neu:'
 function splitMA(l){ if (l.argument !== undefined && l.argument !== '') return { b:l.mangel||'', a:l.argument }; const m = String(l.mangel||'').split(/\s*Argument:\s*/); return { b:m[0]||'', a:m.slice(1).join(' ') }; }
 function mine(l){ return l.reservedByEmail && l.reservedByEmail === ME.email; }
 const TABS = [
-  ['neu','Offen', l => l.freigegeben && !l.reservedByEmail && ['neu','nicht_erreicht'].includes(l.status)],
+  ['neu','Offen', l => l.freigegeben && !l.reservedByEmail && ['neu','nicht_erreicht','anruf_1','anruf_2','anruf_3'].includes(l.status)],
   ['mine','Meine', l => mine(l) && !['termin','kein_interesse','gesperrt'].includes(l.status)],
   ['rueck','Rückrufe', l => l.status === 'rueckruf'],
   ['termin','Termine', l => l.status === 'termin'],

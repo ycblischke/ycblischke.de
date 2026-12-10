@@ -470,10 +470,10 @@ exports.partnerResult = onCall({}, async (req) => {
       t.set(db.collection('dnc').doc(id), { firma: d.firma || '', telefon: telefon || d.telefon || '', createdAt: admin.firestore.FieldValue.serverTimestamp(), by: me.email });
     }
     const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
-    if (me.isAdmin) { upd.sperre = true; upd.freigegeben = false; }   // vom Inhaber bearbeitet -> aus Tonis Liste
+    if (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) { upd.sperre = true; upd.freigegeben = false; }   // echtes Gespräch beim Inhaber -> aus Tonis Liste (nicht bei Anrufversuchen)   // vom Inhaber bearbeitet -> aus Tonis Liste
     t.update(ref, upd);
     t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: ERGEBNISSE[ergebnis], notiz, rueckrufDatum: upd.rueckrufDatum });
-    logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum : '', aend, me.isAdmin ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
+    logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
   });
   return {};
 });
