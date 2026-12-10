@@ -193,6 +193,7 @@ function renderList(){
   $('list').innerHTML = rows.map(l => `<div class="card lead" data-id="${esc(l.id)}">
     <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.sperre?'<span class="chip bad">nur Inhaber</span>':(l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>')}</h3>
     <div class="meta">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}${l.terminDate?` · Termin ${esc(l.terminDate)} ${esc(l.terminTime||'')}`:''}${l.rueckrufDatum?` · Rückruf ${esc(l.rueckrufDatum)}`:''}</div>
+    ${l.ansprechpartner?`<div class="meta" style="margin-top:.25rem">👤 ${esc(l.ansprechpartner)}</div>`:''}
     ${l.mangel?`<div class="mangel">${esc(l.mangel)}</div>`:''}
     ${l.reservedByEmail && !mine(l)?`<div class="meta" style="margin-top:.3rem">bearbeitet: ${esc(l.reservedByEmail)}</div>`:''}</div>`).join('');
   $('list').querySelectorAll('.lead').forEach(c => c.onclick = () => openLead(c.dataset.id));
@@ -207,6 +208,7 @@ function openLead(id){
   <div class="card">
     <h3 class="big">${esc(l.firma)}</h3>
     <div class="meta" style="color:var(--txt2);font-size:.88rem">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}</div>
+    ${l.ansprechpartner?`<p style="margin-top:.6rem"><b>👤 Ansprechpartner:</b> ${esc(l.ansprechpartner)}</p>`:'<p style="margin-top:.6rem;color:var(--txt2)">👤 Ansprechpartner: noch unbekannt – beim Anruf erfragen</p>'}
     ${l.telefon?`<p style="margin-top:.7rem"><a href="tel:${esc(l.telefon.replace(/[^+\d]/g,''))}" class="big">📞 ${esc(l.telefon)}</a></p>`:''}
     ${l.webseite?`<p style="margin-top:.4rem"><a href="${/^https?:/.test(l.webseite)?esc(l.webseite):'https://'+esc(l.webseite)}" target="_blank" rel="noopener">${esc(l.webseite)}</a></p>`:''}
     ${l.mangel?`<p style="margin-top:.7rem"><b>Befund:</b> ${esc(l.mangel)}</p>`:''}
