@@ -320,7 +320,7 @@ function openLead(id){
   <div class="card"><p class="big" style="margin-bottom:.6rem">Verlauf (wer hat was wann gemacht)</p><div id="logList" class="note">Lade…</div></div>`;
   view('detail');
   loadLog(l.id);
-  if ($('d_notebtn')) $('d_notebtn').onclick = async () => { const n = $('d_note').value.trim(); if (!n) return; try { await call('partnerNote')({ leadId:l.id, notiz:n }); $('d_note').value=''; loadLog(l.id); } catch(e){ await dlg(fehler(e)); } };
+  if ($('d_notebtn')) $('d_notebtn').onclick = async () => { const n = $('d_note').value.trim(); if (!n) return; try { await call('partnerNote')({ leadId:l.id, notiz:n }); $('d_note').value=''; await loadLog(l.id); await dlg('✓ Notiz gespeichert. Du findest sie ganz unten im Verlauf.'); } catch(e){ await dlg(fehler(e)); } };
   if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
