@@ -104,16 +104,18 @@ a{color:var(--gold-lt)}
   <div id="rrBox"></div>
   <div class="tabs" id="tabs"></div>
   <input id="q" type="search" placeholder="Suchen (Firma, Ort)…" style="margin-bottom:.8rem">
-  <div id="list"></div>
-  <div id="admin" class="card hide">
-    <p class="big">Adressen importieren</p>
-    <p class="note" style="margin:.3rem 0 .6rem">Eine Firma pro Zeile, getrennt mit Semikolon: Firma; Ort; Telefon; Webseite; Branche; Mangel; Ansprechpartner</p>
-    <textarea id="imp" style="min-height:110px"></textarea>
-    <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-size:.88rem"><input id="impFrei" type="checkbox" style="width:auto"> gleich für Toni freigeben</label>
-    <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-size:.88rem"><input id="impBrief" type="checkbox" style="width:auto"> Briefe-Liste (nur für mich, nie für Toni)</label>
-    <button class="btn" id="btnImp">Importieren</button>
+    <details id="admin" class="card hide" style="padding:.6rem .9rem;margin-bottom:.8rem">
+    <summary style="cursor:pointer;font-weight:600">➕ Adressen importieren</summary>
+    <p class="note" style="margin:.5rem 0">Eine Firma pro Zeile: Firma; Ort; Telefon; Webseite; Branche; Mangel; Ansprechpartner</p>
+    <textarea id="imp" style="min-height:48px;height:48px"></textarea>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;margin:.4rem 0;font-size:.85rem">
+      <label style="display:flex;gap:.4rem;align-items:center"><input id="impFrei" type="checkbox" style="width:auto"> für Toni freigeben</label>
+      <label style="display:flex;gap:.4rem;align-items:center"><input id="impBrief" type="checkbox" style="width:auto"> Briefe-Liste (nur ich)</label>
+    </div>
+    <button class="btn small" id="btnImp">Importieren</button>
     <div id="impMsg" class="msg"></div>
-  </div>
+  </details>
+  <div id="list"></div>
 </div>
 
 <!-- Detail -->
