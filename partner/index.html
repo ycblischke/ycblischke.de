@@ -276,9 +276,9 @@ function openLead(id){
   <div class="card">
     <p class="big" style="margin-bottom:.4rem">Gespräch eintragen</p>
     <p class="note" style="margin:0 0 .7rem">Aktuell: <b>${esc(l.ergebnisText||STAT[l.status]||l.status)}</b></p>
-    <div class="field"><label>Was ist passiert?</label>
+    <div class="field"><label>Was ist passiert? (leer lassen, wenn du nur eine Notiz schreibst)</label>
       <div class="erg" id="ergChips" style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem">
-        ${[['anruf_1','1. Anruf'],['anruf_2','2. Anruf'],['anruf_3','3. Anruf'],['nicht_erreicht','Nicht erreicht'],['rueckruf','Rückruf'],['termin','Termin vereinbart'],['kein_interesse','Kein Interesse'],['nicht_mehr_anrufen','Nicht mehr anrufen'],['notiz','Nur Notiz']].map(([k,t]) => `<button type="button" class="slot" data-e="${k}">${t}</button>`).join('')}
+        ${[['anruf_1','1. Anruf'],['anruf_2','2. Anruf'],['anruf_3','3. Anruf'],['nicht_erreicht','Nicht erreicht'],['rueckruf','Rückruf'],['termin','Termin vereinbart'],['kein_interesse','Kein Interesse'],['nicht_mehr_anrufen','Nicht mehr anrufen']].map(([k,t]) => `<button type="button" class="slot" data-e="${k}">${t}</button>`).join('')}
       </div>
     </div>
     <div class="row">
@@ -340,12 +340,11 @@ function initForm(){
   $('saveAll').onclick = saveAll;
 }
 async function saveAll(){
-  if (!ERG) return dlg('Bitte zuerst oben auswählen, was passiert ist (zum Beispiel „1. Anruf" oder „Nur Notiz").');
   if (ERG === 'termin') return book();
-  if (ERG === 'notiz') {
+  if (!ERG) {
     const n = $('d_note').value.trim();
     const apNeu = $('d_ap').value.trim() !== (CUR.ansprechpartner||'') || $('d_tel').value.trim() !== (CUR.telefon||'');
-    if (!n && !apNeu) return dlg('Bitte eine Notiz eingeben.');
+    if (!n && !apNeu) return dlg('Bitte eine Notiz schreiben oder oben auswählen, was passiert ist.');
     try { await call('partnerNote')({ leadId:CUR.id, notiz:n, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value }); await dlg('✓ Gespeichert.'); await load(); openLead(CUR.id); }
     catch(e){ await dlg('⚠ Nicht gespeichert.\n\n' + fehler(e)); }
     return;
