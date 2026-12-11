@@ -264,7 +264,7 @@ function openLead(id){
   $('detail').innerHTML = `
   <button class="btn ghost small" id="back" style="margin-bottom:.8rem">← Zurück</button>
   <div class="card">
-    <h3 class="big">${esc(l.firma)}</h3>
+    <h3 class="big">${esc(l.firma)}${ME.isAdmin?' <button type="button" class="link" id="editPen" title="Bearbeiten (nur Inhaber)" style="font-size:1rem;text-decoration:none">✏️</button>':''}</h3>
     <div class="meta" style="color:var(--txt2);font-size:.88rem">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}</div>
     ${l.ansprechpartner?`<p style="margin-top:.6rem"><b>👤 Ansprechpartner:</b> ${esc(l.ansprechpartner)}</p>`:'<p style="margin-top:.6rem;color:var(--txt2)">👤 Ansprechpartner: noch unbekannt – beim Anruf erfragen</p>'}
     ${l.telefon?`<p style="margin-top:.7rem"><a href="tel:${esc(l.telefon.replace(/[^+\d]/g,''))}" class="big">📞 ${esc(l.telefon)}</a></p>`:''}
@@ -276,6 +276,15 @@ function openLead(id){
     <div id="pinNote"></div>
     ${l.ergebnisText?`<p style="margin-top:.5rem"><span class="chip gold">${esc(l.ergebnisText)}</span></p>`:''}
   </div>
+  ${ME.isAdmin ? `<div class="card hide" id="editBox">
+    <p class="big" style="margin-bottom:.7rem">Befund &amp; Argument bearbeiten (nur du)</p>
+    <div class="field"><label>Befund (was stimmt auf der Seite nicht)</label><textarea id="a_mangel" rows="4">${esc(splitMA(l).b)}</textarea></div>
+    <div class="field"><label>Argument (warum bei mir kaufen)</label><textarea id="a_arg" rows="4">${esc(splitMA(l).a)}</textarea></div>
+    <div class="field"><label>Herkunft der Daten (für DSGVO-Auskunft)</label><input id="a_herk" value="${esc(l.herkunft||'Öffentliche Quellen: Webseite des Unternehmens, Google Maps')}"></div>
+    <button class="btn" id="a_save">Änderungen speichern</button>
+    ${l.sperre ? '<button class="btn ghost" id="a_unlock" style="margin-top:.6rem">Sperre aufheben (wieder für Toni möglich)</button>' : '<button class="btn ghost" id="a_lock" style="margin-top:.6rem">Nur für mich – für Toni sperren</button>'}
+    <div id="aMsg" class="msg"></div>
+  </div>` : ''}
   ${!l.freigegeben ? (ME.isAdmin && !l.sperre ? '<button class="btn" id="frei">Für Toni freigeben</button>' : '') :
     taken ? `<div class="msg err">Wird gerade von ${esc(l.reservedByEmail)} bearbeitet.</div>` :
     !isMine ? '<button class="btn" id="claim">Übernehmen – jetzt anrufen</button>' : ''}
@@ -292,6 +301,10 @@ function openLead(id){
       <div class="field"><label>Ansprechpartner</label><input id="d_ap" value="${esc(l.ansprechpartner||'')}"></div>
       <div class="field"><label>Telefon</label><input id="d_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
     </div>
+    <div class="row">
+      <div class="field"><label>Telefon 2 (Mobil)</label><input id="d_tel2" value="${esc(l.telefon2||'')}" inputmode="tel"></div>
+      <div class="field"><label>E-Mail</label><input id="d_mail" type="email" value="${esc(l.email||'')}" inputmode="email"></div>
+    </div>
     <div id="blkRR" class="hide">
       <div class="row"><div class="field"><label>Rückruf am</label><input type="date" id="d_rr"></div><div class="field"><label>Uhrzeit</label><input type="time" id="d_rrt" value="10:00"></div></div>
       <p class="note" style="margin-top:0">${ME.isAdmin ? 'Kommt in deinen Google-Kalender (mit Kollisionsprüfung).' : 'Du bekommst ca. 30 Minuten vorher eine Erinnerung per E-Mail.'}</p>
@@ -299,32 +312,19 @@ function openLead(id){
     <div id="blkT" class="hide">
       <div class="field"><label>Tag (Mo–Fr)</label><select id="t_day"></select></div>
       <div class="slots" id="t_slots"></div>
-      <div class="field"><label>E-Mail des Kunden (optional, für Bestätigung)</label><input id="t_mail" type="email" inputmode="email"></div>
-      <p class="note" style="margin-top:0">Der Termin landet direkt in Yves' Kalender (20 Min., Telefon).</p>
+      <p class="note" style="margin-top:0">Der Termin landet direkt in Yves' Kalender (20 Min., Telefon). Mit E-Mail oben bekommt der Kunde eine Bestätigung.</p>
     </div>
     <div class="field"><label>Notiz</label><textarea id="d_note" placeholder="Was wurde besprochen?"></textarea></div>
     <button class="btn" id="saveAll">Speichern</button>
     <div id="rMsg" class="msg"></div>
   </div>
   ${isMine ? '<button class="btn ghost" id="rel">Adresse wieder freigeben</button>' : ''}` : ''}
-  ${ME.isAdmin ? `<div class="card">
-    <p class="big" style="margin-bottom:.7rem">Inhaber: Adresse bearbeiten</p>
-    <div class="field"><label>Befund (was stimmt auf der Seite nicht)</label><textarea id="a_mangel" rows="4">${esc(splitMA(l).b)}</textarea></div>
-    <div class="field"><label>Argument (warum bei mir kaufen)</label><textarea id="a_arg" rows="4">${esc(splitMA(l).a)}</textarea></div>
-    <div class="row">
-      <div class="field"><label>Telefon 2 (Mobil/Chef)</label><input id="a_tel2" value="${esc(l.telefon2||'')}" inputmode="tel"></div>
-      <div class="field"><label>E-Mail</label><input id="a_mail" type="email" value="${esc(l.email||'')}" inputmode="email"></div>
-    </div>
-    <div class="field"><label>Herkunft der Daten</label><input id="a_herk" value="${esc(l.herkunft||'Öffentliche Quellen: Webseite des Unternehmens, Google Maps')}"></div>
-    <button class="btn" id="a_save">Änderungen speichern</button>
-    ${l.sperre ? '<button class="btn ghost" id="a_unlock" style="margin-top:.6rem">Sperre aufheben (wieder für Toni möglich)</button>' : '<button class="btn ghost" id="a_lock" style="margin-top:.6rem">Nur für mich – für Toni sperren</button>'}
-    <div id="aMsg" class="msg"></div>
-  </div>` : ''}
   <div class="card"><p class="big" style="margin-bottom:.6rem">Verlauf (wer hat was wann gemacht)</p><div id="logList" class="note">Lade…</div></div>`;
   view('detail');
   loadLog(l.id);
   initForm();
-  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, telefon2:$('a_tel2').value, email:$('a_mail').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
+  if ($('editPen')) $('editPen').onclick = () => $('editBox').classList.toggle('hide');
+  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
   $('back').onclick = () => { view('app'); renderTabs(); renderList(); };
@@ -351,9 +351,9 @@ async function saveAll(){
   if (ERG === 'termin') return book();
   if (!ERG) {
     const n = $('d_note').value.trim();
-    const apNeu = $('d_ap').value.trim() !== (CUR.ansprechpartner||'') || $('d_tel').value.trim() !== (CUR.telefon||'');
+    const apNeu = $('d_ap').value.trim() !== (CUR.ansprechpartner||'') || $('d_tel').value.trim() !== (CUR.telefon||'') || $('d_tel2').value.trim() !== (CUR.telefon2||'') || $('d_mail').value.trim() !== (CUR.email||'');
     if (!n && !apNeu) return dlg('Bitte eine Notiz schreiben oder oben auswählen, was passiert ist.');
-    try { await call('partnerNote')({ leadId:CUR.id, notiz:n, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value }); await dlg('✓ Gespeichert.'); await load(); openLead(CUR.id); }
+    try { await call('partnerNote')({ leadId:CUR.id, notiz:n, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, telefon2:$('d_tel2').value, email:$('d_mail').value }); await dlg('✓ Gespeichert.'); await load(); openLead(CUR.id); }
     catch(e){ await dlg('⚠ Nicht gespeichert.\n\n' + fehler(e)); }
     return;
   }
@@ -382,7 +382,7 @@ async function result(r, ueberschreiben){
   if (r === 'nicht_mehr_anrufen' && !(await dlg('Diese Firma dauerhaft auf die Sperrliste setzen?','Ja, sperren',true))) return;
   if (r === 'rueckruf' && !$('d_rr').value) return msg($('rMsg'), 'Bitte das Rückruf-Datum wählen.');
   try {
-    const res = await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00', ueberschreiben: !!ueberschreiben });
+    const res = await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, telefon2:$('d_tel2').value, email:$('d_mail').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00', ueberschreiben: !!ueberschreiben });
     const k = res.data && res.data.kalender;
     if (r === 'rueckruf') await dlg(k === 'ok' ? '✓ Rückruf gespeichert und in deinen Google-Kalender eingetragen.' : k === 'erinnerung' ? '✓ Rückruf vorgemerkt. Du siehst ihn oben in der Liste und bekommst ca. 30 Minuten vorher eine E-Mail.' : '⚠ Rückruf gespeichert, aber NICHT im Kalender: ' + k);
     await load(); view('app'); renderTabs(); renderList();
@@ -427,7 +427,7 @@ async function book(){
   if (!SEL) return dlg('Bitte eine Uhrzeit auswählen.');
   if (($('d_ap').value||'').trim().length < 2) return dlg('Bitte den Ansprechpartner eintragen.');
   try {
-    const br = await call('partnerBook')({ leadId:CUR.id, date:$('t_day').value, time:SEL, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, email:$('t_mail').value, notiz:$('d_note').value });
+    const br = await call('partnerBook')({ leadId:CUR.id, date:$('t_day').value, time:SEL, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, email:$('d_mail').value, telefon2:$('d_tel2').value, notiz:$('d_note').value });
     const bk = br.data && br.data.kalender;
     await dlg(bk === 'ok' ? '✓ Termin gespeichert und in Yves\' Kalender eingetragen.' : '⚠ Termin gespeichert, aber NICHT im Kalender: ' + bk);
     await load(); view('app'); renderTabs(); renderList();

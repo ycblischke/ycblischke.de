@@ -493,6 +493,9 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const notiz = str(req.data.notiz, 1000);
   const ansprech = str(req.data.ansprechpartner, 120);
   const telefon = str(req.data.telefon, 60);
+  const telefon2 = str(req.data.telefon2, 60);
+  const email = str(req.data.email, 160).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError('invalid-argument', 'Ungültige E-Mail.');
   const rueckruf = /^\d{4}-\d{2}-\d{2}$/.test(String(req.data.rueckrufDatum || '')) ? req.data.rueckrufDatum : null;
   const rzeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(req.data.rueckrufZeit || '')) ? req.data.rueckrufZeit : '10:00';
   const ref = db.collection('partnerLeads').doc(id);
@@ -515,11 +518,13 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
     const upd = { versuche, status: ergebnis === 'nicht_mehr_anrufen' ? 'gesperrt' : (ergebnis === 'angerufen' ? 'anruf_' + Math.min(versuche, 3) : ergebnis), ergebnisText: etext, rueckrufDatum: ergebnis === 'rueckruf' ? rueckruf : null, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
     if (ansprech) upd.ansprechpartner = ansprech;
     if (telefon) upd.telefon = telefon;
+    if (telefon2) upd.telefon2 = telefon2;
+    if (email) upd.email = email;
     if (ergebnis === 'nicht_mehr_anrufen') {
       upd.reservedBy = null; upd.reservedByEmail = null;
       t.set(db.collection('dnc').doc(id), { firma: d.firma || '', telefon: telefon || d.telefon || '', createdAt: admin.firestore.FieldValue.serverTimestamp(), by: me.email });
     }
-    const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
+    const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon, telefon2: upd.telefon2 !== undefined ? upd.telefon2 : d.telefon2, email: upd.email !== undefined ? upd.email : d.email });
     if (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) { upd.sperre = true; upd.freigegeben = false; }   // echtes Gespräch beim Inhaber -> aus Tonis Liste (nicht bei Anrufversuchen)   // vom Inhaber bearbeitet -> aus Tonis Liste
     if (ergebnis === 'rueckruf') {
       upd.rueckrufZeit = rzeit; upd.rueckrufBy = me.email;
@@ -624,7 +629,7 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
     firma = d.firma || ''; oldBooking = d.status === 'termin' ? (d.bookingId || null) : null;
     t.set(bRef, { date, time, name: `${firma} – ${ansprech}`, email: email || '', phone: telefon, status: 'confirmed', cancelToken, source: 'partner', leadId: id, bookedBy: me.email, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     logTx(t, leadRef, me, 'Termin vereinbart', `${date} ${time} · Ansprechpartner ${ansprech} · Tel ${telefon}${notiz ? ' · ' + notiz : ''}`);
-    t.update(leadRef, { status: 'termin', ergebnisText: 'Termin vereinbart', terminDate: date, terminTime: time, ansprechpartner: ansprech, telefon, bookingId: bRef.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+    t.update(leadRef, { status: 'termin', ergebnisText: 'Termin vereinbart', terminDate: date, terminTime: time, ansprechpartner: ansprech, telefon, ...(req.data.telefon2 ? { telefon2: str(req.data.telefon2, 60) } : {}), ...(email ? { email } : {}), bookingId: bRef.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
     t.set(leadRef.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis: 'termin', ergebnisText: `Termin ${date} ${time}`, notiz, rueckrufDatum: null });
   });
 
@@ -706,6 +711,8 @@ exports.partnerNote = onCall({}, async (req) => {
   const me = partnerCheck(req);
   const id = str(req.data && req.data.leadId, 80), notiz = str(req.data && req.data.notiz, 1000);
   const ansprech = str(req.data && req.data.ansprechpartner, 120), telefon = str(req.data && req.data.telefon, 60);
+  const telefon2 = str(req.data && req.data.telefon2, 60), email = str(req.data && req.data.email, 160).toLowerCase();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError('invalid-argument', 'Ungültige E-Mail.');
   if (!id) throw new HttpsError('invalid-argument', 'Adresse fehlt.');
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
@@ -715,7 +722,9 @@ exports.partnerNote = onCall({}, async (req) => {
     const d = s.data(); const upd = {};
     if (ansprech) upd.ansprechpartner = ansprech;
     if (telefon) upd.telefon = telefon;
-    const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
+    if (telefon2) upd.telefon2 = telefon2;
+    if (email) upd.email = email;
+    const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon, telefon2: upd.telefon2 !== undefined ? upd.telefon2 : d.telefon2, email: upd.email !== undefined ? upd.email : d.email });
     if (!notiz && !aend) throw new HttpsError('invalid-argument', 'Bitte eine Notiz eingeben.');
     if (aend) { t.update(ref, upd); logTx(t, ref, me, 'Daten geändert', aend); }
     if (notiz) logTx(t, ref, me, 'Notiz', notiz);
