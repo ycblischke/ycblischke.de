@@ -46,6 +46,14 @@ button{font:inherit;cursor:pointer;border:0}
 .slot.on{background:var(--gold);color:#1b1406;border-color:var(--gold);font-weight:700}
 .slot:disabled{opacity:.35;text-decoration:line-through;cursor:default}
 .hide{display:none!important}
+#busy{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9998}
+#busy.on{display:flex}
+.spin{width:46px;height:46px;border:4px solid rgba(255,255,255,.25);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999;padding:1rem}
+#dlg.on{display:flex}
+#dlg .box{background:#1d1a24;border:1px solid var(--glass-b);border-radius:16px;padding:1.2rem;max-width:380px;width:100%}
+#dlg p{white-space:pre-line;margin-bottom:.8rem;line-height:1.45}
 a{color:var(--gold-lt)}
 .big{font-size:1.05rem;font-weight:700}
 .empty{color:var(--txt2);text-align:center;padding:1.5rem 0;font-size:.92rem}
@@ -56,13 +64,19 @@ a{color:var(--gold-lt)}
 <h1>Partner-Bereich</h1>
 <p class="sub">Adressen, Anrufe und Termine für Yves Claudio Blischke</p>
 
+<div id="busy"><div class="spin"></div></div>
+<div id="dlg"><div class="box"><p id="dlgT"></p><button class="btn" id="dlgY">OK</button><button class="btn ghost" id="dlgN">Abbrechen</button></div></div>
+
 <!-- Login -->
 <div id="login" class="card hide">
   <div class="field"><label for="em">E-Mail</label><input id="em" type="email" autocomplete="username" inputmode="email"></div>
-  <div class="field"><label for="pw">Passwort</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="pw" id="pwL">Passwort</label><input id="pw" type="password" autocomplete="current-password"></div>
+  <div class="field hide" id="pw2F"><label for="pw2">Passwort wiederholen</label><input id="pw2" type="password" autocomplete="new-password"></div>
+  <p class="note hide" id="firstNote">Erstmals hier? Wähle jetzt dein Passwort. Danach schicken wir dir einen Link zur Bestätigung deiner E-Mail.</p>
   <button class="btn" id="btnLogin">Anmelden</button>
+  <button class="btn" id="btnFirst" style="display:none">Passwort festlegen</button>
   <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
-    <button class="link" id="btnReg">Erstmals hier? Konto anlegen</button>
+    <button class="link" id="btnReg">Erstmals hier? Passwort festlegen</button>
     <button class="link" id="btnReset">Passwort vergessen</button>
   </div>
   <div id="loginMsg" class="msg"></div>
@@ -71,7 +85,7 @@ a{color:var(--gold-lt)}
 <!-- E-Mail bestätigen -->
 <div id="verify" class="card hide">
   <p class="big">Bitte E-Mail bestätigen</p>
-  <p class="sub" style="margin-top:.4rem">Wir haben dir einen Link geschickt. Nach dem Klick auf den Link hier „Weiter“ tippen.</p>
+  <p class="sub" style="margin-top:.4rem">Wir haben dir einen Link per E-Mail geschickt (auch im Spam-Ordner nachsehen). Nach dem Klick auf den Link hier „Weiter“ tippen.</p>
   <button class="btn" id="btnVerified">Weiter</button>
   <button class="btn ghost" id="btnResend">Link erneut senden</button>
   <div id="verMsg" class="msg"></div>
@@ -112,7 +126,19 @@ import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWith
 const app = initializeApp({ apiKey:'AIzaSyBrvD3hMdXtiaEhqZ4V4ryj5Ta4MDIQ8sQ', authDomain:'ycblischke-webseite.firebaseapp.com', projectId:'ycblischke-webseite' });
 const auth = getAuth(app);
 const fns = getFunctions(app, 'europe-west3');
-const call = n => httpsCallable(fns, n);
+let BUSY = 0;
+const busyEl = () => document.getElementById('busy');
+function busy(on){ BUSY = Math.max(0, BUSY + (on?1:-1)); busyEl().classList.toggle('on', BUSY>0); }
+const call = n => async d => { busy(true); try { return await httpsCallable(fns, n)(d); } finally { busy(false); } };
+async function wrap(fn){ busy(true); try { return await fn(); } finally { busy(false); } }
+function dlg(text, ja, nein){ return new Promise(res => {
+  document.getElementById('dlgT').textContent = text;
+  const y = document.getElementById('dlgY'), n = document.getElementById('dlgN'), box = document.getElementById('dlg');
+  y.textContent = ja || 'OK'; n.style.display = nein ? '' : 'none';
+  const close = v => { box.classList.remove('on'); res(v); };
+  y.onclick = () => close(true); n.onclick = () => close(false);
+  box.classList.add('on');
+}); }
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function view(v){ ['login','verify','noaccess','app','detail'].forEach(x=>$(x).classList.add('hide')); $(v).classList.remove('hide'); }
@@ -131,24 +157,34 @@ function authFehler(e){
 let ME = null, LEADS = [], TAB = 'neu', CUR = null;
 
 /* ---------- Login ---------- */
+let FIRST = false;
+function setFirst(on){ FIRST = on;
+  $('pw2F').classList.toggle('hide', !on); $('firstNote').classList.toggle('hide', !on);
+  $('btnLogin').style.display = on ? 'none' : ''; $('btnFirst').style.display = on ? '' : 'none';
+  $('btnReg').textContent = on ? 'Ich habe schon ein Passwort – anmelden' : 'Erstmals hier? Passwort festlegen';
+  $('pwL').textContent = on ? 'Neues Passwort (mind. 6 Zeichen)' : 'Passwort';
+  $('pw').autocomplete = on ? 'new-password' : 'current-password'; $('loginMsg').className = 'msg';
+}
 $('btnLogin').onclick = async () => {
-  try { await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+  try { await wrap(() => signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value)); }
   catch(e){ msg($('loginMsg'), authFehler(e)); }
 };
-$('btnReg').onclick = async () => {
+$('btnReg').onclick = () => setFirst(!FIRST);
+$('btnFirst').onclick = async () => {
+  if ($('pw').value !== $('pw2').value) return msg($('loginMsg'), 'Die beiden Passwörter sind nicht gleich.');
   try {
-    const u = await createUserWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value);
-    await sendEmailVerification(u.user);
+    await wrap(async () => { const u = await createUserWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); await sendEmailVerification(u.user); });
+    setFirst(false);
   } catch(e){ msg($('loginMsg'), authFehler(e)); }
 };
 $('btnReset').onclick = async () => {
   const e = $('em').value.trim();
   if (!e) return msg($('loginMsg'), 'Bitte oben die E-Mail eintragen.');
-  try { await sendPasswordResetEmail(auth, e); msg($('loginMsg'), 'Wir haben dir einen Link zum Neusetzen des Passworts geschickt.', true); }
+  try { await wrap(() => sendPasswordResetEmail(auth, e)); msg($('loginMsg'), 'Wir haben dir einen Link zum Neusetzen des Passworts geschickt.', true); }
   catch(er){ msg($('loginMsg'), authFehler(er)); }
 };
-$('btnResend').onclick = async () => { try { await sendEmailVerification(auth.currentUser); msg($('verMsg'), 'Link wurde erneut gesendet.', true); } catch(e){ msg($('verMsg'), authFehler(e)); } };
-$('btnVerified').onclick = async () => { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); load(); };
+$('btnResend').onclick = async () => { try { await wrap(() => sendEmailVerification(auth.currentUser)); msg($('verMsg'), 'Link wurde erneut gesendet.', true); } catch(e){ msg($('verMsg'), authFehler(e)); } };
+$('btnVerified').onclick = async () => { await wrap(async () => { await auth.currentUser.reload(); await auth.currentUser.getIdToken(true); }); load(); };
 const out = () => signOut(auth);
 $('btnOut').onclick = out; $('btnOut2').onclick = out;
 
@@ -284,13 +320,13 @@ function openLead(id){
   <div class="card"><p class="big" style="margin-bottom:.6rem">Verlauf (wer hat was wann gemacht)</p><div id="logList" class="note">Lade…</div></div>`;
   view('detail');
   loadLog(l.id);
-  if ($('d_notebtn')) $('d_notebtn').onclick = async () => { const n = $('d_note').value.trim(); if (!n) return; try { await call('partnerNote')({ leadId:l.id, notiz:n }); $('d_note').value=''; loadLog(l.id); } catch(e){ alert(fehler(e)); } };
+  if ($('d_notebtn')) $('d_notebtn').onclick = async () => { const n = $('d_note').value.trim(); if (!n) return; try { await call('partnerNote')({ leadId:l.id, notiz:n }); $('d_note').value=''; loadLog(l.id); } catch(e){ await dlg(fehler(e)); } };
   if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
   $('back').onclick = () => { view('app'); renderTabs(); renderList(); };
   if ($('frei')) $('frei').onclick = async () => { await call('adminFreigabe')({ ids:[l.id], freigegeben:true }); await load(); openLead(l.id); };
-  if ($('claim')) $('claim').onclick = async () => { try { await call('partnerClaim')({ leadId:l.id }); await load(); openLead(l.id); } catch(e){ alert(fehler(e)); await load(); } };
+  if ($('claim')) $('claim').onclick = async () => { try { await call('partnerClaim')({ leadId:l.id }); await load(); openLead(l.id); } catch(e){ await dlg(fehler(e)); await load(); } };
   if ($('rel')) $('rel').onclick = async () => { await call('partnerClaim')({ leadId:l.id, release:true }); await load(); view('app'); renderTabs(); renderList(); };
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => result(b.dataset.r));
   if ($('t_day')) initTermin();
@@ -304,16 +340,16 @@ async function loadLog(id){
   } catch(e){ const el=$('logList'); if (el) el.textContent = 'Verlauf nicht verfügbar: ' + fehler(e); }
 }
 async function result(r, ueberschreiben){
-  if (r === 'nicht_mehr_anrufen' && !confirm('Diese Firma dauerhaft auf die Sperrliste setzen?')) return;
+  if (r === 'nicht_mehr_anrufen' && !(await dlg('Diese Firma dauerhaft auf die Sperrliste setzen?','Ja, sperren',true))) return;
   if (r === 'rueckruf' && !$('d_rr').value) return msg($('rMsg'), 'Bitte das Rückruf-Datum wählen.');
   try {
     const res = await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00', ueberschreiben: !!ueberschreiben });
     const k = res.data && res.data.kalender;
-    if (r === 'rueckruf') alert(k === 'ok' ? '✓ Rückruf gespeichert und in deinen Google-Kalender eingetragen.' : k === 'erinnerung' ? '✓ Rückruf vorgemerkt. Du siehst ihn oben in der Liste und bekommst ca. 30 Minuten vorher eine E-Mail.' : '⚠ Rückruf gespeichert, aber NICHT im Kalender: ' + k);
+    if (r === 'rueckruf') await dlg(k === 'ok' ? '✓ Rückruf gespeichert und in deinen Google-Kalender eingetragen.' : k === 'erinnerung' ? '✓ Rückruf vorgemerkt. Du siehst ihn oben in der Liste und bekommst ca. 30 Minuten vorher eine E-Mail.' : '⚠ Rückruf gespeichert, aber NICHT im Kalender: ' + k);
     await load(); view('app'); renderTabs(); renderList();
   } catch(e){
     const t = (e && e.message) || '';
-    if (t.indexOf('KONFLIKT') >= 0) { if (confirm(t.replace(/^.*KONFLIKT: /, '') + '\n\nTrotzdem eintragen?')) return result(r, true); return; }
+    if (t.indexOf('KONFLIKT') >= 0) { if (await dlg(t.replace(/^.*KONFLIKT: /, '') + '\n\nTrotzdem eintragen?','Trotzdem eintragen',true)) return result(r, true); return; }
     msg($('rMsg'), fehler(e));
   }
 }
@@ -352,8 +388,9 @@ async function book(){
   if (($('d_ap').value||'').trim().length < 2) return msg($('tMsg'), 'Bitte oben den Ansprechpartner eintragen.');
   $('t_book').disabled = true;
   try {
-    await call('partnerBook')({ leadId:CUR.id, date:$('t_day').value, time:SEL, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, email:$('t_mail').value, notiz:$('d_note').value });
-    msg($('tMsg'), 'Termin eingetragen ✓', true);
+    const br = await call('partnerBook')({ leadId:CUR.id, date:$('t_day').value, time:SEL, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, email:$('t_mail').value, notiz:$('d_note').value });
+    const bk = br.data && br.data.kalender;
+    await dlg(bk === 'ok' ? '✓ Termin gespeichert und in Yves\' Kalender eingetragen.' : '⚠ Termin gespeichert, aber NICHT im Kalender: ' + bk);
     await load(); setTimeout(() => { view('app'); renderTabs(); renderList(); }, 1200);
   } catch(e){ msg($('tMsg'), fehler(e)); $('t_book').disabled = false; loadSlots(); }
 }

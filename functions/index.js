@@ -465,6 +465,22 @@ async function kalenderKonflikte(date, time, minuten, ignoreEventId) {
   return out;
 }
 
+// Alten Partner-Termin stornieren (Buchung + Kalendereintrag), wenn für dieselbe Adresse neu gebucht oder ein anderes Ergebnis gesetzt wird
+async function cancelOldBooking(bookingId, saKey, keepId) {
+  if (!bookingId || bookingId === keepId) return;
+  try {
+    const bRef = db.collection('bookings').doc(bookingId);
+    const b = await bRef.get();
+    if (!b.exists) return;
+    const x = b.data();
+    await bRef.update({ status: 'cancelled', cancelledAt: admin.firestore.FieldValue.serverTimestamp(), cancelledBy: 'partner-umbuchung' });
+    if (x.calEventId && saKey && saKey !== 'not-set') {
+      const calendar = google.calendar({ version: 'v3', auth: calendarAuth(saKey) });
+      try { await calendar.events.delete({ calendarId: CALENDAR_ID.value() || 'primary', eventId: x.calEventId }); } catch (e) { /* schon weg */ }
+    }
+  } catch (e) { console.error('Alt-Termin-Storno-Fehler:', e.message); }
+}
+
 exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const me = partnerCheck(req);
   const { leadId, ergebnis } = req.data || {};
@@ -490,7 +506,7 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
     const d = s.data();
     if (d.reservedBy !== me.uid && !me.isAdmin)
       throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
-    Object.assign(info, { firma: d.firma || '', tel: telefon || d.telefon || '', ap: ansprech || d.ansprechpartner || '', oldEv: d.rueckrufEventId || null });
+    Object.assign(info, { oldBooking: d.status === 'termin' ? (d.bookingId || null) : null, firma: d.firma || '', tel: telefon || d.telefon || '', ap: ansprech || d.ansprechpartner || '', oldEv: d.rueckrufEventId || null });
     const upd = { status: ergebnis === 'nicht_mehr_anrufen' ? 'gesperrt' : ergebnis, ergebnisText: ERGEBNISSE[ergebnis], rueckrufDatum: ergebnis === 'rueckruf' ? rueckruf : null, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
     if (ansprech) upd.ansprechpartner = ansprech;
     if (telefon) upd.telefon = telefon;
@@ -510,6 +526,7 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
     logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum + ' ' + rzeit : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
   });
 
+  if (info.oldBooking) await cancelOldBooking(info.oldBooking, GOOGLE_SA_SECRET.value());
   // Rückruf in Yves' Google-Kalender eintragen (alter Eintrag wird ersetzt/entfernt)
   let kalender = 'kein Rückruf';
   const saKey = GOOGLE_SA_SECRET.value();
@@ -592,14 +609,14 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
   const leadRef = db.collection('partnerLeads').doc(id);
   const bRef = db.collection('bookings').doc(`${date}_${time.replace(':','')}`);
   const cancelToken = crypto.randomBytes(24).toString('hex');
-  let firma = '';
+  let firma = '', oldBooking = null;
   await db.runTransaction(async t => {
     const [ls, bs] = await Promise.all([t.get(leadRef), t.get(bRef)]);
     if (!ls.exists || (!ls.data().freigegeben && !me.isAdmin) || ls.data().status === 'gesperrt' || (ls.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     const d = ls.data();
     if (d.reservedBy !== me.uid && !me.isAdmin) throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
     if (bs.exists && bs.data().status === 'confirmed') throw new HttpsError('already-exists', 'Dieser Termin ist leider schon vergeben.');
-    firma = d.firma || '';
+    firma = d.firma || ''; oldBooking = d.status === 'termin' ? (d.bookingId || null) : null;
     t.set(bRef, { date, time, name: `${firma} – ${ansprech}`, email: email || '', phone: telefon, status: 'confirmed', cancelToken, source: 'partner', leadId: id, bookedBy: me.email, createdAt: admin.firestore.FieldValue.serverTimestamp() });
     logTx(t, leadRef, me, 'Termin vereinbart', `${date} ${time} · Ansprechpartner ${ansprech} · Tel ${telefon}${notiz ? ' · ' + notiz : ''}`);
     t.update(leadRef, { status: 'termin', ergebnisText: 'Termin vereinbart', terminDate: date, terminTime: time, ansprechpartner: ansprech, telefon, bookingId: bRef.id, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
@@ -621,6 +638,8 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
   } catch (e) { console.error('Mail-Fehler (Buchung gespeichert):', e.message); }
 
   const saKey = GOOGLE_SA_SECRET.value();
+  await cancelOldBooking(oldBooking, saKey, bRef.id);
+  let kalender = 'FEHLER: Kalender nicht verbunden';
   if (saKey && saKey !== 'not-set') {
     const [h, mi] = time.split(':').map(Number);
     try {
@@ -636,10 +655,10 @@ exports.partnerBook = onCall({ secrets: [GMAIL_SECRET, GMAIL_USER_SECRET, GOOGLE
           reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 15 }] },
         },
       });
-      if (res.data.id) await bRef.update({ calEventId: res.data.id });
-    } catch (e) { console.error('Calendar-Fehler (Buchung gespeichert):', e.message); }
+      if (res.data.id) { await bRef.update({ calEventId: res.data.id }); kalender = 'ok'; }
+    } catch (e) { console.error('Calendar-Fehler (Buchung gespeichert):', e.message); kalender = 'FEHLER: ' + e.message; }
   }
-  return {};
+  return { kalender };
 });
 
 // Nur Admin: Adressen importieren / freigeben
