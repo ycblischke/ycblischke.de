@@ -110,6 +110,7 @@ a{color:var(--gold-lt)}
     <p class="note" style="margin:.3rem 0 .6rem">Eine Firma pro Zeile, getrennt mit Semikolon: Firma; Ort; Telefon; Webseite; Branche; Mangel; Ansprechpartner</p>
     <textarea id="imp" style="min-height:110px"></textarea>
     <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-size:.88rem"><input id="impFrei" type="checkbox" style="width:auto"> gleich für Toni freigeben</label>
+    <label style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0;font-size:.88rem"><input id="impBrief" type="checkbox" style="width:auto"> Briefe-Liste (nur für mich, nie für Toni)</label>
     <button class="btn" id="btnImp">Importieren</button>
     <div id="impMsg" class="msg"></div>
   </div>
@@ -215,8 +216,10 @@ const TABS = [
   ['mine','Meine', l => mine(l) && !['termin','kein_interesse','gesperrt'].includes(l.status)],
   ['rueck','Rückrufe', l => l.status === 'rueckruf'],
   ['termin','Termine', l => l.status === 'termin'],
+  ['brief','Briefe', l => l.brief],
   ['alle','Alle', l => true],
 ];
+const tabsFor = () => TABS.filter(t => t[0] !== 'brief' || (ME && ME.isAdmin));
 function renderRR(){
   const el = $('rrBox'); if (!el) return;
   const mineRR = LEADS.filter(l => l.status === 'rueckruf' && l.rueckrufDatum && l.rueckrufBy === ME.email)
@@ -232,7 +235,7 @@ function renderRR(){
   el.querySelectorAll('.lead').forEach(c => c.onclick = () => openLead(c.dataset.id));
 }
 function renderTabs(){
-  $('tabs').innerHTML = TABS.map(([k,t,f]) => `<button class="tab ${TAB===k?'on':''}" data-k="${k}">${t} (${LEADS.filter(f).length})</button>`).join('');
+  $('tabs').innerHTML = tabsFor().map(([k,t,f]) => `<button class="tab ${TAB===k?'on':''}" data-k="${k}">${t} (${LEADS.filter(f).length})</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { TAB = b.dataset.k; renderTabs(); renderList(); });
 }
 $('q').oninput = renderList;
@@ -249,7 +252,7 @@ function renderList(){
     });
   if (!rows.length) { $('list').innerHTML = '<div class="empty">Keine Einträge.</div>'; return; }
   $('list').innerHTML = rows.map(l => `<div class="card lead" data-id="${esc(l.id)}">
-    <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.sperre?'<span class="chip bad">nur Inhaber</span>':(l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>')}</h3>
+    <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.brief?'<span class="chip">✉️ Brief'+(l.briefAm?' '+esc(l.briefAm.split('-').reverse().slice(0,2).join('.')):'')+'</span>':''}${l.sperre?'<span class="chip bad">nur Inhaber</span>':(l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>')}</h3>
     <div class="meta">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}${l.terminDate?` · Termin ${esc(l.terminDate)} ${esc(l.terminTime||'')}`:''}${l.rueckrufDatum?` · Rückruf ${esc(l.rueckrufDatum)}`:''}</div>
     ${l.ansprechpartner?`<div class="meta" style="margin-top:.25rem">👤 ${esc(l.ansprechpartner)}</div>`:''}
     ${(()=>{const x=splitMA(l);return x.b?`<div class="mangel" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.b)}</div>`:'';})()}
@@ -437,9 +440,9 @@ async function book(){
 /* ---------- Import (nur Inhaber) ---------- */
 $('btnImp').onclick = async () => {
   const leads = $('imp').value.split('\n').map(z => z.split(';').map(x => x.trim())).filter(c => c[0])
-    .map(c => ({ firma:c[0], ort:c[1], telefon:c[2], webseite:c[3], branche:c[4], mangel:c[5], ansprechpartner:c[6] }));
+    .map(c => ({ firma:c[0], ort:c[1], telefon:c[2], webseite:c[3], branche:c[4], mangel:c[5], ansprechpartner:c[6], notiz:c[7], briefAm:c[8] }));
   if (!leads.length) return msg($('impMsg'), 'Nichts zum Importieren.');
-  try { const r = await call('adminImportLeads')({ leads, freigegeben: $('impFrei').checked }); msg($('impMsg'), r.data.importiert + ' Adressen importiert.', true); $('imp').value=''; await load(); }
+  try { const r = await call('adminImportLeads')({ leads, freigegeben: $('impFrei').checked, brief: $('impBrief').checked }); msg($('impMsg'), r.data.importiert + ' Adressen importiert.', true); $('imp').value=''; await load(); }
   catch(e){ msg($('impMsg'), fehler(e)); }
 };
 </script>
