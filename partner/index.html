@@ -350,7 +350,9 @@ async function result(r, ueberschreiben){
   } catch(e){
     const t = (e && e.message) || '';
     if (t.indexOf('KONFLIKT') >= 0) { if (await dlg(t.replace(/^.*KONFLIKT: /, '') + '\n\nTrotzdem eintragen?','Trotzdem eintragen',true)) return result(r, true); return; }
+    console.error('partnerResult', e);
     msg($('rMsg'), fehler(e));
+    await dlg('⚠ Nicht gespeichert.\n\n' + fehler(e) + '\n(Code: ' + ((e && e.code) || '?') + ')');
   }
 }
 
@@ -392,7 +394,7 @@ async function book(){
     const bk = br.data && br.data.kalender;
     await dlg(bk === 'ok' ? '✓ Termin gespeichert und in Yves\' Kalender eingetragen.' : '⚠ Termin gespeichert, aber NICHT im Kalender: ' + bk);
     await load(); setTimeout(() => { view('app'); renderTabs(); renderList(); }, 1200);
-  } catch(e){ msg($('tMsg'), fehler(e)); $('t_book').disabled = false; loadSlots(); }
+  } catch(e){ console.error('partnerBook', e); msg($('tMsg'), fehler(e)); await dlg('⚠ Termin nicht gespeichert.\n\n' + fehler(e) + '\n(Code: ' + ((e && e.code) || '?') + ')'); $('t_book').disabled = false; loadSlots(); }
 }
 
 /* ---------- Import (nur Inhaber) ---------- */
