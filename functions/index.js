@@ -685,12 +685,25 @@ exports.adminImportLeads = onCall({}, async (req) => {
     const dnc = await db.collection('dnc').doc(key).get();
     if (dnc.exists) continue;
     const exist = await db.collection('partnerLeads').doc(key).get();
-    if (exist.exists) continue;   // bestehende Adressen nie überschreiben/zurücksetzen
+    // Briefe-Liste: Rückruf-Termin (Datum/Zeit/Kalender-ID) darf auch bei schon importierten Briefe-Adressen nachgetragen werden
+    const rrDat = /^\d{4}-\d{2}-\d{2}$/.test(String(l.rueckrufDatum || '')) ? l.rueckrufDatum : null;
+    const rrZeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(l.rueckrufZeit || '')) ? l.rueckrufZeit : '10:00';
+    const rrFelder = () => ({ status: 'rueckruf', ergebnisText: 'Rückruf (Zusage der Firma)', rueckrufDatum: rrDat, rueckrufZeit: rrZeit, rueckrufBy: me.email,
+      rueckrufTs: admin.firestore.Timestamp.fromDate(berlinToUTC(rrDat, rrZeit)), rueckrufMailSent: false, rueckrufEventId: str(l.rueckrufEventId, 120) || null });
+    if (exist.exists) {
+      if (brief && rrDat && exist.data().brief && exist.data().status !== 'rueckruf') {
+        await exist.ref.update({ ...rrFelder(), updatedAt: TS() });
+        await exist.ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Rückruf eingetragen', text: `${rrDat} ${rrZeit} (Zusage der Firma, aus Briefe-Liste)` });
+        n++;
+      }
+      continue;   // sonst: bestehende Adressen nie überschreiben/zurücksetzen
+    }
     await db.collection('partnerLeads').doc(key).set({
       firma, ort: str(l.ort, 80), telefon: str(l.telefon, 60), webseite: str(l.webseite, 200), branche: str(l.branche, 80),
       mangel: str(String(l.mangel || '').split(/\s*Argument:\s*/)[0], 600), argument: str(String(l.mangel || '').split(/\s*Argument:\s*/).slice(1).join(' '), 600), ansprechpartner: str(l.ansprechpartner, 120), notiz: str(l.notiz, 600),
       ...(brief ? { brief: true, briefAm: str(l.briefAm, 20), sperre: true } : {}),
-      freigegeben: brief ? false : freigeben, status: 'neu', reservedBy: null, reservedByEmail: null, createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      ...(brief && rrDat ? rrFelder() : {}),
+      freigegeben: brief ? false : freigeben, status: (brief && rrDat) ? 'rueckruf' : 'neu', reservedBy: null, reservedByEmail: null, createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
     await db.collection('partnerLeads').doc(key).collection('log').add({ ts: TS(), by: me.email, aktion: 'importiert', text: brief ? 'Import (Briefe-Liste, nur Inhaber)' : (freigeben ? 'Import (freigegeben)' : 'Import (nicht freigegeben)') });
     n++;

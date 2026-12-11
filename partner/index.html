@@ -440,7 +440,7 @@ async function book(){
 /* ---------- Import (nur Inhaber) ---------- */
 $('btnImp').onclick = async () => {
   const leads = $('imp').value.split('\n').map(z => z.split(';').map(x => x.trim())).filter(c => c[0])
-    .map(c => ({ firma:c[0], ort:c[1], telefon:c[2], webseite:c[3], branche:c[4], mangel:c[5], ansprechpartner:c[6], notiz:c[7], briefAm:c[8] }));
+    .map(c => ({ firma:c[0], ort:c[1], telefon:c[2], webseite:c[3], branche:c[4], mangel:c[5], ansprechpartner:c[6], notiz:c[7], briefAm:c[8], rueckrufDatum:c[9], rueckrufZeit:c[10], rueckrufEventId:c[11] }));
   if (!leads.length) return msg($('impMsg'), 'Nichts zum Importieren.');
   try { const r = await call('adminImportLeads')({ leads, freigegeben: $('impFrei').checked, brief: $('impBrief').checked }); msg($('impMsg'), r.data.importiert + ' Adressen importiert.', true); $('imp').value=''; await load(); }
   catch(e){ msg($('impMsg'), fehler(e)); }
