@@ -274,36 +274,30 @@ function openLead(id){
     !isMine ? '<button class="btn" id="claim">Übernehmen – jetzt anrufen</button>' : ''}
   ${(l.freigegeben || ME.isAdmin) && can ? `
   <div class="card">
-    <p class="big" style="margin-bottom:.4rem">Status / Ergebnis</p>
-    <p class="note" style="margin:0 0 .7rem">Aktuell: <b>${esc(l.ergebnisText||STAT[l.status]||l.status)}</b> – tippe auf den neuen Stand:</p>
-    <div class="row" style="margin-bottom:.4rem">
-      <button class="btn ghost" data-r="anruf_1">1. Anruf</button>
-      <button class="btn ghost" data-r="anruf_2">2. Anruf</button>
-      <button class="btn ghost" data-r="anruf_3">3. Anruf</button>
+    <p class="big" style="margin-bottom:.4rem">Gespräch eintragen</p>
+    <p class="note" style="margin:0 0 .7rem">Aktuell: <b>${esc(l.ergebnisText||STAT[l.status]||l.status)}</b></p>
+    <div class="field"><label>Was ist passiert?</label>
+      <div class="erg" id="ergChips" style="display:grid;grid-template-columns:1fr 1fr;gap:.4rem">
+        ${[['anruf_1','1. Anruf'],['anruf_2','2. Anruf'],['anruf_3','3. Anruf'],['nicht_erreicht','Nicht erreicht'],['rueckruf','Rückruf'],['termin','Termin vereinbart'],['kein_interesse','Kein Interesse'],['nicht_mehr_anrufen','Nicht mehr anrufen'],['notiz','Nur Notiz']].map(([k,t]) => `<button type="button" class="slot" data-e="${k}">${t}</button>`).join('')}
+      </div>
     </div>
     <div class="row">
       <div class="field"><label>Ansprechpartner</label><input id="d_ap" value="${esc(l.ansprechpartner||'')}"></div>
       <div class="field"><label>Telefon</label><input id="d_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
     </div>
-    <div class="field"><label>Notiz</label><textarea id="d_note" placeholder="Was wurde besprochen?"></textarea></div>
-    <button class="btn ghost small" id="d_notebtn" style="margin-bottom:.8rem">Nur Notiz speichern</button>
-    <div class="row">
-      <button class="btn ghost" data-r="nicht_erreicht">Nicht erreicht</button>
-      <button class="btn ghost" data-r="kein_interesse">Kein Interesse</button>
+    <div id="blkRR" class="hide">
+      <div class="row"><div class="field"><label>Rückruf am</label><input type="date" id="d_rr"></div><div class="field"><label>Uhrzeit</label><input type="time" id="d_rrt" value="10:00"></div></div>
+      <p class="note" style="margin-top:0">${ME.isAdmin ? 'Kommt in deinen Google-Kalender (mit Kollisionsprüfung).' : 'Du bekommst ca. 30 Minuten vorher eine Erinnerung per E-Mail.'}</p>
     </div>
-    <div class="row" style="margin-top:.7rem"><div class="field"><label>Rückruf am</label><input type="date" id="d_rr"></div><div class="field"><label>Uhrzeit</label><input type="time" id="d_rrt" value="10:00"></div></div>
-    <button class="btn ghost" data-r="rueckruf" style="margin-top:0">${ME.isAdmin ? 'Rückruf gewünscht – in den Kalender eintragen' : 'Rückruf vormerken (Erinnerung per E-Mail)'}</button>
-    <button class="btn ghost" data-r="nicht_mehr_anrufen" style="margin-top:.7rem;border-color:rgba(248,113,113,.5);color:#fecaca">Nicht mehr anrufen (Sperrliste)</button>
+    <div id="blkT" class="hide">
+      <div class="field"><label>Tag (Mo–Fr)</label><select id="t_day"></select></div>
+      <div class="slots" id="t_slots"></div>
+      <div class="field"><label>E-Mail des Kunden (optional, für Bestätigung)</label><input id="t_mail" type="email" inputmode="email"></div>
+      <p class="note" style="margin-top:0">Der Termin landet direkt in Yves' Kalender (20 Min., Telefon).</p>
+    </div>
+    <div class="field"><label>Notiz</label><textarea id="d_note" placeholder="Was wurde besprochen?"></textarea></div>
+    <button class="btn" id="saveAll">Speichern</button>
     <div id="rMsg" class="msg"></div>
-  </div>
-  <div class="card">
-    <p class="big" style="margin-bottom:.7rem">Termin vereinbaren</p>
-    <div class="field"><label>Tag (Mo–Fr)</label><select id="t_day"></select></div>
-    <div class="slots" id="t_slots"></div>
-    <div class="field"><label>E-Mail des Kunden (optional, für Bestätigung)</label><input id="t_mail" type="email" inputmode="email"></div>
-    <button class="btn" id="t_book" disabled>Termin eintragen</button>
-    <div id="tMsg" class="msg"></div>
-    <p class="note">Der Termin landet direkt in Yves' Kalender (20 Min., Telefon).</p>
   </div>
   ${isMine ? '<button class="btn ghost" id="rel">Adresse wieder freigeben</button>' : ''}` : ''}
   ${ME.isAdmin ? `<div class="card">
@@ -321,7 +315,7 @@ function openLead(id){
   <div class="card"><p class="big" style="margin-bottom:.6rem">Verlauf (wer hat was wann gemacht)</p><div id="logList" class="note">Lade…</div></div>`;
   view('detail');
   loadLog(l.id);
-  if ($('d_notebtn')) $('d_notebtn').onclick = async () => { const n = $('d_note').value.trim(); if (!n) return; try { await call('partnerNote')({ leadId:l.id, notiz:n }); $('d_note').value=''; await loadLog(l.id); await dlg('✓ Notiz gespeichert. Du findest sie ganz unten im Verlauf.'); } catch(e){ await dlg(fehler(e)); } };
+  initForm();
   if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
@@ -329,8 +323,34 @@ function openLead(id){
   if ($('frei')) $('frei').onclick = async () => { await call('adminFreigabe')({ ids:[l.id], freigegeben:true }); await load(); openLead(l.id); };
   if ($('claim')) $('claim').onclick = async () => { try { await call('partnerClaim')({ leadId:l.id }); await load(); openLead(l.id); } catch(e){ await dlg(fehler(e)); await load(); } };
   if ($('rel')) $('rel').onclick = async () => { await call('partnerClaim')({ leadId:l.id, release:true }); await load(); view('app'); renderTabs(); renderList(); };
-  document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => result(b.dataset.r));
-  if ($('t_day')) initTermin();
+}
+
+
+let ERG = null, TERMIN_INIT = false;
+function initForm(){
+  ERG = null; TERMIN_INIT = false;
+  const chips = [...document.querySelectorAll('#ergChips [data-e]')];
+  chips.forEach(b => b.onclick = () => {
+    ERG = b.dataset.e; chips.forEach(x => x.classList.toggle('on', x === b));
+    $('blkRR').classList.toggle('hide', ERG !== 'rueckruf');
+    $('blkT').classList.toggle('hide', ERG !== 'termin');
+    if (ERG === 'termin' && !TERMIN_INIT) { TERMIN_INIT = true; initTermin(); }
+    $('rMsg').className = 'msg';
+  });
+  $('saveAll').onclick = saveAll;
+}
+async function saveAll(){
+  if (!ERG) return dlg('Bitte zuerst oben auswählen, was passiert ist (zum Beispiel „1. Anruf" oder „Nur Notiz").');
+  if (ERG === 'termin') return book();
+  if (ERG === 'notiz') {
+    const n = $('d_note').value.trim();
+    const apNeu = $('d_ap').value.trim() !== (CUR.ansprechpartner||'') || $('d_tel').value.trim() !== (CUR.telefon||'');
+    if (!n && !apNeu) return dlg('Bitte eine Notiz eingeben.');
+    try { await call('partnerNote')({ leadId:CUR.id, notiz:n, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value }); await dlg('✓ Gespeichert.'); await load(); openLead(CUR.id); }
+    catch(e){ await dlg('⚠ Nicht gespeichert.\n\n' + fehler(e)); }
+    return;
+  }
+  return result(ERG);
 }
 
 async function loadLog(id){
@@ -382,31 +402,29 @@ function initTermin(){
   const days = workdays(15);
   $('t_day').innerHTML = days.map(d => `<option value="${iso(d)}">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</option>`).join('');
   $('t_day').onchange = loadSlots; loadSlots();
-  $('t_book').onclick = book;
 }
 async function loadSlots(){
-  SEL = null; $('t_book').disabled = true;
+  SEL = null;
   $('t_slots').innerHTML = '<div class="note">Lade freie Zeiten…</div>';
   try {
     const r = await call('partnerSlots')({ date: $('t_day').value });
     const taken = new Set(r.data.taken);
     $('t_slots').innerHTML = SLOTS.map(s => `<button class="slot" data-s="${s}" ${taken.has(s)?'disabled':''}>${s}</button>`).join('');
     $('t_slots').querySelectorAll('.slot:not(:disabled)').forEach(b => b.onclick = () => {
-      SEL = b.dataset.s; $('t_book').disabled = false;
+      SEL = b.dataset.s;
       $('t_slots').querySelectorAll('.slot').forEach(x => x.classList.toggle('on', x === b));
     });
   } catch(e){ $('t_slots').innerHTML = '<div class="note">Fehler: ' + esc(fehler(e)) + '</div>'; }
 }
 async function book(){
-  if (!SEL) return;
-  if (($('d_ap').value||'').trim().length < 2) return msg($('tMsg'), 'Bitte oben den Ansprechpartner eintragen.');
-  $('t_book').disabled = true;
+  if (!SEL) return dlg('Bitte eine Uhrzeit auswählen.');
+  if (($('d_ap').value||'').trim().length < 2) return dlg('Bitte den Ansprechpartner eintragen.');
   try {
     const br = await call('partnerBook')({ leadId:CUR.id, date:$('t_day').value, time:SEL, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, email:$('t_mail').value, notiz:$('d_note').value });
     const bk = br.data && br.data.kalender;
     await dlg(bk === 'ok' ? '✓ Termin gespeichert und in Yves\' Kalender eingetragen.' : '⚠ Termin gespeichert, aber NICHT im Kalender: ' + bk);
-    await load(); setTimeout(() => { view('app'); renderTabs(); renderList(); }, 1200);
-  } catch(e){ console.error('partnerBook', e); msg($('tMsg'), fehler(e)); await dlg('⚠ Termin nicht gespeichert.\n\n' + fehler(e) + '\n(Code: ' + ((e && e.code) || '?') + ')'); $('t_book').disabled = false; loadSlots(); }
+    await load(); view('app'); renderTabs(); renderList();
+  } catch(e){ console.error('partnerBook', e); await dlg('⚠ Termin nicht gespeichert.\n\n' + fehler(e) + '\n(Code: ' + ((e && e.code) || '?') + ')'); loadSlots(); }
 }
 
 /* ---------- Import (nur Inhaber) ---------- */

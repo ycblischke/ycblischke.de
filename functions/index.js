@@ -700,13 +700,20 @@ exports.adminFreigabe = onCall({}, async (req) => {
 exports.partnerNote = onCall({}, async (req) => {
   const me = partnerCheck(req);
   const id = str(req.data && req.data.leadId, 80), notiz = str(req.data && req.data.notiz, 1000);
-  if (!id || !notiz) throw new HttpsError('invalid-argument', 'Bitte eine Notiz eingeben.');
+  const ansprech = str(req.data && req.data.ansprechpartner, 120), telefon = str(req.data && req.data.telefon, 60);
+  if (!id) throw new HttpsError('invalid-argument', 'Adresse fehlt.');
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
     const s = await t.get(ref);
     if (!s.exists || !s.data().freigegeben && !me.isAdmin || (s.data().sperre && !me.isAdmin)) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
     if (s.data().reservedBy !== me.uid && !me.isAdmin) throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
-    logTx(t, ref, me, 'Notiz', notiz);
+    const d = s.data(); const upd = {};
+    if (ansprech) upd.ansprechpartner = ansprech;
+    if (telefon) upd.telefon = telefon;
+    const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
+    if (!notiz && !aend) throw new HttpsError('invalid-argument', 'Bitte eine Notiz eingeben.');
+    if (aend) { t.update(ref, upd); logTx(t, ref, me, 'Daten geändert', aend); }
+    if (notiz) logTx(t, ref, me, 'Notiz', notiz);
   });
   return {};
 });
