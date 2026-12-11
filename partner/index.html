@@ -323,7 +323,7 @@ function openLead(id){
   view('detail');
   loadLog(l.id);
   initForm();
-  if ($('editPen')) $('editPen').onclick = () => $('editBox').classList.toggle('hide');
+  if ($('editPen')) $('editPen').onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); const b = $('editBox'); b.classList.toggle('hide'); if (!b.classList.contains('hide')) b.scrollIntoView({ behavior:'smooth', block:'start' }); };
   if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
