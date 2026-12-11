@@ -266,6 +266,7 @@ function openLead(id){
     ${l.webseite?`<p style="margin-top:.4rem"><a href="${/^https?:/.test(l.webseite)?esc(l.webseite):'https://'+esc(l.webseite)}" target="_blank" rel="noopener">${esc(l.webseite)}</a></p>`:''}
     ${(()=>{const x=splitMA(l);return (x.b?`<p style="margin-top:.8rem"><b>Befund</b><br>${esc(x.b)}</p>`:'')+(x.a?`<p style="margin-top:1.1rem;padding:.7rem .8rem;border-left:3px solid #e8b44b;background:rgba(232,180,75,.08);border-radius:8px"><b>💡 Argument fürs Gespräch</b><br>${esc(x.a)}</p>`:'');})()}
     ${l.notiz?`<p style="margin-top:.5rem;color:var(--txt2)">${esc(l.notiz)}</p>`:''}
+    <div id="pinNote"></div>
     ${l.ergebnisText?`<p style="margin-top:.5rem"><span class="chip gold">${esc(l.ergebnisText)}</span></p>`:''}
   </div>
   ${!l.freigegeben ? (ME.isAdmin && !l.sperre ? '<button class="btn" id="frei">Für Toni freigeben</button>' : '') :
@@ -336,7 +337,18 @@ async function loadLog(id){
   try {
     const r = await call('partnerLog')({ leadId:id });
     const el = $('logList'); if (!el) return;
-    el.innerHTML = r.data.log.length ? r.data.log.map(x => `<div style="padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="font-size:.78rem;color:var(--txt2)">${esc(new Date(x.ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))} · ${esc(x.by)}</div><div><b>${esc(x.aktion)}</b>${x.text?' – '+esc(x.text):''}</div></div>`).join('') : 'Noch keine Einträge.';
+    const fmt = x => new Date(x.ts).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+    const notes = r.data.log.filter(x => x.aktion === 'Notiz');
+    const pin = $('pinNote');
+    if (pin) pin.innerHTML = notes.length ? `<div style="margin-top:.7rem;padding:.6rem .8rem;border-radius:10px;background:rgba(255,255,255,.07)"><div style="font-size:.74rem;color:var(--txt2)">📝 Letzte Notiz · ${esc(fmt(notes[0]))} · ${esc(notes[0].by)}${notes[0].edited?' · korrigiert':''}</div><div style="margin-top:.2rem;white-space:pre-wrap">${esc(notes[0].text)}</div></div>` : '';
+    el.innerHTML = r.data.log.length ? r.data.log.map(x => `<div style="padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.08)"><div style="font-size:.78rem;color:var(--txt2)">${esc(fmt(x))} · ${esc(x.by)}</div><div><b>${esc(x.aktion)}</b>${x.text?' – <span class="lt">'+esc(x.text)+'</span>':''}${x.edited?' <i style="color:var(--txt2)">(korrigiert)</i>':''}${(ME.isAdmin && x.aktion==='Notiz')?` <button class="link" data-edit="${esc(x.id)}" style="font-size:.78rem">korrigieren</button>`:''}</div></div>`).join('') : 'Noch keine Einträge.';
+    el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => {
+      const x = r.data.log.find(q => q.id === b.dataset.edit); const box = b.parentElement;
+      box.innerHTML = `<textarea class="ed" rows="3">${esc(x.text)}</textarea><button class="btn small" style="margin-top:.4rem">Speichern</button> <button class="btn ghost small">Abbrechen</button>`;
+      const [sv, ab] = box.querySelectorAll('button');
+      ab.onclick = () => loadLog(id);
+      sv.onclick = async () => { try { await call('adminEditNote')({ leadId:id, logId:x.id, text:box.querySelector('.ed').value }); await loadLog(id); } catch(e){ await dlg(fehler(e)); } };
+    });
   } catch(e){ const el=$('logList'); if (el) el.textContent = 'Verlauf nicht verfügbar: ' + fehler(e); }
 }
 async function result(r, ueberschreiben){

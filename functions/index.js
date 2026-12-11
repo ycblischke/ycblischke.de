@@ -718,7 +718,24 @@ exports.partnerLog = onCall({}, async (req) => {
   const s = await ref.get();
   if (!s.exists || (!me.isAdmin && (!s.data().freigegeben || s.data().sperre))) throw new HttpsError('not-found', 'Adresse nicht verfügbar.');
   const snap = await ref.collection('log').orderBy('ts', 'desc').limit(100).get();
-  return { log: snap.docs.map(d => { const x = d.data(); return { ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : 0, by: x.by || '', aktion: x.aktion || '', text: x.text || '' }; }) };
+  return { log: snap.docs.map(d => { const x = d.data(); return { id: d.id, edited: !!x.editedAt, ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : 0, by: x.by || '', aktion: x.aktion || '', text: x.text || '' }; }) };
+});
+
+exports.adminEditNote = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const id = str(req.data && req.data.leadId, 80), logId = str(req.data && req.data.logId, 80), text = str(req.data && req.data.text, 1000);
+  if (!id || !logId || !text) throw new HttpsError('invalid-argument', 'Bitte einen Text eingeben.');
+  const ref = db.collection('partnerLeads').doc(id), lRef = ref.collection('log').doc(logId);
+  await db.runTransaction(async t => {
+    const l = await t.get(lRef);
+    if (!l.exists || l.data().aktion !== 'Notiz') throw new HttpsError('not-found', 'Notiz nicht gefunden.');
+    const alt = l.data().text || '';
+    if (alt === text) return;
+    t.update(lRef, { text, editedAt: TS(), editedBy: me.email, previous: admin.firestore.FieldValue.arrayUnion(alt) });
+    logTx(t, ref, me, 'Notiz geändert', 'vorher: „' + str(alt, 400) + '“');
+  });
+  return {};
 });
 
 exports.adminEditLead = onCall({}, async (req) => {
