@@ -405,6 +405,8 @@ const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
+  o.versuche = d.versuche || 0;
+  o.updatedMs = d.updatedAt && d.updatedAt.toMillis ? d.updatedAt.toMillis() : 0;
   return o;
 }
 

@@ -241,7 +241,12 @@ function renderList(){
   const f = TABS.find(t => t[0] === TAB)[2];
   const q = $('q').value.trim().toLowerCase();
   const rows = LEADS.filter(f).filter(l => !q || (l.firma+' '+l.ort+' '+(l.branche||'')).toLowerCase().includes(q))
-    .sort((a,b) => (a.terminDate||'').localeCompare(b.terminDate||'') || (a.firma||'').localeCompare(b.firma||''));
+    .sort((a,b) => {
+      if (TAB === 'rueck') return ((a.rueckrufDatum||'9')+(a.rueckrufZeit||'')).localeCompare((b.rueckrufDatum||'9')+(b.rueckrufZeit||''));
+      if (TAB === 'termin') return ((a.terminDate||'9')+(a.terminTime||'')).localeCompare((b.terminDate||'9')+(b.terminTime||''));
+      // Arbeitsliste: noch nie angerufen zuerst, dann die am längsten nicht angefasste; gerade bearbeitete rutschen nach unten
+      return ((a.versuche||0) - (b.versuche||0)) || ((a.updatedMs||0) - (b.updatedMs||0)) || (a.firma||'').localeCompare(b.firma||'');
+    });
   if (!rows.length) { $('list').innerHTML = '<div class="empty">Keine Einträge.</div>'; return; }
   $('list').innerHTML = rows.map(l => `<div class="card lead" data-id="${esc(l.id)}">
     <h3>${esc(l.firma)}<span class="chip ${l.status==='termin'?'ok':(l.status==='gesperrt'||l.status==='kein_interesse')?'bad':'gold'}">${esc(STAT[l.status]||l.status)}</span>${l.sperre?'<span class="chip bad">nur Inhaber</span>':(l.freigegeben?'':'<span class="chip bad">nicht freigegeben</span>')}</h3>
