@@ -286,6 +286,7 @@ function openLead(id){
     <div class="field"><label>Herkunft der Daten (für DSGVO-Auskunft)</label><input id="a_herk" value="${esc(l.herkunft||'Öffentliche Quellen: Webseite des Unternehmens, Google Maps')}"></div>
     <button class="btn" id="a_save">Änderungen speichern</button>
     ${l.sperre ? '<button class="btn ghost" id="a_unlock" style="margin-top:.6rem">Sperre aufheben (wieder für Toni möglich)</button>' : '<button class="btn ghost" id="a_lock" style="margin-top:.6rem">Nur für mich – für Toni sperren</button>'}
+    <button class="btn ghost" id="a_reset" style="margin-top:.6rem;border-color:rgba(248,113,113,.5);color:#fecaca">Zurücksetzen (Status, Rückruf, Termin löschen)</button>
     <div id="aMsg" class="msg"></div>
   </div>` : ''}
   ${!l.freigegeben ? (ME.isAdmin && !l.sperre ? '<button class="btn" id="frei">Für Toni freigeben</button>' : '') :
@@ -328,6 +329,7 @@ function openLead(id){
   initForm();
   if ($('editPen')) $('editPen').onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); const b = $('editBox'); b.classList.toggle('hide'); if (!b.classList.contains('hide')) b.scrollIntoView({ behavior:'smooth', block:'start' }); };
   if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
+  if ($('a_reset')) $('a_reset').onclick = async () => { if (!(await dlg('Status, Rückruf und Termin dieser Adresse zurücksetzen? Kalendereinträge werden gelöscht, der Verlauf bleibt.','Ja, zurücksetzen',true))) return; try { await call('adminResetLead')({ leadId:l.id }); await dlg('✓ Zurückgesetzt.'); await load(); openLead(l.id); } catch(e){ await dlg('⚠ '+fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
   $('back').onclick = () => { view('app'); renderTabs(); renderList(); };

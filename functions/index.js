@@ -757,6 +757,26 @@ exports.partnerLog = onCall({}, async (req) => {
   return { log: snap.docs.map(d => { const x = d.data(); return { id: d.id, edited: !!x.editedAt, ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : 0, by: x.by || '', aktion: x.aktion || '', text: x.text || '' }; }) };
 });
 
+exports.adminResetLead = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const id = str(req.data && req.data.leadId, 80);
+  const ref = db.collection('partnerLeads').doc(id);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError('not-found', 'Adresse nicht gefunden.');
+  const d = snap.data();
+  const saKey = GOOGLE_SA_SECRET.value();
+  if (d.rueckrufEventId && saKey && saKey !== 'not-set') {
+    try { const cal = google.calendar({ version: 'v3', auth: calendarAuth(saKey) }); await cal.events.delete({ calendarId: CALENDAR_ID.value() || 'primary', eventId: d.rueckrufEventId }); } catch (e) { /* schon weg */ }
+  }
+  if (d.status === 'termin' && d.bookingId) await cancelOldBooking(d.bookingId, saKey);
+  const D = admin.firestore.FieldValue.delete();
+  await ref.update({ status: 'neu', ergebnisText: D, versuche: 0, rueckrufDatum: D, rueckrufZeit: D, rueckrufBy: D, rueckrufTs: D, rueckrufMailSent: D, rueckrufEventId: D,
+    terminDate: D, terminTime: D, bookingId: D, updatedAt: TS() });
+  await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Zurückgesetzt', text: 'Inhaber hat Status, Rückruf und Termin zurückgesetzt (Kalendereinträge entfernt).' });
+  return {};
+});
+
 exports.adminEditNote = onCall({}, async (req) => {
   const me = partnerCheck(req);
   if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
