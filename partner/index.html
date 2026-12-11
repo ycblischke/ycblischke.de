@@ -307,10 +307,6 @@ function openLead(id){
     <div class="field"><label>Befund (was stimmt auf der Seite nicht)</label><textarea id="a_mangel" rows="4">${esc(splitMA(l).b)}</textarea></div>
     <div class="field"><label>Argument (warum bei mir kaufen)</label><textarea id="a_arg" rows="4">${esc(splitMA(l).a)}</textarea></div>
     <div class="row">
-      <div class="field"><label>Ansprechpartner</label><input id="a_ap" value="${esc(l.ansprechpartner||'')}"></div>
-      <div class="field"><label>Telefon</label><input id="a_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
-    </div>
-    <div class="row">
       <div class="field"><label>Telefon 2 (Mobil/Chef)</label><input id="a_tel2" value="${esc(l.telefon2||'')}" inputmode="tel"></div>
       <div class="field"><label>E-Mail</label><input id="a_mail" type="email" value="${esc(l.email||'')}" inputmode="email"></div>
     </div>
@@ -323,7 +319,7 @@ function openLead(id){
   view('detail');
   loadLog(l.id);
   initForm();
-  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value, telefon2:$('a_tel2').value, email:$('a_mail').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
+  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, telefon2:$('a_tel2').value, email:$('a_mail').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
   $('back').onclick = () => { view('app'); renderTabs(); renderList(); };
