@@ -1,5 +1,6 @@
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
+const { onSchedule } = require('firebase-functions/v2/scheduler');
 const { defineSecret, defineString } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const { google } = require('googleapis');
@@ -399,7 +400,7 @@ function partnerCheck(req) {
 }
 
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
-const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument'];
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy'];
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
@@ -477,7 +478,7 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   const rzeit = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(req.data.rueckrufZeit || '')) ? req.data.rueckrufZeit : '10:00';
   const ref = db.collection('partnerLeads').doc(id);
   const info = {};
-  if (ergebnis === 'rueckruf' && rueckruf && !req.data.ueberschreiben) {
+  if (ergebnis === 'rueckruf' && rueckruf && me.isAdmin && !req.data.ueberschreiben) {
     let k = [];
     try { k = await kalenderKonflikte(rueckruf, rzeit, 15, (await ref.get()).data().rueckrufEventId); }
     catch (e) { console.error('Konflikt-Check-Fehler:', e.message); }
@@ -499,7 +500,11 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
     }
     const aend = diffText(d, { ansprechpartner: upd.ansprechpartner !== undefined ? upd.ansprechpartner : d.ansprechpartner, telefon: upd.telefon !== undefined ? upd.telefon : d.telefon });
     if (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) { upd.sperre = true; upd.freigegeben = false; }   // echtes Gespräch beim Inhaber -> aus Tonis Liste (nicht bei Anrufversuchen)   // vom Inhaber bearbeitet -> aus Tonis Liste
-    if (ergebnis === 'rueckruf') upd.rueckrufZeit = rzeit;
+    if (ergebnis === 'rueckruf') {
+      upd.rueckrufZeit = rzeit; upd.rueckrufBy = me.email;
+      upd.rueckrufTs = rueckruf ? admin.firestore.Timestamp.fromDate(berlinToUTC(rueckruf, rzeit)) : null;
+      upd.rueckrufMailSent = false;
+    } else { upd.rueckrufBy = null; upd.rueckrufTs = null; upd.rueckrufMailSent = false; upd.rueckrufZeit = null; }
     t.update(ref, upd);
     t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: ERGEBNISSE[ergebnis], notiz, rueckrufDatum: upd.rueckrufDatum });
     logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum + ' ' + rzeit : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
@@ -508,13 +513,14 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
   // Rückruf in Yves' Google-Kalender eintragen (alter Eintrag wird ersetzt/entfernt)
   let kalender = 'kein Rückruf';
   const saKey = GOOGLE_SA_SECRET.value();
-  if (ergebnis === 'rueckruf' && (!saKey || saKey === 'not-set')) kalender = 'FEHLER: Kalender nicht verbunden';
-  if (saKey && saKey !== 'not-set') {
+  if (ergebnis === 'rueckruf' && !me.isAdmin) kalender = 'erinnerung';
+  if (ergebnis === 'rueckruf' && me.isAdmin && (!saKey || saKey === 'not-set')) kalender = 'FEHLER: Kalender nicht verbunden';
+  if (saKey && saKey !== 'not-set' && (me.isAdmin || info.oldEv)) {
     try {
       const calendar = google.calendar({ version: 'v3', auth: calendarAuth(saKey) });
       const calId = CALENDAR_ID.value() || 'primary';
       if (info.oldEv) { try { await calendar.events.delete({ calendarId: calId, eventId: info.oldEv }); } catch (e) { /* schon weg */ } await ref.update({ rueckrufEventId: null }); }
-      if (ergebnis === 'rueckruf' && rueckruf) {
+      if (ergebnis === 'rueckruf' && rueckruf && me.isAdmin) {
         const [h, mi] = rzeit.split(':').map(Number); const endMin = h * 60 + mi + 15;
         const res = await calendar.events.insert({ calendarId: calId, requestBody: {
           summary: `📞 Rückruf: ${info.firma}${info.ap ? ' (' + info.ap + ')' : ''}`,
@@ -528,6 +534,30 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
     } catch (e) { console.error('Kalender-Fehler (Ergebnis gespeichert):', e.message); kalender = 'FEHLER: ' + e.message; }
   }
   return { kalender };
+});
+
+
+// Erinnerungs-Mail für geplante Rückrufe (Partner und Inhaber ohne Kalendereintrag): 30 Min. vorher
+exports.partnerRueckrufMail = onSchedule({ schedule: 'every 10 minutes', timeZone: 'Europe/Berlin', secrets: [GMAIL_SECRET, GMAIL_USER_SECRET] }, async () => {
+  const now = Date.now();
+  const snap = await db.collection('partnerLeads')
+    .where('rueckrufTs', '<=', admin.firestore.Timestamp.fromMillis(now + 30 * 60000))
+    .where('rueckrufTs', '>=', admin.firestore.Timestamp.fromMillis(now - 3 * 3600000)).get();
+  const due = snap.docs.filter(d => { const x = d.data(); return x.status === 'rueckruf' && x.rueckrufMailSent !== true && x.rueckrufBy; });
+  if (!due.length) return;
+  const nodemailer = require('nodemailer');
+  const t = nodemailer.createTransport({ service: 'gmail', auth: { user: GMAIL_USER_SECRET.value(), pass: GMAIL_SECRET.value() } });
+  for (const d of due) {
+    const x = d.data();
+    try {
+      await t.sendMail({
+        from: `"Partner-Bereich" <${GMAIL_USER_SECRET.value()}>`, to: x.rueckrufBy,
+        subject: `📞 Rückruf um ${x.rueckrufZeit || ''} Uhr: ${x.firma || ''}`,
+        text: `Gleich ist ein Rückruf geplant:\n\nFirma: ${x.firma || ''}\nAnsprechpartner: ${x.ansprechpartner || '–'}\nTelefon: ${x.telefon || '–'}\nZeit: ${x.rueckrufDatum || ''} ${x.rueckrufZeit || ''} Uhr\n\nDeine Rückrufe im Partner-Bereich: https://ycblischke.de/partner/\n\n– automatische Erinnerung`,
+      });
+      await d.ref.update({ rueckrufMailSent: true });
+    } catch (e) { console.error('Rückruf-Mail fehlgeschlagen', d.id, e.message); }
+  }
 });
 
 exports.partnerSlots = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {

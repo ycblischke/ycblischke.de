@@ -87,6 +87,7 @@ a{color:var(--gold-lt)}
 <!-- Hauptbereich -->
 <div id="app" class="hide">
   <div class="top"><span class="sub" id="who" style="margin:0"></span><button class="btn ghost small" id="btnOut">Abmelden</button></div>
+  <div id="rrBox"></div>
   <div class="tabs" id="tabs"></div>
   <input id="q" type="search" placeholder="Suchen (Firma, Ort)…" style="margin-bottom:.8rem">
   <div id="list"></div>
@@ -180,12 +181,27 @@ const TABS = [
   ['termin','Termine', l => l.status === 'termin'],
   ['alle','Alle', l => true],
 ];
+function renderRR(){
+  const el = $('rrBox'); if (!el) return;
+  const mineRR = LEADS.filter(l => l.status === 'rueckruf' && l.rueckrufDatum && l.rueckrufBy === ME.email)
+    .sort((a,b) => (a.rueckrufDatum+(a.rueckrufZeit||'')).localeCompare(b.rueckrufDatum+(b.rueckrufZeit||'')));
+  if (!mineRR.length) { el.innerHTML = ''; return; }
+  const now = new Date(); const pad = n => String(n).padStart(2,'0');
+  const nowKey = now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate())+(pad(now.getHours())+':'+pad(now.getMinutes()));
+  const dt = l => { const [y,m,d] = l.rueckrufDatum.split('-'); return `${d}.${m}.${y.slice(2)}`; };
+  el.innerHTML = `<div class="card" style="border-color:rgba(232,182,92,.55);margin-bottom:1rem"><h3 style="margin:0 0 .5rem">📞 Deine nächsten Rückrufe</h3>`+
+    mineRR.slice(0,6).map(l => { const late = (l.rueckrufDatum+(l.rueckrufZeit||'00:00')) < nowKey;
+      return `<div class="lead" data-id="${esc(l.id)}" style="padding:.5rem 0;border-top:1px solid rgba(255,255,255,.08);cursor:pointer"><b style="color:${late?'#ff8a80':'#E8B65C'}">${esc(dt(l))} ${esc(l.rueckrufZeit||'')}${late?' · überfällig':''}</b> – ${esc(l.firma)}${l.ansprechpartner?' ('+esc(l.ansprechpartner)+')':''}${l.telefon?' · '+esc(l.telefon):''}</div>`; }).join('')+
+    `<div class="meta" style="margin-top:.5rem">Du bekommst etwa 30 Minuten vorher eine E-Mail an ${esc(ME.email)}.</div></div>`;
+  el.querySelectorAll('.lead').forEach(c => c.onclick = () => openLead(c.dataset.id));
+}
 function renderTabs(){
   $('tabs').innerHTML = TABS.map(([k,t,f]) => `<button class="tab ${TAB===k?'on':''}" data-k="${k}">${t} (${LEADS.filter(f).length})</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b => b.onclick = () => { TAB = b.dataset.k; renderTabs(); renderList(); });
 }
 $('q').oninput = renderList;
 function renderList(){
+  renderRR();
   const f = TABS.find(t => t[0] === TAB)[2];
   const q = $('q').value.trim().toLowerCase();
   const rows = LEADS.filter(f).filter(l => !q || (l.firma+' '+l.ort+' '+(l.branche||'')).toLowerCase().includes(q))
@@ -239,7 +255,7 @@ function openLead(id){
       <button class="btn ghost" data-r="kein_interesse">Kein Interesse</button>
     </div>
     <div class="row" style="margin-top:.7rem"><div class="field"><label>Rückruf am</label><input type="date" id="d_rr"></div><div class="field"><label>Uhrzeit</label><input type="time" id="d_rrt" value="10:00"></div></div>
-    <button class="btn ghost" data-r="rueckruf" style="margin-top:0">Rückruf gewünscht – in den Kalender eintragen</button>
+    <button class="btn ghost" data-r="rueckruf" style="margin-top:0">${ME.isAdmin ? 'Rückruf gewünscht – in den Kalender eintragen' : 'Rückruf vormerken (Erinnerung per E-Mail)'}</button>
     <button class="btn ghost" data-r="nicht_mehr_anrufen" style="margin-top:.7rem;border-color:rgba(248,113,113,.5);color:#fecaca">Nicht mehr anrufen (Sperrliste)</button>
     <div id="rMsg" class="msg"></div>
   </div>
@@ -293,7 +309,7 @@ async function result(r, ueberschreiben){
   try {
     const res = await call('partnerResult')({ leadId:CUR.id, ergebnis:r, notiz:$('d_note').value, ansprechpartner:$('d_ap').value, telefon:$('d_tel').value, rueckrufDatum:$('d_rr').value || null, rueckrufZeit:$('d_rrt').value || '10:00', ueberschreiben: !!ueberschreiben });
     const k = res.data && res.data.kalender;
-    if (r === 'rueckruf') alert(k === 'ok' ? '✓ Rückruf gespeichert und in deinen Google-Kalender eingetragen.' : '⚠ Rückruf gespeichert, aber NICHT im Kalender: ' + k);
+    if (r === 'rueckruf') alert(k === 'ok' ? '✓ Rückruf gespeichert und in deinen Google-Kalender eingetragen.' : k === 'erinnerung' ? '✓ Rückruf vorgemerkt. Du siehst ihn oben in der Liste und bekommst ca. 30 Minuten vorher eine E-Mail.' : '⚠ Rückruf gespeichert, aber NICHT im Kalender: ' + k);
     await load(); view('app'); renderTabs(); renderList();
   } catch(e){
     const t = (e && e.message) || '';
