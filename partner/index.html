@@ -263,6 +263,8 @@ function openLead(id){
     <div class="meta" style="color:var(--txt2);font-size:.88rem">${esc([l.ort,l.branche].filter(Boolean).join(' · '))}</div>
     ${l.ansprechpartner?`<p style="margin-top:.6rem"><b>👤 Ansprechpartner:</b> ${esc(l.ansprechpartner)}</p>`:'<p style="margin-top:.6rem;color:var(--txt2)">👤 Ansprechpartner: noch unbekannt – beim Anruf erfragen</p>'}
     ${l.telefon?`<p style="margin-top:.7rem"><a href="tel:${esc(l.telefon.replace(/[^+\d]/g,''))}" class="big">📞 ${esc(l.telefon)}</a></p>`:''}
+    ${l.telefon2?`<p style="margin-top:.3rem"><a href="tel:${esc(l.telefon2.replace(/[^+\d]/g,''))}">📱 ${esc(l.telefon2)}</a></p>`:''}
+    ${l.email?`<p style="margin-top:.3rem"><a href="mailto:${esc(l.email)}">✉️ ${esc(l.email)}</a></p>`:''}
     ${l.webseite?`<p style="margin-top:.4rem"><a href="${/^https?:/.test(l.webseite)?esc(l.webseite):'https://'+esc(l.webseite)}" target="_blank" rel="noopener">${esc(l.webseite)}</a></p>`:''}
     ${(()=>{const x=splitMA(l);return (x.b?`<p style="margin-top:.8rem"><b>Befund</b><br>${esc(x.b)}</p>`:'')+(x.a?`<p style="margin-top:1.1rem;padding:.7rem .8rem;border-left:3px solid #e8b44b;background:rgba(232,180,75,.08);border-radius:8px"><b>💡 Argument fürs Gespräch</b><br>${esc(x.a)}</p>`:'');})()}
     ${l.notiz?`<p style="margin-top:.5rem;color:var(--txt2)">${esc(l.notiz)}</p>`:''}
@@ -308,6 +310,11 @@ function openLead(id){
       <div class="field"><label>Ansprechpartner</label><input id="a_ap" value="${esc(l.ansprechpartner||'')}"></div>
       <div class="field"><label>Telefon</label><input id="a_tel" value="${esc(l.telefon||'')}" inputmode="tel"></div>
     </div>
+    <div class="row">
+      <div class="field"><label>Telefon 2 (Mobil/Chef)</label><input id="a_tel2" value="${esc(l.telefon2||'')}" inputmode="tel"></div>
+      <div class="field"><label>E-Mail</label><input id="a_mail" type="email" value="${esc(l.email||'')}" inputmode="email"></div>
+    </div>
+    <div class="field"><label>Herkunft der Daten</label><input id="a_herk" value="${esc(l.herkunft||'Öffentliche Quellen: Webseite des Unternehmens, Google Maps')}"></div>
     <button class="btn" id="a_save">Änderungen speichern</button>
     ${l.sperre ? '<button class="btn ghost" id="a_unlock" style="margin-top:.6rem">Sperre aufheben (wieder für Toni möglich)</button>' : '<button class="btn ghost" id="a_lock" style="margin-top:.6rem">Nur für mich – für Toni sperren</button>'}
     <div id="aMsg" class="msg"></div>
@@ -316,7 +323,7 @@ function openLead(id){
   view('detail');
   loadLog(l.id);
   initForm();
-  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
+  if ($('a_save')) $('a_save').onclick = async () => { try { await call('adminEditLead')({ leadId:l.id, mangel:$('a_mangel').value, argument:$('a_arg').value, ansprechpartner:$('a_ap').value, telefon:$('a_tel').value, telefon2:$('a_tel2').value, email:$('a_mail').value, herkunft:$('a_herk').value }); await load(); openLead(l.id); } catch(e){ msg($('aMsg'), fehler(e)); } };
   if ($('a_lock')) $('a_lock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:true }); await load(); openLead(l.id); };
   if ($('a_unlock')) $('a_unlock').onclick = async () => { await call('adminSperre')({ leadId:l.id, sperre:false }); await load(); openLead(l.id); };
   $('back').onclick = () => { view('app'); renderTabs(); renderList(); };

@@ -401,7 +401,7 @@ function partnerCheck(req) {
 }
 
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
-const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy'];
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy','telefon2','email','herkunft'];
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
@@ -753,7 +753,7 @@ exports.adminEditLead = onCall({}, async (req) => {
   if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
   const id = str(req.data && req.data.leadId, 80);
   const neu = {};
-  for (const [k, n] of [['mangel',600],['argument',600],['ansprechpartner',120],['telefon',60],['branche',80],['webseite',200],['ort',80],['notiz',600]])
+  for (const [k, n] of [['mangel',600],['argument',600],['ansprechpartner',120],['telefon',60],['telefon2',60],['email',160],['herkunft',200],['branche',80],['webseite',200],['ort',80],['notiz',600]])
     if (req.data && req.data[k] !== undefined) neu[k] = str(req.data[k], n);
   const ref = db.collection('partnerLeads').doc(id);
   await db.runTransaction(async t => {
