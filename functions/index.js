@@ -377,6 +377,7 @@ exports.capturePaypalOrder = onCall({ secrets: [PAYPAL_SECRET] }, async (req) =>
 const PARTNER_EMAILS = defineString('PARTNER_EMAILS', { default: 'nobody@invalid.example' });
 const ADMIN_EMAILS = ['ycblischke@gmail.com'];
 const ERGEBNISSE = {
+  angerufen:          'Angerufen – weiter versuchen',
   anruf_1:            '1. Anruf erledigt',
   anruf_2:            '2. Anruf erledigt',
   anruf_3:            '3. Anruf erledigt',
@@ -507,7 +508,9 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
     if (d.reservedBy !== me.uid && !me.isAdmin)
       throw new HttpsError('permission-denied', 'Bitte zuerst die Adresse übernehmen.');
     Object.assign(info, { oldBooking: d.status === 'termin' ? (d.bookingId || null) : null, firma: d.firma || '', tel: telefon || d.telefon || '', ap: ansprech || d.ansprechpartner || '', oldEv: d.rueckrufEventId || null });
-    const upd = { status: ergebnis === 'nicht_mehr_anrufen' ? 'gesperrt' : ergebnis, ergebnisText: ERGEBNISSE[ergebnis], rueckrufDatum: ergebnis === 'rueckruf' ? rueckruf : null, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
+    const versuche = ergebnis === 'angerufen' ? (d.versuche || 0) + 1 : (d.versuche || 0);
+    const etext = ergebnis === 'angerufen' ? `${versuche}. Anruf – weiter versuchen` : ERGEBNISSE[ergebnis];
+    const upd = { versuche, status: ergebnis === 'nicht_mehr_anrufen' ? 'gesperrt' : (ergebnis === 'angerufen' ? 'anruf_' + Math.min(versuche, 3) : ergebnis), ergebnisText: etext, rueckrufDatum: ergebnis === 'rueckruf' ? rueckruf : null, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
     if (ansprech) upd.ansprechpartner = ansprech;
     if (telefon) upd.telefon = telefon;
     if (ergebnis === 'nicht_mehr_anrufen') {
@@ -522,8 +525,8 @@ exports.partnerResult = onCall({ secrets: [GOOGLE_SA_SECRET] }, async (req) => {
       upd.rueckrufMailSent = false;
     } else { upd.rueckrufBy = null; upd.rueckrufTs = null; upd.rueckrufMailSent = false; upd.rueckrufZeit = null; }
     t.update(ref, upd);
-    t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: ERGEBNISSE[ergebnis], notiz, rueckrufDatum: upd.rueckrufDatum });
-    logTx(t, ref, me, 'Ergebnis: ' + ERGEBNISSE[ergebnis], [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum + ' ' + rzeit : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
+    t.set(ref.collection('calls').doc(), { ts: admin.firestore.FieldValue.serverTimestamp(), by: me.email, ergebnis, ergebnisText: etext, notiz, rueckrufDatum: upd.rueckrufDatum });
+    logTx(t, ref, me, 'Ergebnis: ' + etext, [notiz, upd.rueckrufDatum ? 'Rückruf ' + upd.rueckrufDatum + ' ' + rzeit : '', aend, (me.isAdmin && ['rueckruf', 'kein_interesse', 'nicht_mehr_anrufen'].includes(ergebnis)) ? '(Inhaber: Adresse aus Tonis Liste genommen)' : ''].filter(Boolean).join(' · '));
   });
 
   if (info.oldBooking) await cancelOldBooking(info.oldBooking, GOOGLE_SA_SECRET.value());
