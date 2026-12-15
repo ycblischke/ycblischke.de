@@ -909,6 +909,33 @@ exports.adminBrief = onCall({ memory: '512MiB' }, async (req) => {
   throw new HttpsError('invalid-argument', 'Unbekannte Aktion.');
 });
 
+
+// ── Automatische Schnittstelle (nur Schreiben, nur Briefe-Liste für den Inhaber) ──
+// Geheimer Schlüssel: Firebase-Secret CRM_AUTO_KEY + Mac-Schlüsselbund "ycb-crm-auto". Kann NICHT lesen oder löschen.
+const CRM_AUTO_KEY = defineSecret('CRM_AUTO_KEY');
+exports.crmAuto = onRequest({ secrets: [CRM_AUTO_KEY], memory: '512MiB', timeoutSeconds: 300, cors: false }, async (req, res) => {
+  try {
+    if (req.method !== 'POST') return res.status(405).json({ fehler: 'Nur POST.' });
+    const got = String(req.headers['x-crm-key'] || '');
+    const want = String(CRM_AUTO_KEY.value() || '');
+    const a = Buffer.from(got), b = Buffer.from(want);
+    if (!want || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ fehler: 'Nicht erlaubt.' });
+    const d = req.body || {}, aktion = String(d.aktion || '');
+    const auth = { uid: 'crm-auto', token: { email: ADMIN_EMAILS[0], email_verified: true } };
+    if (aktion === 'import') {
+      const r = await exports.adminImportLeads.run({ auth, data: { leads: d.leads, brief: true, freigegeben: false } });
+      return res.json(r);
+    }
+    if (['pdf_hoch', 'link', 'datum'].includes(aktion)) {
+      const r = await exports.adminBrief.run({ auth, data: d });
+      return res.json(r);
+    }
+    return res.status(400).json({ fehler: 'Unbekannte Aktion.' });
+  } catch (e) {
+    return res.status(e && e.httpErrorCode ? e.httpErrorCode.status : 500).json({ fehler: String(e && e.message || e) });
+  }
+});
+
 // ── Rechnungen (nur Inhaber) ──────────────────────────────────────────────────
 // Kleinunternehmer §19 UStG. Ausgestellte Rechnungen sind unveränderlich; Korrektur nur per Storno.
 // Daten liegen nur in Firestore (rk_*), Regeln sperren Clients; Steuernummer/IBAN stehen nie im Code.
