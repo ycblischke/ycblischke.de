@@ -563,6 +563,14 @@
 .gx-btn{display:inline-flex;align-items:center;gap:.6rem;padding:1rem 1.9rem;border-radius:99px;font:600 1rem Inter,sans-serif;color:#1b1406;text-decoration:none;
  background:linear-gradient(180deg,#f0c77d,#C8963C 55%,#a97a2b);box-shadow:0 0 0 5px rgba(224,170,74,.13),0 14px 34px rgba(200,150,60,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .2s,box-shadow .2s}
 .gx-btn:hover{transform:translateY(-2px);box-shadow:0 0 0 7px rgba(224,170,74,.16),0 18px 40px rgba(200,150,60,.45),inset 0 1px 0 rgba(255,255,255,.5)}
+/* Lichtschein um den Haupt-Button */
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.gx-ring{position:relative;display:inline-block;border-radius:99px;isolation:isolate}
+.gx-ring::before,.gx-ring::after{content:"";position:absolute;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 50%,rgba(255,236,190,.25) 62%,#ffe7ad 84%,#fff 93%,transparent 100%);animation:gxspin 5.5s linear infinite}
+.gx-ring::before{inset:-3px;padding:3px;z-index:-1;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.gx-ring::after{inset:-7px;z-index:-2;filter:blur(13px);opacity:.85}
+@keyframes gxspin{to{--a:360deg}}
+@media(prefers-reduced-motion:reduce){.gx-ring::before,.gx-ring::after{animation:none;--a:40deg}}
 .gx-alt{display:block;margin-top:1rem;color:#c9d1e4;font-size:.9rem}
 .gx-alt a{color:#f3d9a6;text-underline-offset:3px}
 .gx-trust{display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid rgba(255,255,255,.1);font-size:.86rem;color:#dfe5f2}
@@ -837,7 +845,7 @@ html,body{overflow-x:clip}
  .gx-grid.gx-hook>div:first-child,.gx-hook .gx-side{display:contents}
  .gx-hook .gx-me{order:0;margin-bottom:1rem}.gx-hook .gx-pill{order:1}.gx-hook .gx-h1{order:2}
  .gx-hook .gx-vn{order:3;margin:0 0 1.3rem;align-self:stretch}.gx-hook .gx-lead{order:4}.gx-hook .gx-sub{order:5}
- .gx-hook .gx-btn{order:6;align-self:flex-start}.gx-hook .gx-trust{order:7}
+ .gx-hook .gx-ring{order:6;align-self:stretch;display:block}.gx-hook .gx-trust{order:7}
 }
 /* Nachher-Szene live (goldener Schnitt: Text 38,2 % | Bild 61,8 %) */
 .gx-vn-win{container-type:inline-size}
@@ -913,7 +921,7 @@ html,body{overflow-x:clip}
         <h1 class="gx-h1">Sehen Sie Ihre neue Webseite,<em>bevor Sie bezahlen.</em></h1>
         <p class="gx-lead">Ihre Webseite wird besucht – <em>aber das Telefon bleibt still?</em></p>
         <p class="gx-sub">Meist liegt es nicht an Ihrem Angebot, sondern daran, wie Ihre Seite wirkt. Ich baue Webseiten und Online-Shops, die aus Besuchern Anfragen und Bestellungen machen – mit dem kaufmännischen Blick eines Betriebswirts (IHK).</p>
-        <a href="/termin/" class="gx-btn">Kostenloses Erstgespräch vereinbaren&nbsp;→</a>
+        <span class="gx-ring"><a href="/termin/" class="gx-btn">Kostenloses Erstgespräch vereinbaren&nbsp;→</a></span>
         <div class="gx-trust"><span>Festpreis vorab</span><span>Antwort in 24 Stunden</span><span>Entwurf in ca. 1 Woche</span><span>Nur 5 Entwürfe pro Monat</span></div>
       </div>
       <div class="gx-side">
