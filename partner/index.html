@@ -490,6 +490,7 @@ $('btnBriefe').onclick = async () => {
       const b64 = String(await lies(f, 'url')).split(',')[1];
       await call('adminBrief')({ aktion:'pdf_hoch', firma:z.firma, ort:z.ort, name:f.name, base64:b64 }); ok++;
       if (z.vorschauUrl) { await call('adminBrief')({ aktion:'link', firma:z.firma, ort:z.ort, vorschauUrl:z.vorschauUrl }); links++; }
+      if (z.briefAm) await call('adminBrief')({ aktion:'datum', firma:z.firma, ort:z.ort, briefAm:z.briefAm });
     } catch(e){ fehlt.push(z.firma + ' (' + fehler(e) + ')'); }
   }
   msg($('briefMsg'), ok + ' Briefe gespeichert, ' + links + ' Vorschau-Links gesetzt.' + (fehlt.length ? '\nNicht zugeordnet/Fehler: ' + fehlt.join('; ') : '') + (ohne.length ? '\nOhne Eintrag in der Zuordnung: ' + ohne.join(', ') : ''), !fehlt.length);

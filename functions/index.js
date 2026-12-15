@@ -899,6 +899,13 @@ exports.adminBrief = onCall({ memory: '512MiB' }, async (req) => {
     await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Vorschau-Link gesetzt', text: url });
     return { leadId: lead.id, firma: lead.data().firma };
   }
+  if (aktion === 'datum') {
+    const dat = String(d.briefAm || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dat)) throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+    await ref.update({ briefAm: dat, updatedAt: TS() });
+    await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Brief-Datum gesetzt', text: dat });
+    return { leadId: lead.id, firma: lead.data().firma };
+  }
   throw new HttpsError('invalid-argument', 'Unbekannte Aktion.');
 });
 
