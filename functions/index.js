@@ -401,7 +401,7 @@ function partnerCheck(req) {
 }
 
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
-const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy','telefon2','email','herkunft','brief','briefAm'];
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy','telefon2','email','herkunft','brief','briefAm','vorschauUrl','briefPdfName','briefPdfBytes'];
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
@@ -421,6 +421,7 @@ exports.partnerLeads = onCall({}, async (req) => {
   const q = all ? db.collection('partnerLeads') : db.collection('partnerLeads').where('freigegeben', '==', true);
   const snap = await q.limit(500).get();
   const leads = snap.docs.filter(d => all || d.data().status !== 'gesperrt').map(leadOut);
+  if (!me.isAdmin) leads.forEach(l => { delete l.vorschauUrl; delete l.briefPdfName; delete l.briefPdfBytes; });   // Briefe/Vorschau-Links nur für den Inhaber
   return { me: { email: me.email, isAdmin: me.isAdmin }, leads };
 });
 
@@ -830,6 +831,57 @@ exports.adminSperre = onCall({}, async (req) => {
     logTx(t, ref, me, sperre ? 'Nur Inhaber (für Toni gesperrt)' : 'Sperre aufgehoben', '');
   });
   return {};
+});
+
+// ---- Brief-PDF + Vorschau-Link je Adresse (nur Inhaber) ----
+// PDF liegt in Stücken (Firestore max. 1 MB je Dokument) unter partnerLeads/{id}/briefDatei – Regeln sperren Clients, nur diese Funktion liest/schreibt.
+const normF = v => String(v || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
+async function findBriefLead(d) {
+  if (d.leadId) { const s = await db.collection('partnerLeads').doc(str(d.leadId, 80)).get(); return s.exists ? s : null; }
+  const key = crypto.createHash('sha1').update(str(d.firma, 160).toLowerCase() + '|' + str(d.ort, 80).toLowerCase()).digest('hex').slice(0, 20);
+  const direkt = await db.collection('partnerLeads').doc(key).get();
+  if (direkt.exists) return direkt;
+  const nf = normF(d.firma), no = normF(d.ort);
+  if (!nf) return null;
+  const snap = await db.collection('partnerLeads').where('brief', '==', true).limit(500).get();
+  const treffer = snap.docs.filter(x => { const y = x.data(), f = normF(y.firma), o = normF(y.ort);
+    return f && (f === nf || f.includes(nf) || nf.includes(f)) && (!no || !o || o.includes(no) || no.includes(o)); });
+  return treffer.length === 1 ? treffer[0] : null;
+}
+exports.adminBrief = onCall({ memory: '512MiB' }, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const d = req.data || {}, aktion = str(d.aktion, 20);
+  if (aktion === 'pdf_holen') {
+    const ref = db.collection('partnerLeads').doc(str(d.leadId, 80));
+    const s = await ref.get();
+    if (!s.exists || !s.data().briefPdfName) throw new HttpsError('not-found', 'Kein Brief gespeichert.');
+    const teile = await ref.collection('briefDatei').orderBy('i').get();
+    const buf = Buffer.concat(teile.docs.map(t => Buffer.from(t.data().data)));
+    return { name: s.data().briefPdfName, base64: buf.toString('base64') };
+  }
+  const lead = await findBriefLead(d);
+  if (!lead) throw new HttpsError('not-found', 'Keine passende Adresse gefunden: ' + str(d.firma, 80));
+  const ref = lead.ref;
+  if (aktion === 'pdf_hoch') {
+    const buf = Buffer.from(String(d.base64 || ''), 'base64');
+    if (buf.length < 1000 || buf.length > 4 * 1024 * 1024 || buf.subarray(0, 4).toString() !== '%PDF') throw new HttpsError('invalid-argument', 'Keine gültige PDF-Datei (max. 4 MB).');
+    const alt = await ref.collection('briefDatei').get();
+    for (const t of alt.docs) await t.ref.delete();
+    const TEIL = 700000;
+    for (let i = 0, n = 0; i < buf.length; i += TEIL, n++) await ref.collection('briefDatei').doc(String(n).padStart(3, '0')).set({ i: n, data: buf.subarray(i, i + TEIL) });
+    await ref.update({ briefPdfName: str(d.name, 120), briefPdfBytes: buf.length, briefPdfAt: TS() });
+    await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Brief-PDF gespeichert', text: str(d.name, 120) + ' (' + Math.round(buf.length / 1024) + ' KB)' });
+    return { leadId: lead.id, firma: lead.data().firma };
+  }
+  if (aktion === 'link') {
+    const url = str(d.vorschauUrl, 300);
+    if (!/^https:\/\/[a-z0-9.-]+\/[\w\-./]*$/i.test(url)) throw new HttpsError('invalid-argument', 'Ungültiger Link.');
+    await ref.update({ vorschauUrl: url });
+    await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Vorschau-Link gesetzt', text: url });
+    return { leadId: lead.id, firma: lead.data().firma };
+  }
+  throw new HttpsError('invalid-argument', 'Unbekannte Aktion.');
 });
 
 // ── Rechnungen (nur Inhaber) ──────────────────────────────────────────────────
