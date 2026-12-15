@@ -104,6 +104,7 @@ a{color:var(--gold-lt)}
   <div id="rrBox"></div>
   <div class="tabs" id="tabs"></div>
   <input id="q" type="search" placeholder="Suchen (Firma, Ort)…" style="margin-bottom:.8rem">
+    <a id="rkLink" class="btn ghost small hide" href="rechnungen/" style="margin-bottom:.8rem">🧾 Rechnungen &amp; Kunden</a>
     <details id="admin" class="card hide" style="padding:.6rem .9rem;margin-bottom:.8rem">
     <summary style="cursor:pointer;font-weight:600">➕ Adressen importieren</summary>
     <p class="note" style="margin:.5rem 0">Eine Firma pro Zeile: Firma; Ort; Telefon; Webseite; Branche; Mangel; Ansprechpartner</p>
@@ -199,7 +200,7 @@ async function load(){
     const r = await call('partnerLeads')({ all: true });
     ME = r.data.me; LEADS = r.data.leads;
     $('who').textContent = ME.email + (ME.isAdmin ? ' · Inhaber' : '');
-    $('admin').classList.toggle('hide', !ME.isAdmin);
+    $('admin').classList.toggle('hide', !ME.isAdmin); $('rkLink').classList.toggle('hide', !ME.isAdmin);
     view('app'); renderTabs(); renderList();
   } catch(e){
     const m = fehler(e);

@@ -831,3 +831,108 @@ exports.adminSperre = onCall({}, async (req) => {
   });
   return {};
 });
+
+// ── Rechnungen (nur Inhaber) ──────────────────────────────────────────────────
+// Kleinunternehmer §19 UStG. Ausgestellte Rechnungen sind unveränderlich; Korrektur nur per Storno.
+// Daten liegen nur in Firestore (rk_*), Regeln sperren Clients; Steuernummer/IBAN stehen nie im Code.
+const rkAdmin = req => { const me = partnerCheck(req); if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.'); return me; };
+const isoDate = (v, fb) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : fb;
+const heute = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+function rkPositionen(arr) {
+  const list = (Array.isArray(arr) ? arr : []).slice(0, 40).map(p => ({
+    text: str(p && p.text, 400),
+    menge: Math.max(0, Math.round(Number(p && p.menge) * 100) / 100) || 0,
+    einzelCent: Math.round(Number(p && p.einzel) * 100) || 0,
+  })).filter(p => p.text);
+  list.forEach(p => { p.summeCent = Math.round(p.menge * p.einzelCent); });
+  return list;
+}
+const rkSumme = pos => pos.reduce((s, p) => s + p.summeCent, 0);
+function rkOut(doc) {
+  const d = doc.data(), o = { id: doc.id };
+  for (const k of ['nummer','typ','bezug','kundeId','kundeName','status','datum','leistung','zahlungszielTage','positionen','summeCent','notiz','kunde','absender','bezahltAm','stornoNr']) if (d[k] !== undefined) o[k] = d[k];
+  o.createdMs = d.createdAt && d.createdAt.toMillis ? d.createdAt.toMillis() : 0;
+  return o;
+}
+exports.adminRechnung = onCall({}, async (req) => {
+  const me = rkAdmin(req);
+  const a = str(req.data && req.data.aktion, 30), d = (req.data && req.data.daten) || {};
+  const K = db.collection('rk_kunden'), R = db.collection('rk_rechnungen'), E = db.collection('rk_einstellungen').doc('main');
+
+  if (a === 'laden') {
+    let ks = await K.get();
+    if (ks.empty) {   // Startdaten: öffentliche Firmendaten aus dem Impressum
+      await K.doc('layer7').set({ firma: 'layer7 GmbH', ansprechpartner: 'Julian Knöbel (Geschäftsführer)', strasse: 'Reutackerstrasse 42', plz: '79591', ort: 'Eimeldingen', land: 'Deutschland',
+        email: 'info@layer7-solutions.de', telefon: '+49 7621 91617991', webseite: 'https://layer7-solutions.de', ustid: 'DE272007585', notiz: 'Angelegt aus dem Impressum der Webseite.', createdAt: TS() });
+      ks = await K.get();
+    }
+    const es = await E.get(), rs = await R.orderBy('createdAt', 'desc').limit(300).get();
+    return { kunden: ks.docs.map(x => ({ id: x.id, ...x.data(), createdAt: undefined })), rechnungen: rs.docs.map(rkOut), einstellungen: es.exists ? es.data() : {} };
+  }
+  if (a === 'einstellungenSpeichern') {
+    const o = {}; for (const [k, m] of [['name',120],['strasse',120],['plz',10],['ort',80],['email',120],['telefon',40],['web',80],['steuernummer',40],['iban',40],['bic',20],['bank',80],['zahlungszielTage',3],['fussnote',300]]) o[k] = str(d[k], m);
+    await E.set(o, { merge: true }); return {};
+  }
+  if (a === 'kundeSpeichern') {
+    const o = {}; for (const [k, m] of [['firma',160],['ansprechpartner',120],['strasse',120],['plz',10],['ort',80],['land',60],['email',120],['telefon',40],['webseite',120],['ustid',20],['notiz',600]]) o[k] = str(d[k], m);
+    if (!o.firma) throw new HttpsError('invalid-argument', 'Bitte einen Firmennamen eintragen.');
+    const id = str(d.id, 40);
+    if (id) await K.doc(id).set(o, { merge: true }); else await K.add({ ...o, createdAt: TS() });
+    return {};
+  }
+  if (a === 'entwurfSpeichern') {
+    const k = await K.doc(str(d.kundeId, 40)).get(); if (!k.exists) throw new HttpsError('invalid-argument', 'Bitte einen Kunden wählen.');
+    const pos = rkPositionen(d.positionen);
+    const o = { typ: 'rechnung', kundeId: k.id, kundeName: k.data().firma, status: 'entwurf', datum: isoDate(d.datum, heute()), leistung: str(d.leistung, 200),
+      zahlungszielTage: Math.min(90, Math.max(0, parseInt(d.zahlungszielTage, 10) || 14)), positionen: pos, summeCent: rkSumme(pos), notiz: str(d.notiz, 800) };
+    const id = str(d.id, 40);
+    if (id) {
+      const s = await R.doc(id).get(); if (!s.exists || s.data().status !== 'entwurf') throw new HttpsError('failed-precondition', 'Nur Entwürfe lassen sich ändern.');
+      await R.doc(id).update(o); return { id };
+    }
+    const ref = await R.add({ ...o, createdAt: TS() }); return { id: ref.id };
+  }
+  if (a === 'entwurfLoeschen') {
+    const ref = R.doc(str(d.id, 40)), s = await ref.get();
+    if (!s.exists || s.data().status !== 'entwurf') throw new HttpsError('failed-precondition', 'Nur Entwürfe lassen sich löschen.');
+    await ref.delete(); return {};
+  }
+  if (a === 'ausstellen') {
+    const ref = R.doc(str(d.id, 40));
+    const es = await E.get(); const ein = es.exists ? es.data() : {};
+    if (!ein.steuernummer || !ein.name || !ein.strasse) throw new HttpsError('failed-precondition', 'Bitte zuerst unter „Mein Absender“ Name, Anschrift und Steuernummer eintragen.');
+    const nr = await db.runTransaction(async t => {
+      const s = await t.get(ref); if (!s.exists || s.data().status !== 'entwurf') throw new HttpsError('failed-precondition', 'Nur Entwürfe lassen sich ausstellen.');
+      const x = s.data(); if (!x.positionen || !x.positionen.length) throw new HttpsError('failed-precondition', 'Bitte mindestens eine Position eintragen.');
+      const ks = await t.get(K.doc(x.kundeId)); if (!ks.exists) throw new HttpsError('failed-precondition', 'Kunde nicht gefunden.');
+      const jahr = x.datum.slice(0, 4), cref = db.collection('rk_zaehler').doc(jahr), c = await t.get(cref);
+      const n = (c.exists ? c.data().n : 0) + 1; const nummer = jahr + '-' + String(n).padStart(3, '0');
+      t.set(cref, { n });
+      const kd = ks.data(); delete kd.createdAt;
+      t.update(ref, { status: 'gestellt', nummer, kunde: kd, absender: ein, ausgestelltAt: TS(), ausgestelltBy: me.email });
+      return nummer;
+    });
+    return { nummer: nr };
+  }
+  if (a === 'bezahlt') {
+    const ref = R.doc(str(d.id, 40)), s = await ref.get();
+    if (!s.exists || s.data().status !== 'gestellt') throw new HttpsError('failed-precondition', 'Nur gestellte Rechnungen lassen sich als bezahlt markieren.');
+    await ref.update({ status: 'bezahlt', bezahltAm: isoDate(d.datum, heute()) }); return {};
+  }
+  if (a === 'stornieren') {
+    const ref = R.doc(str(d.id, 40));
+    const nr = await db.runTransaction(async t => {
+      const s = await t.get(ref); if (!s.exists || !['gestellt', 'bezahlt'].includes(s.data().status) || s.data().typ !== 'rechnung') throw new HttpsError('failed-precondition', 'Nur gestellte Rechnungen lassen sich stornieren.');
+      const x = s.data(), jahr = heute().slice(0, 4), cref = db.collection('rk_zaehler').doc(jahr), c = await t.get(cref);
+      const n = (c.exists ? c.data().n : 0) + 1; const nummer = jahr + '-' + String(n).padStart(3, '0');
+      t.set(cref, { n });
+      const pos = x.positionen.map(p => ({ ...p, einzelCent: -p.einzelCent, summeCent: -p.summeCent }));
+      t.set(R.doc(), { typ: 'storno', bezug: x.nummer, nummer, kundeId: x.kundeId, kundeName: x.kundeName, status: 'gestellt', datum: heute(), leistung: 'Storno zu Rechnung ' + x.nummer,
+        zahlungszielTage: 0, positionen: pos, summeCent: -x.summeCent, kunde: x.kunde, absender: x.absender, notiz: '', createdAt: TS(), ausgestelltAt: TS(), ausgestelltBy: me.email });
+      t.update(ref, { status: 'storniert', stornoNr: nummer });
+      return nummer;
+    });
+    return { nummer: nr };
+  }
+  throw new HttpsError('invalid-argument', 'Unbekannte Aktion.');
+});
