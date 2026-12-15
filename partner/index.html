@@ -121,6 +121,10 @@ a{color:var(--gold-lt)}
     <input id="briefDateien" type="file" accept=".pdf,.json,application/pdf,application/json" multiple>
     <button class="btn small" id="btnBriefe" style="margin-top:.5rem">Hochladen</button>
     <div id="briefMsg" class="msg"></div>
+    <hr style="border:0;border-top:1px solid var(--glass-b);margin:1rem 0">
+    <p class="note" style="margin:.2rem 0 .5rem">Versehentlich Dateinamen als Adressen importiert? Das entfernt nur Einträge, deren Name auf „.pdf" oder „.json" endet.</p>
+    <button class="btn small" id="btnMuell">Dateinamen-Einträge prüfen/löschen</button>
+    <div id="muellMsg" class="msg"></div>
   </details>
   <div id="list"></div>
 </div>
@@ -490,6 +494,15 @@ $('btnBriefe').onclick = async () => {
   }
   msg($('briefMsg'), ok + ' Briefe gespeichert, ' + links + ' Vorschau-Links gesetzt.' + (fehlt.length ? '\nNicht zugeordnet/Fehler: ' + fehlt.join('; ') : '') + (ohne.length ? '\nOhne Eintrag in der Zuordnung: ' + ohne.join(', ') : ''), !fehlt.length);
   $('briefDateien').value = ''; await load();
+};
+$('btnMuell').onclick = async () => {
+  try {
+    const v = await call('adminLoescheDateinamen')({ wirklich: false });
+    if (!v.data.anzahl) return msg($('muellMsg'), 'Keine Dateinamen-Einträge gefunden.', true);
+    if (!(await dlg(v.data.anzahl + ' Einträge mit „.pdf/.json" im Namen gefunden (z. B. ' + v.data.beispiele.join(', ') + '). Jetzt löschen?', 'Ja, löschen', 'Abbrechen'))) return;
+    const r = await call('adminLoescheDateinamen')({ wirklich: true });
+    msg($('muellMsg'), r.data.anzahl + ' Einträge gelöscht.', true); await load();
+  } catch(e){ msg($('muellMsg'), fehler(e)); }
 };
 </script>
 </body>

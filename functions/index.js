@@ -833,6 +833,24 @@ exports.adminSperre = onCall({}, async (req) => {
   return {};
 });
 
+
+// Nur Admin: versehentlich importierte Dateinamen (…pdf / …json) als "Firma" wieder entfernen. Echte Firmen bleiben unberührt.
+exports.adminLoescheDateinamen = onCall({}, async (req) => {
+  const me = partnerCheck(req);
+  if (!me.isAdmin) throw new HttpsError('permission-denied', 'Nur für den Inhaber.');
+  const dry = !(req.data && req.data.wirklich);
+  const snap = await db.collection('partnerLeads').get();
+  const treffer = snap.docs.filter(x => { const y = x.data(); return /\.(pdf|json)\s*$/i.test(String(y.firma || '')) && !y.brief && y.status === 'neu' && !y.reservedBy; });
+  const namen = treffer.map(x => x.data().firma);
+  if (!dry) {
+    for (const t of treffer) {
+      for (const sub of ['log', 'briefDatei']) { const q = await t.ref.collection(sub).get(); for (const d of q.docs) await d.ref.delete(); }
+      await t.ref.delete();
+    }
+  }
+  return { anzahl: treffer.length, geloescht: !dry, beispiele: namen.slice(0, 5) };
+});
+
 // ---- Brief-PDF + Vorschau-Link je Adresse (nur Inhaber) ----
 // PDF liegt in Stücken (Firestore max. 1 MB je Dokument) unter partnerLeads/{id}/briefDatei – Regeln sperren Clients, nur diese Funktion liest/schreibt.
 const normF = v => String(v || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
