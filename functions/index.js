@@ -695,6 +695,11 @@ exports.adminImportLeads = onCall({}, async (req) => {
         await exist.ref.update({ ...rrFelder(), updatedAt: TS() });
         await exist.ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Rückruf eingetragen', text: `${rrDat} ${rrZeit} (Zusage der Firma, aus Briefe-Liste)` });
         n++;
+      } else if (brief && !exist.data().brief && exist.data().status === 'neu' && !exist.data().reservedBy) {
+        // Bestehender, noch unbearbeiteter Lead bekommt nachträglich den Brief-Status (nur Inhaber): gesperrt, nicht für Toni
+        await exist.ref.update({ brief: true, briefAm: str(l.briefAm, 20), sperre: true, freigegeben: false, updatedAt: TS() });
+        await exist.ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Brief eingetragen', text: `Brief geplant/versendet am ${str(l.briefAm, 20)} (nachträglich aus Briefe-Liste, für Toni gesperrt)` });
+        n++;
       }
       continue;   // sonst: bestehende Adressen nie überschreiben/zurücksetzen
     }
