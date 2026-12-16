@@ -401,7 +401,7 @@ function partnerCheck(req) {
 }
 
 function str(v, max) { return String(v == null ? '' : v).trim().slice(0, max); }
-const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy','telefon2','email','herkunft','brief','briefAm','vorschauUrl','briefPdfName','briefPdfBytes'];
+const FIELDS_PUBLIC = ['freigegeben','firma','ort','telefon','webseite','branche','mangel','ansprechpartner','notiz','status','reservedByEmail','terminDate','terminTime','rueckrufDatum','ergebnisText','sperre','erstKontaktBy','argument','rueckrufZeit','rueckrufBy','telefon2','email','herkunft','brief','briefAm','vorschauUrl','briefPdfName','briefPdfBytes','aufgabe','aufgabeBis'];
 function leadOut(doc) {
   const d = doc.data(); const o = { id: doc.id };
   for (const k of FIELDS_PUBLIC) if (d[k] !== undefined) o[k] = d[k];
@@ -421,7 +421,7 @@ exports.partnerLeads = onCall({}, async (req) => {
   const q = all ? db.collection('partnerLeads') : db.collection('partnerLeads').where('freigegeben', '==', true);
   const snap = await q.limit(500).get();
   const leads = snap.docs.filter(d => all || d.data().status !== 'gesperrt').map(leadOut);
-  if (!me.isAdmin) leads.forEach(l => { delete l.vorschauUrl; delete l.briefPdfName; delete l.briefPdfBytes; });   // Briefe/Vorschau-Links nur für den Inhaber
+  if (!me.isAdmin) leads.forEach(l => { delete l.vorschauUrl; delete l.briefPdfName; delete l.briefPdfBytes; delete l.aufgabe; delete l.aufgabeBis; });   // Briefe/Vorschau-Links nur für den Inhaber
   return { me: { email: me.email, isAdmin: me.isAdmin }, leads };
 });
 
@@ -899,6 +899,14 @@ exports.adminBrief = onCall({ memory: '512MiB' }, async (req) => {
     await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Vorschau-Link gesetzt', text: url });
     return { leadId: lead.id, firma: lead.data().firma };
   }
+  if (aktion === 'aufgabe') {
+    const bis = String(d.bis || ''), text = str(d.text, 160);
+    if (bis && !/^\d{4}-\d{2}-\d{2}$/.test(bis)) throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
+    const D = admin.firestore.FieldValue.delete();
+    await ref.update(text ? { aufgabe: text, aufgabeBis: bis || D, updatedAt: TS() } : { aufgabe: D, aufgabeBis: D, updatedAt: TS() });
+    await ref.collection('log').add({ ts: TS(), by: me.email, aktion: text ? 'Aufgabe gesetzt' : 'Aufgabe erledigt', text: text ? text + (bis ? ' bis ' + bis : '') : '' });
+    return { leadId: lead.id, firma: lead.data().firma };
+  }
   if (aktion === 'datum') {
     const dat = String(d.briefAm || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dat)) throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
@@ -926,7 +934,7 @@ exports.crmAuto = onRequest({ secrets: [CRM_AUTO_KEY], memory: '512MiB', timeout
       const r = await exports.adminImportLeads.run({ auth, data: { leads: d.leads, brief: true, freigegeben: false } });
       return res.json(r);
     }
-    if (['pdf_hoch', 'link', 'datum'].includes(aktion)) {
+    if (['pdf_hoch', 'link', 'datum', 'aufgabe'].includes(aktion)) {
       const r = await exports.adminBrief.run({ auth, data: d });
       return res.json(r);
     }
