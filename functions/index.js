@@ -907,6 +907,14 @@ exports.adminBrief = onCall({ memory: '512MiB' }, async (req) => {
     await ref.collection('log').add({ ts: TS(), by: me.email, aktion: text ? 'Aufgabe gesetzt' : 'Aufgabe erledigt', text: text ? text + (bis ? ' bis ' + bis : '') : '' });
     return { leadId: lead.id, firma: lead.data().firma };
   }
+  if (aktion === 'status') {
+    const neu = str(d.status, 20), text = str(d.text, 200);
+    if (!['in_arbeit', 'neu', 'kein_interesse'].includes(neu)) throw new HttpsError('invalid-argument', 'Status nicht erlaubt.');
+    const D = admin.firestore.FieldValue.delete();
+    await ref.update({ status: neu, ergebnisText: text, rueckrufDatum: D, rueckrufZeit: D, rueckrufTs: D, rueckrufMailSent: D, rueckrufEventId: D, updatedAt: TS() });
+    await ref.collection('log').add({ ts: TS(), by: me.email, aktion: 'Status gesetzt', text: neu + (text ? ' – ' + text : '') });
+    return { leadId: lead.id, firma: lead.data().firma };
+  }
   if (aktion === 'datum') {
     const dat = String(d.briefAm || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dat)) throw new HttpsError('invalid-argument', 'Ungültiges Datum.');
@@ -934,7 +942,7 @@ exports.crmAuto = onRequest({ secrets: [CRM_AUTO_KEY], memory: '512MiB', timeout
       const r = await exports.adminImportLeads.run({ auth, data: { leads: d.leads, brief: true, freigegeben: false } });
       return res.json(r);
     }
-    if (['pdf_hoch', 'link', 'datum', 'aufgabe'].includes(aktion)) {
+    if (['pdf_hoch', 'link', 'datum', 'aufgabe', 'status'].includes(aktion)) {
       const r = await exports.adminBrief.run({ auth, data: d });
       return res.json(r);
     }
