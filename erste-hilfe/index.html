@@ -63,7 +63,8 @@ const T = [
   lead:'Diese sieben Schritte gelten bei jedem Notfall.',
   call:'Gilt immer: Eigene Sicherheit zuerst. Im Zweifel früh den Notruf 112 wählen.',
   steps:['<b>Sichern:</b> Eigene Sicherheit beachten, Gefahr beseitigen oder das Kind aus dem Gefahrenbereich holen (Verkehr, Strom, Feuer, Wasser). Unfallstelle absichern.','<b>Prüfen:</b> Was ist los? Wie viele Betroffene? Bewusstsein, Atmung und Blutung prüfen. Von Kopf bis Fuß nach <b>weiteren Verletzungen</b> sehen (Platzwunde, Prellung, Verdacht auf Bruch, Verbrennung). Auf <b>Schockzeichen</b> achten: blasse, kühle, feuchte Haut, schneller schwacher Puls, Unruhe oder Teilnahmslosigkeit, Frieren, Durst.','<b>Notruf wählen:</b> <b>Wo</b> ist es? <b>Was</b> ist passiert? <b>Wie viele</b> Verletzte? <b>Welche</b> Verletzungen? <b>Warten</b> auf Rückfragen – nicht selbst auflegen.','<b>Lagern:</b> Bewusstlos mit Atmung: stabile Seitenlage. Atemnot: Oberkörper hoch. Schock: flach, Beine hoch. Verdacht auf Wirbelsäulenverletzung: nicht bewegen.','<b>Verbinden:</b> Wunden keimfrei abdecken, starke Blutungen mit Druckverband stillen.','<b>Betreuen:</b> Kind nicht allein lassen, beruhigen, trösten, Bezugsperson dabei lassen. Atmung und Bewusstsein bis zum Eintreffen des Rettungsdienstes weiter kontrollieren.','<b>Temperatur:</b> Auskühlung verhindern (Decke, Rettungsdecke, vor Nässe und Wind schützen). Bei Hitze: in den Schatten, Kühlung. Verbrennung: nur die Wunde kühlen, Kind warm halten.'],
-  note:'Merksatz: Sichern – Prüfen – Notruf – Lagern – Verbinden – Betreuen – Temperatur.'},
+  note:'Merksatz: Sichern – Prüfen – Notruf – Lagern – Verbinden – Betreuen – Temperatur.',
+  example:{t:'Beispiel: Verbrennung an der Hand, Kind zeigt Schockzeichen',steps:['<b>Sichern:</b> Kind aus der Gefahrenzone holen, Hitzequelle ausschalten (Herd aus, heißes Gefäß wegstellen).','<b>Prüfen:</b> Heißes Wasser auf der Hand – Verbrennung. Das Kind ist blass, kaltschweißig, unruhig: Schockzeichen.','<b>Notruf 112</b> wählen.','<b>Lagern:</b> Kind hinlegen, Beine hoch (Schocklage).','<b>Verbinden:</b> Verbrennung etwa 10 Minuten lauwarm kühlen, dann keimfrei abdecken.','<b>Betreuen:</b> Kind beruhigen, die Verletzung so abdecken, dass es sie nicht sehen muss, nicht allein lassen.','<b>Temperatur:</b> Kind wärmen – mit eigener Körperwärme, einer Jacke oder einer Decke, je nachdem, was da ist.'],text:'Schock ist kein eigener Notfall, sondern eine Begleiterscheinung von Unfällen. Er wird beim Prüfen erkannt und mit Lagern, Betreuen und Temperatur behandelt.'}},
  {id:'bewusstlos-atmet',ic:'😴',t:'Bewusstlos MIT Atmung',s:'Bewusstsein prüfen, stabile Seitenlage',urgent:true,
   lead:'Das Kind reagiert nicht, atmet aber normal.',
   call:'112 anrufen, solange das Kind nicht wieder ansprechbar ist. Atmung laufend kontrollieren.',
@@ -87,7 +88,7 @@ const T = [
  {id:'verbrennung',ic:'🔥',t:'Verbrennung, Verbrühung',s:'Heißes Wasser, Herd, Tasse',
   lead:'Haut ist durch heiße Flüssigkeit, Herdplatte oder Feuer verletzt.',
   call:'112 bei größerer Fläche (mehr als die Handfläche des Kindes), Gesicht, Hände, Genitalien oder Atembeschwerden.',
-  steps:['<b>Heiße Kleidung entfernen</b> (nur, was nicht auf der Haut klebt).','<b>Kühlen:</b> mit lauwarmem Wasser (ca. 20 °C) über die verbrannte Stelle, etwa <b>10 Minuten</b>.','<b>Kind warm halten</b> (Decke), damit es nicht auskühlt – nur die Wunde kühlen.','<b>Keimfrei abdecken:</b> steriler, nicht klebender Verband oder sauberes Tuch.','Keine Salben, kein Mehl, keine Hausmittel, Blasen nicht öffnen.'],
+  steps:['<b>Sichern:</b> Kind aus der Gefahrenzone holen, Hitzequelle ausschalten.','<b>Heiße Kleidung entfernen</b> (nur, was nicht auf der Haut klebt).','<b>Kühlen:</b> mit lauwarmem Wasser (ca. 20 °C) über die verbrannte Stelle, etwa <b>10 Minuten</b>.','<b>Kind warm halten</b> (Decke), damit es nicht auskühlt – nur die Wunde kühlen.','<b>Keimfrei abdecken:</b> steriler, nicht klebender Verband oder sauberes Tuch.','Keine Salben, kein Mehl, keine Hausmittel, Blasen nicht öffnen.'],
   note:'Bei Kleinkindern nie länger als etwa 10 Minuten kühlen (Unterkühlung).'},
  {id:'vergiftung',ic:'☠️',t:'Vergiftung',s:'Medikamente, Reiniger, Pflanzen',
   lead:'Das Kind hat etwas Giftiges geschluckt oder vermutlich geschluckt.',
@@ -122,7 +123,7 @@ function page(id){
   const x=T.find(t=>t.id===id); if(!x) return home();
   $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
   $('#main').innerHTML='<div class="call">'+x.call+'</div><ol class="steps">'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
-   (x.note?'<div class="note">'+x.note+'</div>':'')+'<div class="video">🎬 Video folgt</div><a class="btn" href="#">← Zurück zu allen Themen</a>'+
+   (x.note?'<div class="note">'+x.note+'</div>':'')+(x.example?'<h2 style="margin-top:22px;font-size:1.2rem">'+x.example.t+'</h2><p class="sub" style="margin-top:6px">'+x.example.text+'</p><ol class="steps">'+x.example.steps.map(z=>'<li>'+z+'</li>').join('')+'</ol>':'')+'<div class="video">🎬 Video folgt</div><a class="btn" href="#">← Zurück zu allen Themen</a>'+
    '<div class="foot">Entwurf – ersetzt keinen Erste-Hilfe-Kurs und keinen Arzt.</div>';
   window.scrollTo(0,0);
 }
