@@ -73,6 +73,20 @@ ol.steps li p{margin-top:6px}
 .age button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
 .age button.on span{color:#3c3320}
 .chip{display:inline-block;background:rgba(200,150,60,.25);color:#f0c77d;font-size:.75rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+
+.rules .gap{height:26px}
+.rules .more{text-align:center;color:var(--muted);font-weight:600;font-size:.9rem;margin:0 0 12px}
+.rg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px}
+.rg4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.branch{position:relative;height:18px;margin:0 25%}
+.branch::before{content:'';position:absolute;left:0;right:0;top:12px;border-top:2px solid var(--navy)}
+.branch::after{content:'';position:absolute;left:50%;top:0;height:12px;border-left:2px solid var(--navy)}
+.subs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sb{position:relative;display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg2);border:2px solid var(--navy);border-radius:var(--radius);padding:8px 10px;color:var(--navy);font:600 .85rem/1.25 'Inter',sans-serif;text-decoration:none;box-shadow:var(--shadow)}
+.sb::before{content:'';position:absolute;left:50%;top:-14px;height:12px;border-left:2px solid var(--navy)}
+.sb .c{flex:none;width:42px;height:42px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center}
+.sb .c svg{width:24px;height:24px;stroke:var(--gold2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb small{display:block;font-weight:400;color:var(--muted);font-size:.75rem;margin-top:2px}
 @media(min-width:700px){.wrap{padding-top:28px}}
 </style>
 </head>
@@ -194,14 +208,23 @@ const V=x=>age==='baby'&&B[x.id]?Object.assign({},x,B[x.id]):x;
 const TL=()=>{let l=T.filter(x=>x.id!=='grundregeln'&&(!x.only||x.only===age)).map(V);if(age==='baby'){const f=l.filter(x=>x.only==='baby'),r=l.filter(x=>!x.only);l=r.slice(0,2).concat(f,r.slice(2));}return l;};
 const rtx=i=>age==='baby'&&RB[R[i].l]?RB[R[i].l]:R[i].tx;
 let open=-1;
+const SUBS=[{id:'bewusstlos-atmet',l:'Bewusstlos mit Atmung',r:'→ stabile Seitenlage',svg:'<path d="M2 12c3-5 5 5 8 0s5 5 8 0 3 3 4 2"/>'},
+ {id:'reanimation',l:'Bewusstlos ohne Atmung',r:'→ Herz-Lungen-Wiederbelebung',svg:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'}];
+const HIDE=['grundregeln','bewusstlos-atmet','reanimation'];
 function home(){
   $('#top').innerHTML='<h1>Erste Hilfe</h1><div class="age">'+['baby','kid'].map(a=>`<button data-a="${a}"${age===a?' class="on"':''}><b>${AGE[a][0]}</b><span>${AGE[a][1]}</span></button>`).join('')+'</div><p>Was ist passiert? Tippe auf die Situation.</p>';
   document.querySelectorAll('.age button').forEach(b=>b.onclick=()=>{age=b.dataset.a;try{localStorage.setItem('eh_age',age)}catch(e){};open=-1;home();});
+  const rb=i=>`<button class="rb${open===i?' on':''}" data-i="${i}"><span class="c"><svg viewBox="0 0 24 24">${R[i].svg}</svg><span class="n">${i+1}</span></span>${R[i].l}</button>`;
+  const panel=i=>open===i||(i===0&&open>=0&&open<3)||(i===1&&open>=3)?`<div class="rpanel">${'<b>'+(open+1)+'. '+R[open].l+':</b> '+rtx(open)}</div>`:'';
+  const hint=open<0?'<div class="rpanel"><span class="rhint">Tippe auf einen Kreis für die Erklärung.</span></div>':'';
   $('#main').innerHTML='<div class="draft"><b>Entwurf.</b> Inhalte werden noch geprüft und ersetzen keinen Erste-Hilfe-Kurs und keinen Arzt.</div>'+
-   '<div class="rules"><h2>Die 7 Notfallregeln</h2><div class="rg">'+R.map((r,i)=>`<button class="rb${open===i?' on':''}" data-i="${i}"><span class="c"><svg viewBox="0 0 24 24">${r.svg}</svg><span class="n">${i+1}</span></span>${r.l}</button>`).join('')+'</div>'+
-   `<div class="rpanel" id="rp">${open>=0?'<b>'+(open+1)+'. '+R[open].l+':</b> '+rtx(open):'<span class="rhint">Tippe auf einen Kreis für die Erklärung.</span>'}</div></div>`+
+   '<div class="rules"><h2>Die 7 Notfallregeln</h2><div class="rg3">'+[0,1,2].map(rb).join('')+'</div>'+
+   '<div class="branch"></div><div class="subs">'+SUBS.map(x=>`<a class="sb" href="#/${x.id}"><span class="c"><svg viewBox="0 0 24 24">${x.svg}</svg></span><span>${x.l}<small>${x.r}</small></span></a>`).join('')+'</div>'+
+   '<div style="height:12px"></div>'+(open>=0&&open<3?panel(0):hint)+
+   '<div class="gap"></div><div class="more">(und mehr tun)</div><div class="rg4">'+[3,4,5,6].map(rb).join('')+'</div>'+
+   '<div style="height:12px"></div>'+(open>=3?panel(1):'')+'</div>'+
    '<div class="sect"><h2>Häufige Notfälle</h2></div><div class="grid">'+
-   TL().map(x=>`<a class="tile" href="#/${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<br><small>${x.s}</small></span></a>`).join('')+
+   TL().filter(x=>!HIDE.includes(x.id)).map(x=>`<a class="tile" href="#/${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<br><small>${x.s}</small></span></a>`).join('')+
    '<a class="tile gold" href="#/grundregeln"><span class="ic">📋</span><span>Beispiel durchspielen<br><small>Alle 7 Regeln an einem Unfall</small></span></a></div>'+
    '<div class="foot">Notruf: 112 (Deutschland/EU) · Schweiz: 144 Rettung, 117 Polizei, 118 Feuerwehr · Giftnotruf Schweiz: 145</div>';
   document.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;open=open===i?-1:i;const y=scrollY;home();scrollTo(0,y);});
