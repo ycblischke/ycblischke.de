@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Erste Hilfe fürs Kleinkind</title>
-<meta name="description" content="Erste Hilfe beim Kleinkind – kurz, klar, auch offline.">
+<title>Erste Hilfe – Säugling und Kleinkind</title>
+<meta name="description" content="Erste Hilfe bei Säugling und Kleinkind – kurz, klar, auch offline.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1B2F5E">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -24,7 +24,7 @@ h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;color:var(--n
 .top{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px}
 .top h1{color:#fff;font-size:1.65rem}
 .top p{color:#c9d3ea;font-size:.95rem;margin-top:6px}
-.back{display:inline-block;background:none;border:0;color:#e8bb66;font:600 .95rem 'Inter',sans-serif;padding:6px 0 10px;cursor:pointer}
+.back{display:block;background:none;border:0;color:#e8bb66;font:600 .95rem 'Inter',sans-serif;padding:6px 0 10px;cursor:pointer}
 .wrap{max-width:560px;margin:0 auto;padding:18px}
 .draft{background:#fff8e8;border:1px solid #ecd49c;color:#6b4e12;border-radius:var(--radius);padding:10px 12px;font-size:.88rem;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -66,6 +66,13 @@ ol.steps li p{margin-top:6px}
 .rhint{font-size:.85rem;color:var(--muted);margin-bottom:6px}
 .sect{margin:22px 0 10px}.sect h2{font-size:1.15rem}
 .tile.gold{background:var(--gold);border-color:var(--gold);color:var(--navy)}.tile.gold small{color:#3c3320}
+
+.age{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.age button{background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);border-radius:var(--radius);color:#fff;padding:10px 8px;cursor:pointer;font:600 1rem 'Inter',sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px}
+.age button span{font-weight:400;font-size:.8rem;color:#c9d3ea}
+.age button.on{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.age button.on span{color:#3c3320}
+.chip{display:inline-block;background:rgba(200,150,60,.25);color:#f0c77d;font-size:.75rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:99px;margin-bottom:8px}
 @media(min-width:700px){.wrap{padding-top:28px}}
 </style>
 </head>
@@ -138,23 +145,72 @@ const R=[
  {l:'Betreuen',svg:'<path d="M3 5h18v11H12l-5 4v-4H3z"/><circle cx="12" cy="9.5" r="1.8"/><path d="M8.5 14c.6-2 6.4-2 7 0"/>',tx:'<p><b>Nicht allein lassen:</b> bei dem Kind bleiben, Bezugsperson dabei lassen.</p><p><b>Beruhigen und trösten:</b> ruhig sprechen, Nähe geben.</p><p><b>Verletzung abdecken:</b> so, dass das Kind sie nicht sehen muss.</p><p><b>Weiter kontrollieren:</b> Atmung und Bewusstsein bis zum Eintreffen des Rettungsdienstes.</p>'},
  {l:'Temperatur',svg:'<rect x="9.5" y="3" width="5" height="12" rx="2.5"/><circle cx="12" cy="18" r="3.2"/><line x1="12" y1="9" x2="12" y2="17"/>',tx:'<p><b>Auskühlung verhindern:</b> mit eigener Körperwärme, einer Jacke oder Decke wärmen, Rettungsdecke nutzen.</p><p><b>Schutz:</b> vor Nässe, Wind und kaltem Boden.</p><p><b>Bei Hitze:</b> in den Schatten bringen, kühlen.</p><p><b>Verbrennung:</b> nur die Wunde kühlen, das Kind selbst warm halten.</p>'}
 ];
+
+let age='baby'; try{age=localStorage.getItem('eh_age')||'baby';}catch(e){}
+const AGE={baby:['Säugling','0–12 Monate'],kid:['Kleinkind','1–6 Jahre']};
+// Abweichungen für den Säugling (überschreiben die Kleinkind-Texte)
+const B={
+ 'bewusstlos-atmet':{lead:'Das Baby reagiert nicht, atmet aber normal.',
+  steps:['<b>Bewusstsein prüfen:</b> Baby laut ansprechen und an der <b>Fußsohle</b> antippen oder streicheln. Nicht schütteln! Reagiert es nicht: Hilfe rufen.','<b>Atmung prüfen:</b> Kopf in <b>Neutralstellung</b> (nicht überstrecken), Kinn leicht anheben. 10 Sekunden sehen, hören, fühlen.','<b>Atmet normal?</b> Dann Seitenlage. <b>Atmet nicht normal?</b> Weiter bei „Bewusstlos OHNE Atmung“.','<b>Seitenlage:</b> Baby seitlich auf den Unterarm legen und halten, der Kopf liegt auf der Hand, Mund leicht nach unten. Alternativ auf fester Unterlage seitlich lagern und den Rücken mit einer zusammengerollten Decke stützen.','<b>Atmung weiter kontrollieren</b> bis der Rettungsdienst da ist. Zudecken, Mütze auf (Baby kühlt schnell aus). Hört die Atmung auf: sofort Wiederbelebung.'],
+  note:'Beim Säugling den Kopf nie stark überstrecken, der Hals ist weich.'},
+ 'reanimation':{t:'Bewusstlos OHNE Atmung',s:'Wiederbelebung beim Säugling',lead:'Das Baby reagiert nicht und atmet nicht normal (keine oder nur schnappende Atmung).',
+  steps:['<b>Ansprechen und anfassen:</b> Laut rufen, an der <b>Fußsohle</b> antippen. Keine Reaktion?','<b>Atmung prüfen:</b> Kopf in Neutralstellung, Kinn leicht anheben, 10 Sekunden sehen, hören, fühlen. Keine oder nur schnappende Atmung = <b>keine normale Atmung</b>.','<b>Hilfe rufen / 112:</b> Handy auf Lautsprecher. Allein: erst 1 Minute Wiederbelebung, dann anrufen – wenn das Handy auf Lautsprecher ist, gleich anrufen.','<b>Auf den Rücken, feste Unterlage</b> (Boden, Tisch). Kopf in Neutralstellung.','<b>5 Beatmungen:</b> Mund über <b>Mund und Nase</b> des Babys, 5-mal sanft beatmen. Nur so viel Luft, wie in die Backen passt, bis sich der Brustkorb hebt.','<b>Herzdruckmassage:</b> Untere Hälfte des Brustbeins, mit <b>zwei Fingern</b> (zwei Helfer: Brustkorb mit beiden Händen umfassen, mit den Daumen drücken). Etwa ein Drittel der Brustkorbtiefe (ca. <b>4 cm</b>), <b>100–120 Mal pro Minute</b>.','<b>30 : 2:</b> 30-mal drücken, 2-mal beatmen. Ohne Pause weiter, bis das Baby normal atmet, der Rettungsdienst übernimmt oder ein AED Anweisungen gibt.'],
+  note:'Defibrillator (AED): wenn vorhanden mit Kinder-Elektroden oder Kindermodus verwenden.'},
+ 'verschlucken':{t:'Verschluckt, Husten, Ersticken',s:'Baby bekommt keine Luft',lead:'Das Baby hat sich plötzlich verschluckt, hustet, würgt, wird blau oder bekommt keine Luft.',
+  call:'Bei schwachem Husten, keiner Luft oder wenn das Baby bewusstlos wird: sofort 112.',
+  steps:['<b>Kräftiger Husten?</b> Weiter husten lassen, <b>nicht auf den Rücken klopfen</b>, nichts in den Mund stecken. Baby beobachten.','<b>Husten wird schwach / keine Laute / blau?</b> Baby bäuchlings auf den Unterarm legen, Kopf mit Daumen und Fingern am Unterkiefer stützen, <b>Kopf tiefer als der Körper</b>.','<b>5 Schläge auf den Rücken:</b> Mit dem Handballen zwischen die Schulterblätter.','<b>Noch nicht frei?</b> Baby auf den anderen Unterarm drehen (Rückenlage, Kopf tief). <b>5 Brustkompressionen</b> mit zwei Fingern in der Mitte der unteren Brustbeinhälfte.','Abwechselnd 5 Schläge, 5 Brustkompressionen – bis der Fremdkörper heraus ist.','<b>Baby wird bewusstlos:</b> Auf den Boden legen und sofort mit der Wiederbelebung beginnen (5 Beatmungen, dann 30 : 2).'],
+  note:'Beim Säugling <b>keine</b> Oberbauch-Stöße (Heimlich-Handgriff).'},
+ 'fieberkrampf':{t:'Krampfanfall',s:'Baby zuckt oder ist steif',lead:'Das Baby zuckt, ist steif oder nicht ansprechbar.',
+  call:'Beim Säugling bei einem Krampf <b>immer 112</b>.',
+  steps:['<b>Ruhe bewahren.</b> Uhrzeit merken – wie lange dauert der Anfall?','<b>Nicht festhalten</b> und nichts in den Mund stecken.','<b>Gefahren wegräumen,</b> Kopf weich lagern.','<b>Nach dem Anfall:</b> Atmet das Baby normal, in Seitenlage halten und beobachten.','<b>Zudecken,</b> nicht überwärmen.'],
+  note:'Fieberkrämpfe sind bei Babys unter 6 Monaten sehr selten. Ein Krampf ist hier immer ein Notfall und muss ärztlich abgeklärt werden.'},
+ 'verbrennung':{lead:'Haut ist durch heiße Flüssigkeit, Herdplatte oder Feuer verletzt.',call:'Beim Säugling jede Verbrühung oder Verbrennung einem Arzt zeigen. <b>112</b> bei größerer Fläche (mehr als die Handfläche des Babys), Gesicht, Hände, Genitalien oder Atembeschwerden.',
+  note:'Säuglinge kühlen sehr schnell aus: nur die Wunde kühlen, nie länger als etwa 10 Minuten, der Rest des Körpers bleibt warm.'},
+ 'kopf':{t:'Sturz (Wickeltisch, Arm, Bett)',s:'Baby auf den Kopf gefallen',lead:'Das Baby ist gestürzt und hat sich den Kopf angeschlagen.',
+  call:'112 bei Bewusstlosigkeit, Krampf, Erbrechen, auffälliger Schläfrigkeit, schlaffem Körper, Blut oder Flüssigkeit aus Ohr oder Nase, vorgewölbter Fontanelle.',
+  steps:['<b>Hochnehmen, beruhigen.</b> Beule mit kaltem Tuch kühlen (nicht Eis direkt auf die Haut).','<b>Beobachten:</b> Trinkt es normal? Ist es wach und reagiert es? Erbrechen, Schläfrigkeit, ungewöhnliches Schreien?','<b>Bei Sturz vom Wickeltisch oder aus größerer Höhe: immer</b> Kinderarzt oder Kinderklinik aufsuchen, auch wenn es dem Baby gut geht.','<b>Nicht allein lassen,</b> auch nachts regelmäßig nach dem Baby sehen.'],
+  note:'Baby nie schütteln. Wenn dich das Schreien überfordert: Baby sicher ablegen, kurz durchatmen, Hilfe holen.'},
+ 'ertrinken':{note:'Baby in der Badewanne oder am Wasser nie auch nur kurz allein lassen. Zuerst beatmen: Mund über Mund und Nase.'}
+};
+const BONLY=[
+ {id:'fieber',ic:'🌡️',t:'Fieber',s:'Ab 38,0 °C beim Neugeborenen',only:'baby',
+  lead:'Das Baby fühlt sich heiß an oder die Temperatur ist erhöht.',
+  call:'Bei Babys unter 3 Monaten gilt Fieber ab <b>38,0 °C (rektal gemessen)</b> als Notfall: sofort zum Arzt oder in die Kinderklinik, nicht abwarten.',
+  steps:['<b>Richtig messen:</b> Im Po (rektal) messen, das ist bei Babys am genauesten.','<b>Nicht abwarten:</b> Ab 38,0 °C in den ersten 3 Monaten sofort Kinderarzt oder Kinderklinik anrufen.','<b>Nicht überwärmen:</b> Leicht bekleiden, nicht dick einpacken.','<b>Trinken anbieten</b> (Muttermilch oder Flasche).','<b>Keine Medikamente ohne ärztliche Anweisung.</b>','<b>112 bei:</b> grauer oder blauer Haut, Atemnot, sehr schläfrig oder schlaff, Krampf.'],
+  note:'Auch eine zu niedrige Temperatur (unter 36,0 °C) kann ein Warnzeichen sein.'},
+ {id:'alarm',ic:'🚨',t:'Alarmzeichen',s:'Wann sofort Hilfe holen',only:'baby',
+  lead:'Diese Zeichen bei einem Baby ernst nehmen. Im Zweifel lieber einmal zu früh anrufen.',
+  call:'Bei diesen Zeichen: 112 oder sofort Kinderklinik.',
+  steps:['<b>Blaue oder graue</b> Lippen oder Haut.','<b>Atemprobleme:</b> Atempausen, sehr schnelle oder angestrengte Atmung, Einziehungen zwischen den Rippen.','<b>Trinkt nicht mehr</b> oder verweigert mehrere Mahlzeiten.','<b>Kaum zu wecken,</b> schlaff, apathisch.','<b>Anhaltendes schrilles Schreien,</b> das sich nicht beruhigen lässt.','<b>Erbrechen im Schwall,</b> grünes Erbrochenes oder Blut.','<b>Krampf, Fieber über 38,0 °C</b> oder zu niedrige Temperatur.','<b>Vorgewölbte Fontanelle</b> (weiche Stelle am Kopf).'],
+  note:'Eltern spüren oft, wenn etwas nicht stimmt. Auf das Bauchgefühl hören.'}
+];
+const RB={
+ 'Prüfen':'<p><b>Lage erfassen:</b> Was ist los? Wie viele Betroffene gibt es?</p><p><b>Bewusstsein prüfen:</b> Das Baby ansprechen und an der Fußsohle antippen oder streicheln. Nicht schütteln.</p><p><b>Atmung prüfen:</b> Kopf in Neutralstellung, Kinn leicht anheben, 10 Sekunden sehen, hören, fühlen.</p><p><b>Blutungen suchen:</b> Starke Blutungen erkennen, auch unter der Kleidung.</p><p><b>Weitere Verletzungen:</b> Von Kopf bis Fuß nachsehen: Platzwunde, Prellung, Verdacht auf Bruch, Verbrennung.</p><p><b>Schockzeichen:</b> Blasse, marmorierte, kühle Haut, schneller schwacher Puls, schlaff oder sehr unruhig, trinkt nicht.</p>',
+ 'Lagern':'<p><b>Bewusstlos, aber Atmung normal:</b> Seitenlage, auf dem Unterarm halten oder seitlich lagern.</p><p><b>Atemnot:</b> Oberkörper leicht erhöht, im Arm halten.</p><p><b>Schock:</b> flach hinlegen, Beine leicht hoch.</p><p><b>Verdacht auf Wirbelsäulenverletzung:</b> Kopf und Hals nicht bewegen.</p>',
+ 'Temperatur':'<p><b>Auskühlung verhindern:</b> Neugeborene kühlen sehr schnell aus. Mütze auf, Decke, Haut-an-Haut unter der Jacke oder mit eigener Körperwärme wärmen. Rettungsdecke nutzen.</p><p><b>Schutz:</b> vor Nässe, Zugluft und kaltem Boden.</p><p><b>Nicht überwärmen:</b> Zu viel Wärme ist ebenfalls gefährlich.</p><p><b>Bei Hitze:</b> in den Schatten, nie allein im Auto lassen.</p><p><b>Verbrennung:</b> nur die Wunde kühlen, das Baby selbst warm halten.</p>'
+};
+BONLY.forEach(x=>T.push(x));
+const V=x=>age==='baby'&&B[x.id]?Object.assign({},x,B[x.id]):x;
+const TL=()=>{let l=T.filter(x=>x.id!=='grundregeln'&&(!x.only||x.only===age)).map(V);if(age==='baby'){const f=l.filter(x=>x.only==='baby'),r=l.filter(x=>!x.only);l=r.slice(0,2).concat(f,r.slice(2));}return l;};
+const rtx=i=>age==='baby'&&RB[R[i].l]?RB[R[i].l]:R[i].tx;
 let open=-1;
 function home(){
-  $('#top').innerHTML='<h1>Erste Hilfe fürs Kleinkind</h1><p>Was ist passiert? Tippe auf die Situation.</p>';
+  $('#top').innerHTML='<h1>Erste Hilfe</h1><div class="age">'+['baby','kid'].map(a=>`<button data-a="${a}"${age===a?' class="on"':''}><b>${AGE[a][0]}</b><span>${AGE[a][1]}</span></button>`).join('')+'</div><p>Was ist passiert? Tippe auf die Situation.</p>';
+  document.querySelectorAll('.age button').forEach(b=>b.onclick=()=>{age=b.dataset.a;try{localStorage.setItem('eh_age',age)}catch(e){};open=-1;home();});
   $('#main').innerHTML='<div class="draft"><b>Entwurf.</b> Inhalte werden noch geprüft und ersetzen keinen Erste-Hilfe-Kurs und keinen Arzt.</div>'+
    '<div class="rules"><h2>Die 7 Notfallregeln</h2><div class="rg">'+R.map((r,i)=>`<button class="rb${open===i?' on':''}" data-i="${i}"><span class="c"><svg viewBox="0 0 24 24">${r.svg}</svg><span class="n">${i+1}</span></span>${r.l}</button>`).join('')+'</div>'+
-   `<div class="rpanel" id="rp">${open>=0?'<b>'+(open+1)+'. '+R[open].l+':</b> '+R[open].tx:'<span class="rhint">Tippe auf einen Kreis für die Erklärung.</span>'}</div></div>`+
+   `<div class="rpanel" id="rp">${open>=0?'<b>'+(open+1)+'. '+R[open].l+':</b> '+rtx(open):'<span class="rhint">Tippe auf einen Kreis für die Erklärung.</span>'}</div></div>`+
    '<div class="sect"><h2>Häufige Notfälle</h2></div><div class="grid">'+
-   T.filter(x=>x.id!=='grundregeln').map(x=>`<a class="tile" href="#/${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<br><small>${x.s}</small></span></a>`).join('')+
+   TL().map(x=>`<a class="tile" href="#/${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<br><small>${x.s}</small></span></a>`).join('')+
    '<a class="tile gold" href="#/grundregeln"><span class="ic">📋</span><span>Beispiel durchspielen<br><small>Alle 7 Regeln an einem Unfall</small></span></a></div>'+
    '<div class="foot">Notruf: 112 (Deutschland/EU) · Schweiz: 144 Rettung, 117 Polizei, 118 Feuerwehr · Giftnotruf Schweiz: 145</div>';
   document.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;open=open===i?-1:i;const y=scrollY;home();scrollTo(0,y);});
   window.scrollTo(0,0);
 }
 function page(id){
-  const x=T.find(t=>t.id===id); if(!x) return home();
-  if(x.id==='grundregeln') x.steps=R.map(r=>'<b>'+r.l+'</b>'+r.tx);
-  $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
+  let x=T.find(t=>t.id===id); if(!x||(x.only&&x.only!==age)) return home(); x=Object.assign({},V(x));
+  if(x.id==='grundregeln') x.steps=R.map((r,i)=>'<b>'+r.l+'</b>'+rtx(i));
+  $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><span class="chip">'+AGE[age][0]+'</span><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
   $('#main').innerHTML='<div class="call">'+x.call+'</div><ol class="steps">'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
    (x.note?'<div class="note">'+x.note+'</div>':'')+(x.example?'<h2 style="margin-top:22px;font-size:1.2rem">'+x.example.t+'</h2><p class="sub" style="margin-top:6px">'+x.example.text+'</p><ol class="steps">'+x.example.steps.map(z=>'<li>'+z+'</li>').join('')+'</ol>':'')+'<div class="video">🎬 Video folgt</div><a class="btn" href="#">← Zurück zu allen Themen</a>'+
    '<div class="foot">Entwurf – ersetzt keinen Erste-Hilfe-Kurs und keinen Arzt.</div>';

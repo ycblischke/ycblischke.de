@@ -1,7 +1,7 @@
 {
-  "name": "Erste Hilfe fürs Kleinkind",
+  "name": "Erste Hilfe – Säugling und Kleinkind",
   "short_name": "Erste Hilfe",
-  "description": "Erste Hilfe beim Kleinkind – kurz, klar, auch offline",
+  "description": "Erste Hilfe bei Säugling und Kleinkind – kurz, klar, auch offline",
   "start_url": "/erste-hilfe/",
   "scope": "/erste-hilfe/",
   "display": "standalone",
