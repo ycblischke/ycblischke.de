@@ -1,0 +1,18 @@
+{
+  "name": "Erste Hilfe fürs Kleinkind",
+  "short_name": "Erste Hilfe",
+  "description": "Erste Hilfe beim Kleinkind – kurz, klar, auch offline",
+  "start_url": "/erste-hilfe/",
+  "scope": "/erste-hilfe/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F8FC",
+  "theme_color": "#1B2F5E",
+  "lang": "de",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192-mask.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

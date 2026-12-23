@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Erste Hilfe fürs Kleinkind</title>
+<meta name="description" content="Erste Hilfe beim Kleinkind – kurz, klar, auch offline.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B2F5E">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Erste Hilfe">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root{--navy:#1B2F5E;--navy2:#243d78;--gold:#C8963C;--gold2:#e0aa4a;--gold-ink:#8f6620;--bg:#F7F8FC;--bg2:#fff;--text:#2D3748;--muted:#4A5568;--border:#E2E8F0;--red:#B3261E;--radius:10px;--shadow:0 4px 24px rgba(27,47,94,.10)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;font-size:17px;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:600;color:var(--navy);line-height:1.2}
+.top{background:var(--navy);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 22px}
+.top h1{color:#fff;font-size:1.65rem}
+.top p{color:#c9d3ea;font-size:.95rem;margin-top:6px}
+.back{display:inline-block;background:none;border:0;color:#e8bb66;font:600 .95rem 'Inter',sans-serif;padding:6px 0 10px;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:18px}
+.draft{background:#fff8e8;border:1px solid #ecd49c;color:#6b4e12;border-radius:var(--radius);padding:10px 12px;font-size:.88rem;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-height:112px;text-align:left;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;color:var(--navy);font:600 1rem/1.25 'Inter',sans-serif;cursor:pointer;text-decoration:none}
+.tile .ic{font-size:1.7rem;line-height:1}
+.tile small{font-weight:400;color:var(--muted);font-size:.8rem;line-height:1.3}
+.tile.urgent{background:var(--navy);color:#fff;border-color:var(--navy);grid-column:1/-1;min-height:96px;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px}
+.tile.urgent small{color:#c9d3ea}
+.tile:active{transform:translateY(1px)}
+h2{font-size:1.5rem;margin-bottom:6px}
+.sub{color:var(--muted);font-size:.95rem;margin-bottom:14px}
+.call{background:#fdecea;border:1px solid #f4b8b3;color:var(--red);border-radius:var(--radius);padding:12px 14px;font-weight:700;margin:12px 0}
+.call a{color:var(--red)}
+ol.steps{list-style:none;counter-reset:s;margin:14px 0}
+ol.steps li{counter-increment:s;position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 14px 14px 56px;margin-bottom:10px}
+ol.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center}
+ol.steps b{color:var(--navy)}
+.note{border-left:4px solid var(--gold);background:var(--bg2);padding:10px 12px;border-radius:0 var(--radius) var(--radius) 0;margin:12px 0;font-size:.95rem}
+.video{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border:2px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-size:.9rem;background:#eef1f8;margin:12px 0}
+.btn{display:block;width:100%;text-align:center;padding:.95rem;border-radius:8px;font:700 1rem 'Inter',sans-serif;text-decoration:none;border:0;cursor:pointer;background:var(--gold);color:var(--navy);margin-top:14px}
+.btn:active{background:var(--gold2)}
+.foot{font-size:.8rem;color:var(--muted);margin-top:22px}
+.sos{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;text-decoration:none;font:700 1.2rem/1 'Inter',sans-serif;padding:18px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25);z-index:9}
+.sos small{display:block;font-weight:400;font-size:.78rem;margin-top:5px;opacity:.92}
+@media(min-width:700px){.wrap{padding-top:28px}}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<div class="wrap" id="main"></div>
+<a class="sos" href="tel:112">📞 Notruf 112 anrufen<small>Schweiz: 144 (Rettung) · 112 funktioniert auch dort</small></a>
+
+<script>
+const T = [
+ {id:'reanimation',ic:'🫀',t:'Bewusstlos, atmet nicht normal',s:'Wiederbelebung (Kind ab 1 Jahr)',urgent:true,
+  lead:'Das Kind reagiert nicht und atmet nicht normal (keine oder nur schnappende Atmung).',
+  call:'Sofort 112 anrufen – Handy auf Lautsprecher, dann weitermachen. Wenn möglich: jemand holt einen Defibrillator (AED).',
+  steps:['<b>Ansprechen und anfassen:</b> Laut rufen, an den Schultern rütteln. Keine Reaktion?','<b>Hilfe rufen / 112:</b> Handy auf Lautsprecher legen. Allein: erst 1 Minute Wiederbelebung, dann anrufen – wenn das Handy auf Lautsprecher ist, gleich anrufen.','<b>Atemwege öffnen:</b> Kind auf den Rücken auf harten Boden. Kopf leicht überstrecken, Kinn anheben. Sichtbare Fremdkörper im Mund entfernen.','<b>5 Beatmungen:</b> Nase zuhalten, Mund über den Mund des Kindes, 5-mal sanft beatmen, bis sich der Brustkorb hebt.','<b>Herzdruckmassage:</b> Mitte der unteren Brustbeinhälfte, Handballen einer Hand (bei kleinen Kindern reicht eine Hand). Brustkorb etwa ein Drittel (ca. 5 cm) eindrücken, <b>100–120 Mal pro Minute</b>.','<b>30 : 2:</b> 30-mal drücken, 2-mal beatmen. Ohne Pause weiter, bis das Kind normal atmet, der Rettungsdienst übernimmt oder ein AED Anweisungen gibt.'],
+  note:'Säugling unter 1 Jahr: mit zwei Fingern drücken (ca. 4 cm tief), Mund über Mund und Nase beatmen.'},
+ {id:'verschlucken',ic:'😮',t:'Verschluckt, Husten, Ersticken',s:'Fremdkörper in den Atemwegen',
+  lead:'Das Kind hat sich plötzlich verschluckt, hustet, würgt oder bekommt keine Luft.',
+  call:'Bei schwachem Husten, keiner Luft oder wenn das Kind bewusstlos wird: sofort 112.',
+  steps:['<b>Kräftiger Husten?</b> Ruhig bleiben, zum Weiterhusten ermutigen, <b>nicht auf den Rücken klopfen</b>, nichts in den Mund stecken. Kind beobachten.','<b>Husten wird schwach / keine Laute / blau?</b> Kind vorbeugen (Oberkörper tief, Kopf nach unten).','<b>5 Schläge auf den Rücken:</b> Mit dem Handballen zwischen die Schulterblätter.','<b>Noch nicht frei?</b> <b>5 Oberbauch-Stöße</b> (Heimlich): von hinten umfassen, Faust zwischen Nabel und Brustbein, ruckartig nach hinten oben.','Abwechselnd 5 Schläge, 5 Stöße – bis der Fremdkörper heraus ist.','<b>Kind wird bewusstlos:</b> Auf den Boden legen und sofort mit der Wiederbelebung beginnen (5 Beatmungen, dann 30 : 2).'],
+  note:'Säugling unter 1 Jahr: keine Oberbauch-Stöße. Stattdessen 5 Schläge auf den Rücken (Bauchlage auf dem Unterarm, Kopf tiefer), dann 5 Brustkompressionen (Rückenlage, zwei Finger, Mitte des Brustbeins).'},
+ {id:'fieberkrampf',ic:'🌡️',t:'Krampfanfall, Fieberkrampf',s:'Zuckt am ganzen Körper',
+  lead:'Das Kind zuckt, ist steif oder nicht ansprechbar, oft bei Fieber.',
+  call:'112 bei erstem Krampf, Dauer über 5 Minuten, Atemproblemen, Verletzung oder wenn das Kind danach nicht aufwacht.',
+  steps:['<b>Ruhe bewahren.</b> Uhrzeit merken – wie lange dauert der Anfall?','<b>Nicht festhalten</b> und nichts in den Mund stecken.','<b>Gefahren wegräumen:</b> Gegenstände entfernen, Kopf weich lagern.','<b>Nach dem Anfall:</b> Atmet das Kind normal und schläft, in die stabile Seitenlage legen und beobachten.','Auch wenn es vorbei ist: <b>ärztlich abklären lassen</b> (Kinderarzt oder Notaufnahme), besonders beim ersten Mal.'],
+  note:'Fieber senken verhindert Fieberkrämpfe nicht. Die Wärme nicht durch Abkühlen mit kaltem Wasser erzwingen.'},
+ {id:'verbrennung',ic:'🔥',t:'Verbrennung, Verbrühung',s:'Heißes Wasser, Herd, Tasse',
+  lead:'Haut ist durch heiße Flüssigkeit, Herdplatte oder Feuer verletzt.',
+  call:'112 bei größerer Fläche (mehr als die Handfläche des Kindes), Gesicht, Hände, Genitalien oder Atembeschwerden.',
+  steps:['<b>Heiße Kleidung entfernen</b> (nur, was nicht auf der Haut klebt).','<b>Kühlen:</b> mit lauwarmem Wasser (ca. 20 °C) über die verbrannte Stelle, etwa <b>10 Minuten</b>.','<b>Kind warm halten</b> (Decke), damit es nicht auskühlt – nur die Wunde kühlen.','<b>Keimfrei abdecken:</b> steriler, nicht klebender Verband oder sauberes Tuch.','Keine Salben, kein Mehl, keine Hausmittel, Blasen nicht öffnen.'],
+  note:'Bei Kleinkindern nie länger als etwa 10 Minuten kühlen (Unterkühlung).'},
+ {id:'vergiftung',ic:'☠️',t:'Vergiftung',s:'Medikamente, Reiniger, Pflanzen',
+  lead:'Das Kind hat etwas Giftiges geschluckt oder vermutlich geschluckt.',
+  call:'Bei Bewusstlosigkeit, Krampf oder Atemnot: 112. Sonst Giftnotruf anrufen.',
+  steps:['<b>Ruhe bewahren</b>, Mund ausspülen lassen, Reste wegnehmen.','<b>Giftnotruf anrufen:</b> Freiburg 0761 19240 (Deutschland, Region Südbaden) · Schweiz: 145.','<b>Fragen bereithalten:</b> Was, wie viel, wann? Alter und Gewicht des Kindes.','<b>Verpackung, Reste oder Pflanze mitnehmen</b> (Foto genügt).','<b>Kein Erbrechen auslösen</b>, keine Milch, kein Salzwasser.'],
+  note:'Der Giftnotruf entscheidet, ob eine Klinik nötig ist. Rufnummern bitte prüfen lassen, bevor die App weitergegeben wird.'},
+ {id:'kopf',ic:'🤕',t:'Sturz auf den Kopf',s:'Beule, Erbrechen, Schläfrigkeit',
+  lead:'Das Kind ist gestürzt und hat sich den Kopf angeschlagen.',
+  call:'112 bei Bewusstlosigkeit, Krampf, wiederholtem Erbrechen, auffälliger Schläfrigkeit, Blut/Flüssigkeit aus Ohr oder Nase.',
+  steps:['<b>Beruhigen und beobachten.</b> Beule mit kaltem Tuch kühlen (nicht direkt Eis auf die Haut).','<b>Mindestens 24 Stunden beobachten:</b> Verhalten, Erbrechen, Schläfrigkeit, Pupillen.','<b>Nicht allein lassen,</b> auch nachts regelmäßig nach dem Kind sehen.','<b>Bei Unsicherheit:</b> Kinderarzt oder Notaufnahme.'],
+  note:'Verdacht auf Verletzung von Hals oder Wirbelsäule (z. B. Sturz aus großer Höhe): Kind nicht bewegen, 112.'},
+ {id:'blutung',ic:'🩸',t:'Starke Blutung',s:'Schnitt, Riss, Nasenbluten',
+  lead:'Eine Wunde blutet stark.',
+  call:'112 bei starker Blutung, die nicht steht, oder wenn das Kind blass und schwach wird.',
+  steps:['<b>Wunde fest abdrücken</b> mit sauberem Tuch oder Kompresse.','<b>Druckverband anlegen:</b> Polster auf die Wunde, Binde fest herumwickeln.','<b>Kind hinlegen,</b> Verletzten Körperteil hoch lagern.','<b>Nasenbluten:</b> Kopf nach <b>vorn</b>, Nasenflügel 10 Minuten zudrücken, kalter Nacken.'],
+  note:'Wenn der Verband durchblutet, nicht abnehmen. Ein zweiter Verband kommt darüber.'},
+ {id:'seitenlage',ic:'🛌',t:'Stabile Seitenlage',s:'Bewusstlos, aber Atmung normal',
+  lead:'Das Kind ist nicht ansprechbar, atmet aber normal.',
+  call:'112 anrufen, solange das Kind nicht wieder ansprechbar ist. Atmung laufend kontrollieren.',
+  steps:['<b>Neben das Kind knien.</b> Nahen Arm im rechten Winkel nach oben legen.','<b>Fernen Arm</b> über die Brust legen, Handrücken an die nahe Wange.','<b>Fernes Bein</b> beugen, am Knie zu sich ziehen.','<b>Kind zu sich drehen,</b> Kopf überstrecken, Mund leicht nach unten öffnen.','<b>Atmung kontrollieren</b> bis der Rettungsdienst da ist. Hört die Atmung auf: Wiederbelebung.'],
+  note:'Bei Säuglingen: auf dem Arm in Seitenlage halten oder seitlich mit einer Rolle stabilisieren.'},
+ {id:'ertrinken',ic:'🌊',t:'Beinahe-Ertrinken',s:'Aus dem Wasser gezogen',
+  lead:'Das Kind war unter Wasser oder hat Wasser geschluckt.',
+  call:'Immer 112 anrufen – auch wenn das Kind wieder atmet.',
+  steps:['<b>Kind sicher aus dem Wasser holen</b> (auf eigene Sicherheit achten).','<b>Reagiert es nicht und atmet nicht normal?</b> Sofort mit <b>5 Beatmungen</b> beginnen, dann 30 : 2.','<b>Atmet es normal:</b> Nasse Kleidung entfernen, in Decke wickeln, Seitenlage bei Bewusstlosigkeit.','<b>Ärztlich untersuchen lassen,</b> auch wenn es dem Kind gut geht (Lunge).'],
+  note:'Beim Ertrinken zuerst beatmen – es fehlt vor allem Sauerstoff.'}
+];
+const $=s=>document.querySelector(s);
+function home(){
+  $('#top').innerHTML='<h1>Erste Hilfe fürs Kleinkind</h1><p>Was ist passiert? Tippe auf die Situation.</p>';
+  $('#main').innerHTML='<div class="draft"><b>Entwurf.</b> Inhalte werden noch geprüft und ersetzen keinen Erste-Hilfe-Kurs und keinen Arzt.</div><div class="grid">'+
+   T.map(x=>`<a class="tile${x.urgent?' urgent':''}" href="#/${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<br><small>${x.s}</small></span></a>`).join('')+'</div>'+
+   '<div class="foot">Notruf: 112 (Deutschland/EU) · Schweiz: 144 Rettung, 117 Polizei, 118 Feuerwehr · Giftnotruf Schweiz: 145</div>';
+  window.scrollTo(0,0);
+}
+function page(id){
+  const x=T.find(t=>t.id===id); if(!x) return home();
+  $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
+  $('#main').innerHTML='<div class="call">'+x.call+'</div><ol class="steps">'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
+   (x.note?'<div class="note">'+x.note+'</div>':'')+'<div class="video">🎬 Video folgt</div><a class="btn" href="#">← Zurück zu allen Themen</a>'+
+   '<div class="foot">Entwurf – ersetzt keinen Erste-Hilfe-Kurs und keinen Arzt.</div>';
+  window.scrollTo(0,0);
+}
+function route(){const h=location.hash.replace(/^#\/?/,'');h?page(h):home();}
+addEventListener('hashchange',route);route();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
