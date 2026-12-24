@@ -42,6 +42,8 @@ ol.steps{list-style:none;counter-reset:s;margin:14px 0}
 ol.steps li{counter-increment:s;position:relative;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 14px 14px 56px;margin-bottom:10px}
 ol.steps li::before{content:counter(s);position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:700;display:flex;align-items:center;justify-content:center}
 ol.steps b{color:var(--navy)}
+ol.steps a{color:var(--navy);font-weight:700;text-decoration:underline}
+.neu{display:flex;gap:8px;margin:12px 0 4px}.neu figure{flex:1;margin:0;text-align:center;border:2px solid #2e8b57;border-radius:12px;padding:6px;background:#fff}.neu figure.bad{border-color:#c0392b}.neu figcaption{font-size:.82rem;line-height:1.3;margin-top:2px}.neu svg{width:100%;height:auto;display:block}
 .note{border-left:4px solid var(--gold);background:var(--bg2);padding:10px 12px;border-radius:0 var(--radius) var(--radius) 0;margin:12px 0;font-size:.95rem}
 .video{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border:2px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-size:.9rem;background:#eef1f8;margin:12px 0}
 .btn{display:block;width:100%;text-align:center;padding:.95rem;border-radius:8px;font:700 1rem 'Inter',sans-serif;text-decoration:none;border:0;cursor:pointer;background:var(--gold);color:var(--navy);margin-top:14px}
@@ -230,9 +232,19 @@ function home(){
   document.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;open=open===i?-1:i;const y=scrollY;home();scrollTo(0,y);});
   window.scrollTo(0,0);
 }
+
+const CHK='<p><b>Sehen:</b> Schau auf Brustkorb und Bauch: Heben und senken sie sich?</p><p><b>Hören:</b> Halte dein Ohr dicht über Mund und Nase und höre auf Atemgeräusche, vor allem das Ausatmen. Schau dabei in Richtung Brustkorb.</p><p><b>Fühlen:</b> Spürst du den Atem an deiner Wange oder an deinem Ohr? Lege zusätzlich sacht eine Hand auf den Brustkorb: Spürst du eine Bewegung?</p>';
+const HEAD='<circle cx="52" cy="70" r="22" fill="#f3d3b5" stroke="#1d2b53" stroke-width="2"/><polygon points="52,42 46,50 58,50" fill="#e8b98f" stroke="#1d2b53" stroke-width="2" stroke-linejoin="round"/><path d="M40 66 q5 4 10 0" fill="none" stroke="#1d2b53" stroke-width="2"/>';
+const BODY='<line x1="5" y1="94" x2="195" y2="94" stroke="#8a93ab" stroke-width="3"/><rect x="80" y="66" width="112" height="26" rx="13" fill="#cfd8e8" stroke="#1d2b53" stroke-width="2"/>';
+const NEU='<div class="neu"><figure><svg viewBox="0 0 200 110" role="img" aria-label="Baby liegt auf dem Rücken, Nase zeigt senkrecht nach oben">'+BODY+HEAD+'<line x1="20" y1="42" x2="90" y2="42" stroke="#2e8b57" stroke-width="2" stroke-dasharray="4 3"/><line x1="52" y1="42" x2="52" y2="8" stroke="#2e8b57" stroke-width="2" stroke-dasharray="4 3"/><path d="M52 42 h8 v-8 h-8" fill="none" stroke="#2e8b57" stroke-width="2"/></svg><figcaption><b>Richtig:</b> Neutralstellung. Die Nase zeigt gerade nach oben, im rechten Winkel zum Boden.</figcaption></figure><figure class="bad"><svg viewBox="0 0 200 110" role="img" aria-label="Durchgestrichen: Kopf des Babys ist überstreckt">'+BODY+'<g transform="rotate(-42 74 78)">'+HEAD+'</g><line x1="30" y1="12" x2="130" y2="100" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/><line x1="130" y1="12" x2="30" y2="100" stroke="#c0392b" stroke-width="7" stroke-linecap="round"/></svg><figcaption><b>Falsch:</b> Kopf nicht in den Nacken legen. Der weiche Hals kann abknicken.</figcaption></figure></div>';
+function fx(st){return st.map(z=>{
+  if(z.indexOf('<b>Atmung prüfen:</b>')===0) z+=CHK+(age==='baby'?NEU:'');
+  return z.split('„Bewusstlos OHNE Atmung“').join('<a href="#/reanimation">„Bewusstlos OHNE Atmung“</a>');
+});}
 function page(id){
   let x=T.find(t=>t.id===id); if(!x||(x.only&&x.only!==age)) return home(); x=Object.assign({},V(x));
   if(x.id==='grundregeln') x.steps=R.map((r,i)=>'<b>'+r.l+'</b>'+rtx(i));
+  else x.steps=fx(x.steps);
   $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><span class="chip">'+AGE[age][0]+'</span><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
   $('#main').innerHTML='<div class="call">'+x.call+'</div><ol class="steps">'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
    (x.note?'<div class="note">'+x.note+'</div>':'')+(x.example?'<h2 style="margin-top:22px;font-size:1.2rem">'+x.example.t+'</h2><p class="sub" style="margin-top:6px">'+x.example.text+'</p><ol class="steps">'+x.example.steps.map(z=>'<li>'+z+'</li>').join('')+'</ol>':'')+'<div class="video">🎬 Video folgt</div><a class="btn" href="#">← Zurück zu allen Themen</a>'+
