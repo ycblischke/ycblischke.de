@@ -47,6 +47,7 @@ ol.steps b{color:var(--navy)}
 .btn{display:block;width:100%;text-align:center;padding:.95rem;border-radius:8px;font:700 1rem 'Inter',sans-serif;text-decoration:none;border:0;cursor:pointer;background:var(--gold);color:var(--navy);margin-top:14px}
 .btn:active{background:var(--gold2)}
 .foot{font-size:.8rem;color:var(--muted);margin-top:22px}
+.foot a,.sub a{color:var(--navy);font-weight:600}
 .sos{position:fixed;left:0;right:0;bottom:0;background:var(--red);color:#fff;text-align:center;text-decoration:none;font:700 1.2rem/1 'Inter',sans-serif;padding:18px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25);z-index:9}
 .sos small{display:block;font-weight:400;font-size:.78rem;margin-top:5px;opacity:.92}
 
@@ -226,7 +227,7 @@ function home(){
    '<div class="sect"><h2>Häufige Notfälle</h2></div><div class="grid">'+
    TL().filter(x=>!HIDE.includes(x.id)).map(x=>`<a class="tile" href="#/${x.id}"><span class="ic">${x.ic}</span><span>${x.t}<br><small>${x.s}</small></span></a>`).join('')+
    '<a class="tile gold" href="#/grundregeln"><span class="ic">📋</span><span>Beispiel durchspielen<br><small>Alle 7 Regeln an einem Unfall</small></span></a></div>'+
-   '<div class="foot">Notruf: 112 (Deutschland/EU) · Schweiz: 144 Rettung, 117 Polizei, 118 Feuerwehr · Giftnotruf Schweiz: 145 · Deutschland (Freiburg): 0761 19240</div>';
+   '<div class="foot">Notruf: 112 (Deutschland/EU) · Schweiz: 144 Rettung, 117 Polizei, 118 Feuerwehr · Giftnotruf Schweiz: 145 · Deutschland (Freiburg): 0761 19240<br><a href="#/quellen">Quellen &amp; Impressum</a></div>';
   document.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;open=open===i?-1:i;const y=scrollY;home();scrollTo(0,y);});
   window.scrollTo(0,0);
 }
@@ -236,10 +237,15 @@ function page(id){
   $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><span class="chip">'+AGE[age][0]+'</span><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
   $('#main').innerHTML='<div class="call">'+x.call+'</div><ol class="steps">'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
    (x.note?'<div class="note">'+x.note+'</div>':'')+(x.example?'<h2 style="margin-top:22px;font-size:1.2rem">'+x.example.t+'</h2><p class="sub" style="margin-top:6px">'+x.example.text+'</p><ol class="steps">'+x.example.steps.map(z=>'<li>'+z+'</li>').join('')+'</ol>':'')+'<div class="video">🎬 Video folgt</div><a class="btn" href="#">← Zurück zu allen Themen</a>'+
-   '<div class="foot">Entwurf – ersetzt keinen Erste-Hilfe-Kurs und keinen Arzt.</div>';
+   '<div class="foot">Entwurf – ersetzt keinen Erste-Hilfe-Kurs und keinen Arzt.<br><a href="#/quellen">Quellen &amp; Impressum</a></div>';
   window.scrollTo(0,0);
 }
-function route(){const h=location.hash.replace(/^#\/?/,'');h?page(h):home();}
+function quellen(){
+  $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><h1>Quellen &amp; Impressum</h1><p>Woher die Inhalte stammen und wer diese Seite betreibt.</p>';
+  $('#main').innerHTML='<ol class="steps"><li><b>Hauptquelle:</b> DGUV Information 204-008 „Handbuch zur Ersten Hilfe in Bildungs- und Betreuungseinrichtungen für Kinder“, Deutsche Gesetzliche Unfallversicherung (DGUV), Ausgabe August 2018. Genutzt für: Alterseinteilung, Wiederbelebung, stabile Seitenlage, Verschlucken, Beinahe-Ertrinken, Verbrennung, Vergiftung, Krampf, Fieber, Kopfverletzung, starke Blutung.</li><li><b>Ergänzend:</b> Leitlinien des European Resuscitation Council (ERC) für die Säuglings-Erste-Hilfe (z. B. Rückenschläge und Brustkompressionen bei Verschlucken, Hinweise für Säuglinge unter 3 Monaten bei Fieber).</li><li><b>Fachliche Prüfung:</b> Die Inhalte werden von einem Erste-Hilfe-Ausbilder geprüft (in Arbeit).</li><li><b>Giftnotruf:</b> Schweiz Tox Info Suisse 145; Deutschland Freiburg 0761 19240.</li></ol><div class="note">Diese App ist ein Entwurf. Sie ersetzt keinen Erste-Hilfe-Kurs und keinen Arzt. Im Notfall immer 112 (Schweiz 144).</div><h2 style="margin-top:22px;font-size:1.2rem">Impressum</h2><p class="sub" style="margin-top:6px">Betreiber: Yves Blischke, ycblischke.de. Das vollständige Impressum steht auf <a href="https://ycblischke.de/">ycblischke.de</a> ganz unten auf der Startseite (Link „Impressum“).</p><a class="btn" href="#">← Zurück zu allen Themen</a>';
+  window.scrollTo(0,0);
+}
+function route(){const h=location.hash.replace(/^#\/?/,'');h==='quellen'?quellen():h?page(h):home();}
 addEventListener('hashchange',route);route();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
