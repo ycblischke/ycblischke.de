@@ -217,9 +217,8 @@ function home(){
   document.querySelectorAll('.age button').forEach(b=>b.onclick=()=>{age=b.dataset.a;try{localStorage.setItem('eh_age',age)}catch(e){};open=-1;home();});
   const rb=i=>`<button class="rb${open===i?' on':''}" data-i="${i}"><span class="c"><svg viewBox="0 0 24 24">${R[i].svg}</svg><span class="n">${i+1}</span></span>${R[i].l}</button>`;
   const panel=i=>open===i||(i===0&&open>=0&&open<3)||(i===1&&open>=3)?`<div class="rpanel">${'<b>'+(open+1)+'. '+R[open].l+':</b> '+rtx(open)}</div>`:'';
-  const hint=open<0?'<div class="rpanel"><span class="rhint">Tippe auf einen Kreis für die Erklärung.</span></div>':'';
-  $('#main').innerHTML='<div class="draft"><b>Entwurf.</b> Inhalte werden noch geprüft und ersetzen keinen Erste-Hilfe-Kurs und keinen Arzt.</div>'+
-   '<div class="rules"><h2>Die 7 Notfallregeln</h2><div class="rg3">'+[0,1,2].map(rb).join('')+'</div>'+
+  const hint='';
+  $('#main').innerHTML=   '<div class="rules"><h2>Die 7 Notfallregeln</h2><div class="rg3">'+[0,1,2].map(rb).join('')+'</div>'+
    '<div class="branch"></div><div class="subs">'+SUBS.map(x=>`<a class="sb" href="#/${x.id}"><span class="c"><svg viewBox="0 0 24 24">${x.svg}</svg></span><span>${x.l}<small>${x.r}</small></span></a>`).join('')+'</div>'+
    '<div style="height:12px"></div>'+(open>=0&&open<3?panel(0):hint)+
    '<div class="gap"></div><div class="more">(und mehr tun)</div><div class="rg4">'+[3,4,5,6].map(rb).join('')+'</div>'+
