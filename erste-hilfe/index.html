@@ -290,11 +290,10 @@ const SEIT=[
 function SEITGAL(){return '<div class="imm"><h4>Stabile Seitenlage – Schritt für Schritt</h4><p style="text-align:center;font-size:.8rem;margin:-4px 0 8px"><b style="color:#d9902c">Orange</b> = deine Arme und Hände · <b style="color:#2e8b57">Grün</b> = bewegter Körperteil des Kindes</p><div class="neu lag">'+SEIT.map(f=>'<figure>'+f[0]+'<figcaption><b>'+f[1]+'</b><br>'+f[2]+'</figcaption></figure>').join('')+'</div></div>';}
 
 const BAUCH='<div class="imm"><h4>Stabile Bauchlage (bis 1 Jahr)</h4><div class="neu lag"><figure style="flex-basis:100%"><svg viewBox="0 0 200 130" role="img" aria-label="Baby liegt auf dem Bauch, der Kopf ist zur Seite gedreht, der Mund zeigt nach unten">'+SB+
- lb('M142 58 L168 42 L186 56','#cfd8e8',9)+lb('M142 80 L168 96 L186 82','#cfd8e8',9)+
+ lb('M144 64 L164 82 L184 76','#cfd8e8',9)+lb('M144 76 L166 94 L186 88','#cfd8e8',9)+
  '<rect x="66" y="46" width="80" height="42" rx="21" '+LP+'/>'+
- lb('M84 50 L74 30 L96 24','#cfd8e8',7)+lb('M84 86 L76 104 L56 104','#cfd8e8',7)+
+ lb('M96 86 L90 106 L66 108','#cfd8e8',7)+lb('M84 86 L76 102 L54 102','#cfd8e8',7)+
  '<circle cx="46" cy="66" r="20" fill="#f3d3b5" stroke="#1d2b53" stroke-width="2.5"/><path d="M40 50 q8 -6 16 0" fill="none" stroke="#1d2b53" stroke-width="2" stroke-linecap="round"/><ellipse cx="62" cy="62" rx="3.5" ry="6" fill="#f3d3b5" stroke="#1d2b53" stroke-width="2"/><path d="M36 72 q5 4 10 0" fill="none" stroke="#1d2b53" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="78" r="3" fill="#f4a9a0" opacity=".7"/><ellipse cx="46" cy="82" rx="3.4" ry="2.6" fill="#1d2b53"/><path d="M46 86 q-3 5 0 8 q3 -3 0 -8" fill="#6db3e8" stroke="#1d2b53" stroke-width="1.2"/>'+
- '<path d="M30 40 q-14 14 -4 30" fill="none" stroke="#2e8b57" stroke-width="3.5" stroke-linecap="round"/><path d="M20 62 l6 10 l8 -8" fill="none" stroke="#2e8b57" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+
  '</svg><figcaption><b>Baby auf den Bauch legen, Kopf zur Seite drehen.</b><br>Der Mund zeigt leicht nach unten, so können Erbrochenes oder Blut aus dem Mund abfließen. Atmung weiter beobachten.</figcaption></figure></div></div>';
 function fx(st){return st.map(z=>{
   if(age==='baby'&&z.indexOf('<b>Stabile Bauchlage:</b>')===0) z+=BAUCH;
