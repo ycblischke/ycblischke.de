@@ -209,7 +209,7 @@ const RB={
 BONLY.forEach(x=>T.push(x));
 const V=x=>age==='baby'&&B[x.id]?Object.assign({},x,B[x.id]):x;
 const TL=()=>{let l=T.filter(x=>x.id!=='grundregeln'&&(!x.only||x.only===age)).map(V);if(age==='baby'){const f=l.filter(x=>x.only==='baby'),r=l.filter(x=>!x.only);l=r.slice(0,2).concat(f,r.slice(2));}return l;};
-const rtx=i=>age==='baby'&&RB[R[i].l]?RB[R[i].l]:R[i].tx;
+const rtx=i=>(age==='baby'&&RB[R[i].l]?RB[R[i].l]:R[i].tx)+(R[i].l==='Lagern'?LAG():'');
 let open=-1;
 const SUBS=[{id:'bewusstlos-atmet',l:'Bewusstlos mit Atmung',r:'→ stabile Seitenlage',svg:'<path d="M2 12c3-5 5 5 8 0s5 5 8 0 3 3 4 2"/>'},
  {id:'reanimation',l:'Bewusstlos ohne Atmung',r:'→ Herz-Lungen-Wiederbelebung',svg:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>'}];
@@ -277,7 +277,7 @@ function fx(st){return st.map(z=>{
 });}
 function page(id){
   let x=T.find(t=>t.id===id); if(!x||(x.only&&x.only!==age)) return home(); x=Object.assign({},V(x));
-  if(x.id==='grundregeln') x.steps=R.map((r,i)=>'<b>'+r.l+'</b>'+rtx(i)+(r.l==='Lagern'?LAG():''));
+  if(x.id==='grundregeln') x.steps=R.map((r,i)=>'<b>'+r.l+'</b>'+rtx(i));
   else x.steps=fx(x.steps);
   $('#top').innerHTML='<button class="back" onclick="location.hash=\'\'">← Alle Themen</button><span class="chip">'+AGE[age][0]+'</span><h1>'+x.ic+' '+x.t+'</h1><p>'+x.lead+'</p>';
   $('#main').innerHTML='<div class="call">'+x.call+'</div><ol class="steps">'+x.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol>'+
